@@ -20,6 +20,14 @@ export const mix = (a: string, b: string, t: number) => {
   return `#${pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('')}`;
 };
 
+/** Typography: never break inside an amount ("1 000 €", "21 %") nor before French punctuation (" ?", " !", " :"). */
+export const nbsp = (t: string) =>
+  t
+    .replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0')
+    .replace(/(\d) (?=[€%$])/g, '$1\u00a0')
+    .replace(/ (?=[?!:;»])/g, '\u00a0')
+    .replace(/« /g, '«\u00a0');
+
 // ------------------------------------------------------------------ camera + world layers
 export type Cam = {z: number; x?: number; y?: number; r?: number; ox?: number; oy?: number};
 
@@ -139,7 +147,7 @@ export const BigLabel: React.FC<{frame: number; at: number; until?: number; text
         textShadow: `0 ${size * 0.07}px 0 ${ink}cc, 0 ${size * 0.16}px ${size * 0.4}px #000a`,
       }}
     >
-      {text}
+      {nbsp(text)}
     </div>
   );
 };
@@ -158,7 +166,7 @@ export const Caption: React.FC<{frame: number; from: number; to: number; text: s
   if (frame < from || frame > to) return null;
   const s = pop(frame, from, 300, 16);
   const out = 1 - prog(frame, to - 6, 6, EASE.in);
-  const parts = text.split(/(\{[^}]+\})/g).filter(Boolean);
+  const parts = nbsp(text).split(/(\{[^}]+\})/g).filter(Boolean);
   return (
     <div
       style={{

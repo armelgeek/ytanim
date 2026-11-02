@@ -22,6 +22,7 @@ import {
   CoinRain,
   DeltaFly,
   LeakChip,
+  nbsp,
   PriceTag,
   Pt,
   QuestionMarks,
@@ -80,7 +81,8 @@ const HookView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang}
   const rw = T(plan.hook[1] - 0.45);
   const lf = f < rw ? f : Math.max(0, rw - (f - rw) * 4);
   const roles = hookRoles(plan);
-  const order = [...WHO].sort((a, b) => plan.final[a] - plan.final[b]);
+  const tags = plan.spec.hook.tags;
+  const order = [...WHO].sort((a, b) => (tags ? tags[b].amount - tags[a].amount : plan.final[a] - plan.final[b]));
   let z = 1 + 0.05 * prog(lf, 0, rw, EASE.inOut);
   order.forEach((_, k) => (z *= kick(lf, T(0.3 + k * 0.3), k === 2 ? 0.04 : 0.025, 12)));
   const jit = f >= rw ? {x: Math.sin(f * 2.3) * 14, r: Math.sin(f * 1.7) * 0.5} : {x: 0, r: 0};
@@ -90,9 +92,13 @@ const HookView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang}
       <Camera cam={{z, x: jit.x, r: jit.r}}>
         <LivingRoom night frame={lf} />
         <Cast roles={roles} f={lf} />
-        {order.map((w, k) => (
-          <WalletOf key={w} plan={plan} f={lf} lang={lang} who={w} fixed={plan.final[w]} x={ROOM.x[w]} y={ROOM.walletY[w]} scale={1.1} appearAt={T(0.3 + k * 0.3)} />
-        ))}
+        {order.map((w, k) =>
+          tags ? (
+            <PriceTag key={w} frame={lf} at={T(0.3 + k * 0.3)} until={T(plan.hook[1]) + 10} x={ROOM.x[w]} y={ROOM.walletY[w] - 110} label={tx(tags[w].label, lang)} price={money(-tags[w].amount, lang)} color={k === 2 ? C.green : C.red} size={1.25} />
+          ) : (
+            <WalletOf key={w} plan={plan} f={lf} lang={lang} who={w} fixed={plan.final[w]} x={ROOM.x[w]} y={ROOM.walletY[w]} scale={1.1} appearAt={T(0.3 + k * 0.3)} />
+          ),
+        )}
       </Camera>
       <BigLabel frame={lf} at={T(0.05)} text={tx(hook.line ?? L('SAME SALARY.', 'MÊME SALAIRE.', 'MISMO SUELDO.'), lang)} y={570} size={112} />
       <BigLabel frame={lf} at={T(0.5)} text={tx(hook.label, lang)} y={690} size={64} color={C.gold} />
@@ -168,7 +174,7 @@ const EqCard: React.FC<{f: number; at: number; until: number; y: number; who: Ca
       }}
     >
       <div style={{fontFamily: FONT.display, fontSize: 44, color: C.ink, background: who.color, borderRadius: 14, padding: '4px 14px', border: `4px solid ${C.ink}`}}>{who.name.toUpperCase()}</div>
-      <div style={{flex: 1, fontFamily: FONT.ui, fontWeight: 900, fontSize: 38, lineHeight: 1.18, color: '#fff', whiteSpace: 'pre-line'}}>{text.replace(', ', ',\n')}</div>
+      <div style={{flex: 1, fontFamily: FONT.ui, fontWeight: 900, fontSize: 38, lineHeight: 1.18, color: '#fff', whiteSpace: 'pre-line'}}>{nbsp(text).replace(', ', ',\n')}</div>
       <div style={{fontFamily: FONT.display, fontSize: 60, color: good ? C.green : C.red, whiteSpace: 'nowrap', ...strokeText(8)}}>{result}</div>
     </div>
   );
@@ -253,9 +259,11 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
     const n = items.slice(0, k).filter((x, i) => side(x, i) === s).length;
     return SPREE_PILE[s === 1 ? 'R' : 'L'][n % 4];
   };
+  // a quick item (and its tag) stays until the next item on the same side, but never more than 3 beats
   const nextSameSide = (k: number) => {
-    for (let i = k + 1; i < items.length; i++) if (side(items[i], i) === side(items[k], k)) return F(items[i].at) - 1;
-    return F(items[k].at) + 24;
+    const cap = F(items[k].at + 3);
+    for (let i = k + 1; i < items.length; i++) if (side(items[i], i) === side(items[k], k)) return Math.min(cap, F(items[i].at) - 1);
+    return cap;
   };
   const spree = style === 'spree' ? items.map((it, k) => ({it, k, at: F(it.at), pileAt: F(it.at) + 26})) : [];
   const spreeItem = (s: (typeof spree)[number]) => <BoughtItem key={s.k} frame={fz} at={s.at} icon={s.it.icon} pos={posOf(s.it, s.k)} pile={pileOf(s.k)} pileAt={s.pileAt} />;
@@ -375,7 +383,7 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
       {sc.title && <BigLabel frame={fz} at={F(0) + 4} text={tx(sc.title, lang)} y={250} size={92} />}
       {sc.subtitle && <BigLabel frame={fz} at={F(0) + 14} text={tx(sc.subtitle, lang)} y={365} size={56} color={C.gold} />}
       {(sc.cards ?? []).map((c, k) => (
-        <EqCard key={k} f={fz} at={F(c.at)} until={sc.notif ? F(sc.notif.at) - 2 : end} y={290 + k * 170} who={CAST[c.who]} text={tx(c.text, lang)} result={tx(c.result, lang)} good={c.good} fromLeft={c.who === sc.split || k === 0} />
+        <EqCard key={k} f={fz} at={F(c.at)} until={sc.notif ? F(sc.notif.at) - 2 : end} y={(sc.subtitle ? 420 : 290) + k * (sc.subtitle ? 150 : 170)} who={CAST[c.who]} text={tx(c.text, lang)} result={tx(c.result, lang)} good={c.good} fromLeft={c.who === sc.split || k === 0} />
       ))}
       {sc.notif && <Notification frame={fz} at={F(sc.notif.at)} until={F(sc.notif.at + sc.notif.len)} app={tx(sc.notif.app, lang)} title={tx(sc.notif.title, lang)} body={tx(sc.notif.body, lang)} accent={C.green} />}
       {sc.reveal && fz >= F(sc.reveal.at) && (
@@ -496,6 +504,7 @@ export const makeSeries = (spec: SeriesSpec): {episode: Episode; plan: Plan} => 
     durationInFrames: T(plan.end),
     concurrency: 4,
     series: true,
+    gl: 'swiftshader',
     post: spec.post,
   };
   return {episode, plan};

@@ -40,9 +40,9 @@ for (const it of issues) {
     g.n++;
   } else groups.push({...it, from: it.frame, to: it.frame, n: 1});
 }
-const transient = groups.filter((g) => g.kind === 'ARM_OVER_FACE' && g.n <= 3);
+const transient = groups.filter((g) => (g.kind === 'ARM_OVER_FACE' && g.n <= 3) || (g.kind === 'HAND_IN_OTHER_FACE' && g.n <= 2));
 for (const g of transient) groups.splice(groups.indexOf(g), 1);
-if (transient.length) console.log(`(${transient.length} arm-over-face flicker(s) of 1-3 frames during pose transitions ignored)`);
+if (transient.length) console.log(`(${transient.length} transient flicker(s) (arm 1-3 fr, hand 1-2 fr) during moves ignored)`);
 for (const g of groups) console.log(`${g.kind.padEnd(17)} ${g.scene.padEnd(8)} ${g.who.padEnd(9)} ${(g.from / FPS).toFixed(2)}s-${(g.to / FPS).toFixed(2)}s (${g.n} fr)  ${g.detail}`);
 // money: the story must end exactly on the announced balances
 let bad = 0;
@@ -57,6 +57,12 @@ if (QA.money) {
     if (!c.ok) bad++;
     console.log(`${c.ok ? 'OK ' : 'BAD'} ${c.label}`);
   }
+}
+// series episodes must last more than 1 minute (TikTok Creator Rewards)
+if (m.EP.PLAN) {
+  const ok = m.EP.PLAN.end >= 61;
+  if (!ok) bad++;
+  console.log(`${ok ? 'OK ' : 'BAD'} duration ${m.EP.PLAN.end.toFixed(1)} s (needs >= 61 s for monetization)`);
 }
 console.log(`\n${groups.length} visual issue group(s), ${bad} money error(s)`);
 process.exit(groups.length || bad ? 1 : 0);

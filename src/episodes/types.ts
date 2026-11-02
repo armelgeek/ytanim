@@ -24,6 +24,8 @@ type Base = {
   concurrency?: number;
   /** series engine episode: its music is generated from the script (scripts/series-music.mjs) */
   series?: boolean;
+  /** Chromium GL backend for rendering. 2D episodes: 'swiftshader' (7x faster than 'swangle' without GPU). */
+  gl?: 'swiftshader' | 'swangle' | 'angle';
 };
 
 export type Episode =

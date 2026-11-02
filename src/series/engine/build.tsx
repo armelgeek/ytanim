@@ -71,7 +71,7 @@ export const makePlan = (spec: SeriesSpec): Plan => {
     const at = (b: number) => p.from + b * beat;
     for (const e of p.sc.events ?? []) if (e.money && e.who !== 'guest') wallet[e.who].push({t: at(e.at), delta: e.money});
     const payer = p.sc.cast[0];
-    for (const it of p.sc.items ?? []) wallet[payer].push({t: at(it.at) + 0.3, delta: -it.price});
+    for (const it of p.sc.items ?? []) if (!(it.jar !== undefined && p.sc.jars?.[it.jar]?.account)) wallet[payer].push({t: at(it.at) + 0.3, delta: -it.price});
     for (const tr of p.sc.transfers ?? []) wallet[payer].push({t: at(tr.at) + 0.3, delta: -tr.amount});
   }
   for (const w of WHO) wallet[w].sort((a, b) => a.t - b.t);
@@ -83,7 +83,7 @@ export const makePlan = (spec: SeriesSpec): Plan => {
 // ------------------------------------------------------------------ layout
 export const ROOM = {x: {jo: 200, max: 490, sam: 780} as Record<Who, number>, ground: 1450, size: 520, walletY: {jo: 440, max: 310, sam: 440} as Record<Who, number>};
 export const GROUND = 1450;
-export const soloSize = (sc: Scene) => (sc.ring ? 520 : sc.jars ? 640 : 740);
+export const soloSize = (sc: Scene) => (sc.ring ? 520 : sc.cards ? 560 : sc.jars ? 640 : 740);
 export const soloX = (sc: Scene) => (sc.itemStyle === 'leak' || sc.receipt ? 620 : 540);
 
 type Slot = {x: number; size: number; facing: 1 | -1};
@@ -209,7 +209,8 @@ export const sceneRoles = (plan: Plan, p: PlannedScene, f: number): Role[] => {
 // ------------------------------------------------------------------ hook roles
 export const hookRoles = (plan: Plan): Role[] => {
   const {spec, final} = plan;
-  const order = [...WHO].sort((a, b) => final[a] - final[b]);
+  const score = (w: Who) => (spec.hook.tags ? -spec.hook.tags[w].amount : final[w]);
+  const order = [...WHO].sort((a, b) => score(a) - score(b));
   const auto: Record<Who, {pose: PoseRef; face: Face; act: ActionType}> = {
     [order[0]]: {pose: 'kneel', face: 'sad', act: 'tremble'},
     [order[1]]: {pose: 'handsOnHead', face: 'shock', act: 'tremble'},
@@ -261,7 +262,8 @@ export const buildCues = (plan: Plan): SfxCue[] => {
   const cues: SfxCue[] = [];
   const q = (s: number, name: SfxName, gain?: number) => cues.push({frame: Math.max(0, T(s)), name, gain});
   const B = plan.beat;
-  const order = [...WHO].sort((a, b) => plan.final[a] - plan.final[b]);
+  const tags = plan.spec.hook.tags;
+  const order = [...WHO].sort((a, b) => (tags ? tags[b].amount - tags[a].amount : plan.final[a] - plan.final[b]));
   // hook + title
   q(0.05, 'impact', 0.55);
   order.forEach((w, k) => q(0.3 + k * 0.3, k === 2 ? 'ding' : 'pop', k === 2 ? 0.7 : 1));

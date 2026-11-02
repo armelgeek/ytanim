@@ -79,12 +79,14 @@ for (const composition of selected) {
       process.stdout.write(`\r${label} ${p * 10}%`);
     }
   };
+  // 2D episodes declare gl 'swiftshader' (software GL that is ~7x faster than 'swangle' for DOM/SVG)
+  const chromium = composition.props.gl && !process.env.REMOTION_GL ? {...chromiumOptions, gl: composition.props.gl} : chromiumOptions;
   const common = {
     serveUrl,
     composition: {...composition, props: {...composition.props, ...inputProps}},
     inputProps,
     browserExecutable,
-    chromiumOptions,
+    chromiumOptions: chromium,
     timeoutInMilliseconds: 240000,
     concurrency: 4,
   };

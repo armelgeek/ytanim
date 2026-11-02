@@ -1372,6 +1372,7 @@ export const s1e1: Episode = {
   audio: S1E1Audio,
   durationInFrames: T(END),
   concurrency: 4,
+  gl: 'swiftshader',
   post: {
     title: L('Same salary. Only one still has money on the 18th.', 'Même salaire. Un seul a encore de l’argent le 18.', 'Mismo sueldo. Solo uno tiene dinero el día 18.'),
     caption: L(

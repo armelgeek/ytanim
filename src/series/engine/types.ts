@@ -61,7 +61,8 @@ export type Beat = {
 };
 
 export type Item = {at: number; icon: IconName; label: Txt; price: number; day?: number; side?: 1 | -1; jar?: number};
-export type Jar = {label: Txt; budget: number; start: number; color: string};
+/** `account: true` = separate account (emergency fund…): spending from it does NOT touch the wallet. */
+export type Jar = {label: Txt; budget: number; start: number; color: string; account?: boolean};
 export type Transfer = {at: number; jar: number; amount: number};
 export type Stamp = {at: number; text: Txt; color?: string; until?: number; x?: number; y?: number; size?: number; rot?: number; fill?: boolean; shake?: boolean; stop?: boolean};
 export type Caption = {at: number; len: number; text: Txt; hl?: string};
@@ -123,7 +124,16 @@ export type SeriesSpec = {
   start: Record<Who, number>;
   /** final balances: the QA refuses the episode if the story doesn't add up to these */
   expect: Record<Who, number>;
-  hook: {label: Txt; line?: Txt; question: Txt; rewind: Txt; poses?: Partial<Record<Who, PoseRef>>; faces?: Partial<Record<Who, Face>>};
+  hook: {
+    label: Txt;
+    line?: Txt;
+    question: Txt;
+    rewind: Txt;
+    poses?: Partial<Record<Who, PoseRef>>;
+    faces?: Partial<Record<Who, Face>>;
+    /** show a red cost tag over each head instead of the wallets (e.g. the real cost of the same bill) */
+    tags?: Record<Who, {label: Txt; amount: number}>;
+  };
   scenes: Scene[];
   /** next episode title (freeze + CTA) */
   next: Txt;

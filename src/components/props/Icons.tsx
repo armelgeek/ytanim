@@ -141,6 +141,46 @@ const ICONS = {
       <path d="M -6 -2 L -24 -34 L -12 -34 L 14 -2 M -6 4 L -24 34 L -12 34 L 14 4" fill="#7fb0ff" {...S} />
     </g>
   ),
+  headphones: () => (
+    <g>
+      <path d="M -34 10 Q -36 -40 0 -40 Q 36 -40 34 10" fill="none" stroke={C.ink} strokeWidth={13} strokeLinecap="round" />
+      <path d="M -34 10 Q -36 -40 0 -40 Q 36 -40 34 10" fill="none" stroke="#3a3d48" strokeWidth={6} strokeLinecap="round" />
+      <rect x={-46} y={-4} width={24} height={40} rx={10} fill="#ff4d4d" {...S} />
+      <rect x={22} y={-4} width={24} height={40} rx={10} fill="#ff4d4d" {...S} />
+    </g>
+  ),
+  vacuum: () => (
+    <g>
+      <path d="M 18 -44 L 4 22" stroke={C.ink} strokeWidth={10} strokeLinecap="round" />
+      <path d="M 18 -44 L 4 22" stroke="#b6bac4" strokeWidth={5} strokeLinecap="round" />
+      <rect x={10} y={-50} width={22} height={12} rx={5} fill="#3a3d48" {...S} />
+      <path d="M -40 30 Q -40 4 -12 4 L 14 4 Q 30 4 30 30 Z" fill="#b57bff" {...S} />
+      <circle cx={-26} cy={34} r={7} fill="#3a3d48" {...S} strokeWidth={3} />
+      <circle cx={18} cy={34} r={7} fill="#3a3d48" {...S} strokeWidth={3} />
+    </g>
+  ),
+  watch: () => (
+    <g>
+      <rect x={-14} y={-46} width={28} height={92} rx={8} fill="#3a3d48" {...S} />
+      <circle r={28} fill="#f4f5f8" {...S} />
+      <path d="M 0 0 L 0 -16 M 0 0 L 12 6" stroke={C.ink} strokeWidth={4} strokeLinecap="round" />
+    </g>
+  ),
+  parcel: () => (
+    <g>
+      <path d="M -42 -16 L 0 -34 L 42 -16 L 42 28 L 0 44 L -42 28 Z" fill="#c8945a" {...S} />
+      <path d="M -42 -16 L 0 2 L 42 -16 M 0 2 L 0 44" fill="none" {...S} />
+      <path d="M -22 -25 L 20 -7" stroke="#f2d39c" strokeWidth={8} />
+    </g>
+  ),
+  coat: () => (
+    <g>
+      <path d="M -16 -40 L -40 -30 L -46 30 L -30 32 L -28 -6 L -26 40 L 26 40 L 28 -6 L 30 32 L 46 30 L 40 -30 L 16 -40 L 0 -24 Z" fill="#a86b3c" {...S} />
+      <path d="M 0 -24 L 0 40" stroke={C.ink} strokeWidth={3} />
+      <circle cx={6} cy={0} r={3} fill={C.ink} />
+      <circle cx={6} cy={16} r={3} fill={C.ink} />
+    </g>
+  ),
 } as const;
 
 export type IconName = keyof typeof ICONS;
