@@ -61,16 +61,16 @@ refuse un épisode dont un texte (bulle, sous-titre, tampon, notification, étiq
 ## Backlog saison 1
 | # | Titre | Situation | Jo / Sam / Max | Leçon (chiffres) | Gag final |
 |---|---|---|---|---|---|
-| 1 | Le jour de paie ✅ | la paie tombe | tout dépensé / fuites / 3 pots | 50/30/20, épargne en premier, 400 €/mois = 4 800 €/an | « Taux : 21 % » |
-| 2 | Black Friday | promos partout | achète « -70 % » sur un prix gonflé / remplit le panier pour la livraison gratuite / liste + 24 h | prix barré gonflé ; règle des 24 h ; ce qui était prévu | Jo reçoit son 3e aspirateur |
-| 3 | La facture surprise | la voiture tombe en panne (600 €) | crédit renouvelable / découvert / fonds d'urgence | coût réel du crédit (`simulateDebt`) ; 3 mois de dépenses de côté | le garagiste : « et les pneus… » |
-| 4 | Paiement en 4x | 5 achats « petits » | fractionne tout / oublie une échéance / paie comptant | 5 × 4x = X €/mois engagés ; frais de retard | Jo paie sa pizza en 4x |
-| 5 | L'augmentation | +200 €/mois | train de vie +200 / ne voit pas la différence / épargne la moitié | inflation du train de vie ; 100 €/mois sur 5 ans (`fvMonthly`) | le patron : « et la baisse ? » |
-| 6 | Les abonnements | audit des prélèvements | 9 abonnements / 4 oubliés / en garde 3 | 87 €/mois = 1 044 €/an | Jo s'abonne à une appli… d'économies |
-| 7 | Le café à 4 € | café tous les matins | 2 par jour / « c'est rien » / thermos + plaisir le vendredi | 4 € × 22 j = 88 €/mois, sans culpabiliser : c'est un choix | Max boit son café du vendredi |
-| 8 | « Je le mérite » | journée pourrie | achat émotionnel / dessert + appli / budget plaisir prévu | dépense émotionnelle vs ligne « envies » | Jo se « mérite » 3 fois par jour |
-| 9 | L'addition | resto entre amis | paie pour tout le monde / paie sa part + le vin des autres / Lydia exacte | partager au réel ; dire non | l'addition arrive : Jo est aux toilettes |
-| 10 | Le loyer à 33 % | chercher un appart | coup de cœur à 45 % / hésite / règle du tiers | loyer ≤ 1/3 du revenu ; ce qui reste à vivre | le proprio reconnaît Jo |
+| 1 | Le jour de paie ✅ (journal de Sam) | la paie tombe | tout dépensé / fuites / 3 pots | 50/30/20, épargne en premier, 400 €/mois = 4 800 €/an | « Taux : 21 % » |
+| 2 | Black Friday ✅ (3 pièges) | promos partout | achète « -70 % » sur un prix gonflé / remplit le panier pour la livraison gratuite / liste + 24 h | prix barré gonflé ; règle des 24 h ; ce qui était prévu | Jo reçoit son 3e aspirateur |
+| 3 | La facture surprise ✅ (origine de Max) | la voiture tombe en panne (600 €) | crédit renouvelable / découvert / fonds d'urgence | coût réel du crédit (`simulateDebt`) ; 3 mois de dépenses de côté | le garagiste : « et les pneus… » |
+| 4 | Paiement en 4x ✅ (histoire de Jo) | 5 achats « petits » | fractionne tout / oublie une échéance / paie comptant | 5 × 4x = X €/mois engagés ; frais de retard | Jo paie sa pizza en 4x |
+| 5 | L'augmentation ✅ (duel) | +200 €/mois | train de vie +200 / ne voit pas la différence / épargne la moitié | inflation du train de vie ; 100 €/mois sur 5 ans (`fvMonthly`) | le patron : « et la baisse ? » |
+| 6 | Les abonnements ✅ (jeu télé) | audit des prélèvements | 9 abonnements / 4 oubliés / en garde 3 | 87 €/mois = 1 044 €/an | Jo s'abonne à une appli… d'économies |
+| 7 | Le café à 4 € ✅ (trio) | café tous les matins | 2 par jour / « c'est rien » / thermos + plaisir le vendredi | 4 € × 22 j = 88 €/mois, sans culpabiliser : c'est un choix | Max boit son café du vendredi |
+| 8 | « Je le mérite » ✅ (24 h de Jo) | journée pourrie | achat émotionnel / dessert + appli / budget plaisir prévu | dépense émotionnelle vs ligne « envies » | Jo se « mérite » 3 fois par jour |
+| 9 | L'addition ✅ (mauvais/bon conseil) | resto entre amis | paie pour tout le monde / paie sa part + le vin des autres / Lydia exacte | partager au réel ; dire non | l'addition arrive : Jo est aux toilettes |
+| 10 | Le loyer à 33 % ✅ (contre-la-montre) | chercher un appart | coup de cœur à 45 % / hésite / règle du tiers | loyer ≤ 1/3 du revenu ; ce qui reste à vivre | le proprio reconnaît Jo |
 | 11 | La voiture neuve | changer de voiture | LOA 389 €/mois / occasion à crédit / occasion comptant | coût total sur 4 ans | Jo garée… sur la place de Max |
 | 12 | Crédit « 0 % » | électroménager | 0 % + assurance + frais / ok / lit les lignes | TAEG réel | « 0 % de bon sens » |
 | 13 | Le fonds d'urgence | perte de job | panique / découvert / 3 mois de côté | 3 mois de dépenses ; où le placer | Jo crée un fonds d'urgence… dans un jeu vidéo |
