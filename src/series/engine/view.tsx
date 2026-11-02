@@ -461,7 +461,7 @@ const CtaView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang})
         </svg>
       )}
       {f >= F(2.4) && (
-        <div style={{position: 'absolute', left: 60, right: 140, top: 1476, textAlign: 'center', opacity: prog(f, F(2.4), 10), fontFamily: FONT.ui, fontWeight: 900, fontSize: 38, color: '#fff'}}>
+        <div style={{position: 'absolute', left: 60, right: 140, top: 1476, textAlign: 'center', whiteSpace: 'nowrap', opacity: prog(f, F(2.4), 10), fontFamily: FONT.ui, fontWeight: 900, fontSize: Math.min(38, Math.floor(880 / (next.length * 0.56))), color: '#fff'}}>
           {next}
         </div>
       )}
