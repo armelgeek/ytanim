@@ -15,7 +15,7 @@ fs.mkdirSync(outDir, {recursive: true});
 const outfile = path.join(outDir, `${id}.mjs`);
 await build({
   stdin: {
-    contents: `export * from './scripts/qa/actors.ts'; export * as EP from './src/episodes/${epFile}';`,
+    contents: `export * from './scripts/qa/actors.ts'; export * as EP from './src/episodes/${epFile}'; export {sceneRoles as SR} from './src/series/engine/build.tsx'; export {actorState as AS} from './src/series/Actor.tsx'; export {RIG_HEIGHT as RH} from './src/components/Stickman.tsx';`,
     resolveDir: ROOT,
     loader: 'ts',
   },
@@ -81,6 +81,47 @@ for (let i = 1; i < bottoms.length; i++) {
   }
 }
 bad += overlaps;
+// bubbles stacked above another one (long simultaneous dialogue) must not climb into the label / HUD band
+let stacked = 0;
+if (m.EP.PLAN && m.SR) {
+  const P = m.EP.PLAN;
+  for (const p of P.scenes) {
+    const f0 = Math.round(p.from * 30);
+    const roles = m.SR(P, p, f0);
+    const all = [];
+    for (const ro of roles)
+      for (const l of ro.lines) {
+        const s0 = m.AS(ro.a, Math.round(l.from * 30));
+        const R = (46 * ro.a.size) / m.RH;
+        const x = s0.head.x + s0.facing * R * 0.3;
+        const text = typeof l.text === 'string' ? l.text : [l.text.en, l.text.fr, l.text.es].sort((a, b) => b.length - a.length)[0];
+        const size = Math.min(52, Math.floor((900 - 60) / (text.length * 0.52)));
+        const w = text.length * size * 0.52 + 58;
+        const side = l.side ?? (x > 600 ? -1 : 1);
+        const left = Math.max(40, Math.min(940 - w, side === 1 ? x - 46 : x - w + 46));
+        all.push({text, a: Math.round(l.from * 30), b: Math.round(l.to * 30), left, right: left + w, y: ro.a.y - ro.a.size - 8});
+      }
+    all.sort((u, v) => u.a - v.a);
+    for (let k = 0; k < all.length; k++)
+      for (let j = 0; j < k; j++) {
+        const u = all[j];
+        const v = all[k];
+        if (v.a <= u.b && v.left < u.right + 12 && u.left < v.right + 12 && Math.abs(v.y - u.y) < 100) {
+          if (u.b - v.a <= 14) u.b = v.a - 1;
+          else v.y = u.y - 112;
+        }
+      }
+    for (const v of all) {
+      const top = v.y - 26 - 90;
+      const labelBand = p.sc.label || p.sc.title ? 660 : 430;
+      if (top < labelBand) {
+        stacked++;
+        console.log(`BUBBLE_UNDER_LABEL s${p.i + 1}      top ${top.toFixed(0)}px  «${v.text}»`);
+      }
+    }
+  }
+}
+bad += stacked;
 // series episodes must last more than 1 minute (TikTok Creator Rewards)
 if (m.EP.PLAN) {
   const ok = m.EP.PLAN.end >= 61;

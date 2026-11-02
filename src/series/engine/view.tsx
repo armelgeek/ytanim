@@ -76,7 +76,11 @@ const Speech: React.FC<{roles: Role[]; f: number; lang: Lang}> = ({roles, f, lan
     for (let m = 0; m < k; m++) {
       const p = all[m];
       const q = all[k];
-      if (q.a <= p.b && q.left < p.right + 12 && p.left < q.right + 12 && Math.abs(q.y - p.y) < 100) q.y = p.y - 112;
+      if (q.a <= p.b && q.left < p.right + 12 && p.left < q.right + 12 && Math.abs(q.y - p.y) < 100) {
+        // a short overlap: the previous bubble simply ends; a real dialogue overlap: stack the new one above
+        if (p.b - q.a <= 14) p.b = q.a - 1;
+        else q.y = p.y - 112;
+      }
     }
   return (
     <>
