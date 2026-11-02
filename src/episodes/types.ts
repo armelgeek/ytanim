@@ -20,6 +20,8 @@ type Base = {
   name: string;
   langs?: Lang[];
   post: PostMeta;
+  /** parallel renders per chunk (default 2 = safe for 3D without GPU; 2D episodes can use 4) */
+  concurrency?: number;
 };
 
 export type Episode =

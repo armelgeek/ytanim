@@ -17,6 +17,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_audio import (  # noqa: E402
     MUSIC_DIR,
+    pluck as g_pluck,
     SR,
     bp_fast,
     clap,
@@ -456,7 +457,274 @@ def score_ep08() -> np.ndarray:
     return normalize(out, 0.9)
 
 
-SCORES = {"ep07": score_ep07, "ep08": score_ep08}
+def score_s1e1() -> np.ndarray:
+    """MÊME SALAIRE S1E1 « Le jour de paie » (81.3 s, 112 BPM). Section times = S in s1e1-payday.tsx:
+    hook 0 (tape stop 2.25) | title jingle 2.8 | payday groove 4.4 (knock 10.15) | landlord march 10.4 |
+    Jo party 14.6 (record scratch 24.75, silence) | Sam sneaky pizzicato 27.0 (shock 33.9) | Max lo-fi 37.5 |
+    lesson A 49.5 (arcs 50.3/52.5/54.7) | lesson B 57.5 (stamp 62.3, reveal 66.1) | punchline 68.3
+    (pause 71.6, sting 72.3, freeze 73.7) | CTA 74.8."""
+    END = 81.3
+    m = Mix(END)
+    bt = 60 / 112.0
+    bar = 4 * bt
+    Cn, D_, E_, F_, G_, A_ = 48, 50, 52, 53, 55, 57
+
+    def note_bass(f, t, d, g=0.45):
+        x = sine(f, d) + 0.25 * saw(f, d)
+        x = lp_fast(x, 420) * np.minimum(1, t_axis(d) / 0.008) * np.exp(-t_axis(d) * 3.0)
+        m.add(x, t, g)
+
+    def stab(root, q, t, g=0.16, octave=1, bright=3800, d=0.22):
+        for k, f in enumerate(chord(root, q, octave)):
+            m.add(g_pluck(f, d, bright), t + k * 0.004, g, -0.35 + 0.35 * k)
+
+    def tuba(f, t, d=0.32, g=0.5):
+        x = saw(f, d) + 0.6 * saw(f * 1.003, d)
+        x = onepole_lp(x, 380) * np.minimum(1, t_axis(d) / 0.02) * np.minimum(1, (d - t_axis(d)) / 0.04)
+        m.add(x, t, g)
+
+    def brass(root, q, t, d, g=0.3, octave=0):
+        for f in chord(root, q, octave):
+            tt = t_axis(d)
+            x = saw(f, d) + saw(f * 1.004, d) + saw(f * 0.996, d)
+            x = onepole_lp(x, 900 + 2200 * np.exp(-tt * 4))
+            x *= np.minimum(1, tt / 0.015) * np.minimum(1, (d - tt) / 0.08)
+            m.add(x / 3, t, g)
+
+    def drums(t0, t1, style, g=1.0):
+        t = t0
+        i = 0
+        while t < t1 - 0.01:
+            beat = i // 2
+            off = i % 2 == 1
+            if style == "bouncy":
+                if not off and beat % 2 == 0:
+                    m.add(kick(), t, 0.5 * g)
+                if not off and beat % 2 == 1:
+                    m.add(clap(), t, 0.26 * g)
+                m.add(shaker(), t, 0.07 * g)
+                m.add(shaker(), t + bt / 4, 0.05 * g)
+            elif style == "party":
+                if not off:
+                    m.add(kick(), t, 0.6 * g)
+                    if beat % 2 == 1:
+                        m.add(clap(), t, 0.32 * g)
+                else:
+                    m.add(hat(open_=True), t, 0.12 * g)
+                m.add(hat(), t + bt / 4, 0.06 * g)
+            elif style == "lofi":
+                if not off and beat % 4 in (0, 2):
+                    m.add(kick(), t, 0.38 * g)
+                if off and beat % 4 == 1:
+                    m.add(kick(), t, 0.22 * g)
+                if not off and beat % 2 == 1:
+                    m.add(lp_fast(clap(), 2200), t, 0.22 * g)
+                m.add(shaker(), t, 0.05 * g)
+            elif style == "warm":
+                if not off and beat % 4 == 0:
+                    m.add(kick(), t, 0.4 * g)
+                if not off and beat % 4 == 2:
+                    m.add(clap(), t, 0.2 * g)
+                m.add(shaker(), t + bt / 4, 0.04 * g)
+            t += bt / 2
+            i += 1
+
+    def bouncy(t0, t1, g=1.0):
+        prog = [(Cn, "M"), (A_, "m"), (F_, "M"), (G_, "M")]
+        drums(t0, t1, "bouncy", g)
+        t = t0
+        i = 0
+        while t < t1 - 0.01:
+            root, q = prog[int((t - t0) // bar) % 4]
+            beat = i // 2
+            if i % 2 == 0 and beat % 2 == 0:
+                note_bass(midi(root - 12), t, bt * 0.9, 0.42 * g)
+            if i % 4 == 3:
+                note_bass(midi(root - 5), t, bt * 0.4, 0.3 * g)
+            if i % 2 == 1:
+                stab(root, q, t, 0.14 * g)
+            t += bt / 2
+            i += 1
+
+    # ---------------------------------------------------------------- HOOK 0-2.25 (tension, then tape stop)
+    m.add(drone(midi(38), 2.3), 0.0, 0.4)
+    m.add(strings(chord(D_, "m", -1), 2.3, attack=0.3, cutoff=900), 0.0, 0.22)
+    for k in range(4):
+        m.add(kick(), k * bt, 0.32)
+    m.add(ks_pluck(midi(74), 0.6, 0.995), 0.3, 0.3, -0.3)
+    m.add(ks_pluck(midi(73), 0.6, 0.995), 0.6, 0.3, 0.3)
+    for k, f in enumerate(chord(D_, "M", 1)):
+        m.add(felt_piano(f, 1.4, 0.5), 0.9 + k * 0.03, 0.3)
+    # tape stop: a falling tone (the rewind SFX takes over)
+    tt = t_axis(0.3)
+    m.add(onepole_lp(saw(110 * (1 - tt / 0.32), 0.3), 900) * (1 - tt / 0.3), 2.0, 0.18)
+
+    # ---------------------------------------------------------------- TITLE JINGLE 2.8-4.4
+    jt = 2.95
+    for k, (n_, d) in enumerate([(67, 0.5), (72, 0.5), (76, 0.5), (74, 0.5), (72, 1.0)]):
+        t = jt + k * bt / 2
+        m.add(g_pluck(midi(n_), 0.5 * d + 0.2, 5200), t, 0.32, 0.1)
+        m.add(felt_piano(midi(n_), 1.2, 0.6), t, 0.22, -0.1)
+    note_bass(midi(36), 2.95, 0.9)
+    note_bass(midi(36), jt + 4 * bt / 2, 1.0, 0.5)
+    stab(Cn, "M", jt + 4 * bt / 2, 0.22, 1, 5000, 0.5)
+    m.add(crash(2.0), jt + 4 * bt / 2, 0.1)
+    for k in range(3):
+        m.add(kick(), jt + k * bt, 0.45)
+    m.add(clap(), jt + bt, 0.25)
+
+    # ---------------------------------------------------------------- PAYDAY 4.4-10.1 (bouncy C major)
+    bouncy(4.4, 10.1)
+
+    # ---------------------------------------------------------------- LANDLORD 10.4-14.5 (villain march, A minor)
+    t = 10.4
+    i = 0
+    while t < 14.45:
+        root = [A_, A_, E_, E_][int((t - 10.4) // bar) % 4]
+        if i % 2 == 0:
+            tuba(midi(root - 24), t, 0.3, 0.34)
+        else:
+            for k, f in enumerate(chord(root, "m" if root == A_ else "M", 0)):
+                m.add(ks_pluck(f, 0.25, 0.985), t + k * 0.005, 0.11)
+        t += bt
+        i += 1
+    m.add(taiko(), 11.1, 0.45)
+    for k, n_ in enumerate([69, 67, 65]):
+        m.add(ks_pluck(midi(n_), 0.5, 0.99), 11.9 + k * 0.3, 0.25)
+
+    # ---------------------------------------------------------------- JO PARTY 14.6-24.75 (four on the floor), hard stop
+    party = [(F_, "M"), (G_, "M"), (E_, "m"), (A_, "m")]
+    p0, p1 = 14.6, 24.75
+    sub = Mix(p1 - p0 + 1)
+    mm = m
+    m = sub  # draw the party into its own buffer so it can be cut dry
+    drums(0, p1 - p0, "party", 1.3)
+    t = 0.0
+    i = 0
+    while t < p1 - p0 - 0.01:
+        root, q = party[int(t // bar) % 4]
+        note_bass(midi(root - 12 if i % 2 == 0 else root), t, bt / 2 * 0.9, 0.46)
+        if i % 2 == 1:
+            stab(root, q, t, 0.24, 1, 4500, 0.18)
+        if i % 8 == 0:
+            m.add(strings(chord(root, q, 1), bar, attack=0.05, cutoff=3500), t, 0.08)
+        t += bt / 2
+        i += 1
+    m = mm
+    n = int((p1 - p0) * SR)
+    fade_out = np.ones(n)
+    fade_out[-int(0.01 * SR):] = np.linspace(1, 0, int(0.01 * SR))
+    m.add((sub.L[:n] * fade_out, sub.R[:n] * fade_out), p0, 1.0)
+    m.add(felt_piano(midi(57), 2.5, 0.35), 26.1, 0.3)
+    m.add(felt_piano(midi(60), 2.5, 0.3), 26.1, 0.25)
+
+    # ---------------------------------------------------------------- SAM 27.0-33.9 (sneaky pizzicato, D minor)
+    t = 27.0
+    i = 0
+    pat_dm = [62, None, 65, None, 69, None, 65, None]
+    pat_a = [61, None, 64, None, 69, None, 64, None]
+    while t < 33.85:
+        prog_ = (t - 27.0) / 6.9
+        bar_i = int((t - 27.0) // bar)
+        pat = pat_dm if bar_i % 2 == 0 else pat_a
+        n_ = pat[i % 8]
+        if n_ is not None:
+            m.add(ks_pluck(midi(n_ + (12 if prog_ > 0.6 and i % 4 == 0 else 0)), 0.22, 0.97), t, 0.5 + 0.2 * prog_, -0.3 + 0.6 * ((i // 2) % 2))
+        if i % 4 == 0:
+            m.add(ks_pluck(midi(38 if bar_i % 2 == 0 else 33), 0.4, 0.98), t, 0.75)
+        if i % 2 == 1:
+            m.add(hat(), t, 0.08 + 0.05 * prog_)
+        t += bt / 2
+        i += 1
+    m.add(taiko(1.2), 33.9, 0.55)
+    m.add(strings([midi(62), midi(63), midi(68)], 3.4, attack=0.02, cutoff=2600), 33.9, 0.12)
+    m.add(felt_piano(midi(69), 2.0, 0.45), 34.6, 0.3)
+    m.add(felt_piano(midi(74), 2.0, 0.45), 34.95, 0.3)
+    m.add(felt_piano(midi(69), 2.0, 0.4), 36.0, 0.25)
+    m.add(felt_piano(midi(75), 2.0, 0.4), 36.35, 0.25)
+
+    # ---------------------------------------------------------------- MAX 37.5-49.5 (lo-fi, confident)
+    lofi = [(F_, "M7"), (E_, "m7"), (D_, "m7"), (Cn, "M7")]
+    drums(37.5, 49.4, "lofi")
+    t = 37.5
+    k = 0
+    while t < 49.4:
+        root, q = lofi[k % 4]
+        for j, f in enumerate(chord(root, q, 0)):
+            m.add(felt_piano(f, 2.4, 0.42), t + j * 0.025, 0.24, -0.2 + 0.15 * j)
+            m.add(felt_piano(f, 1.2, 0.3), t + 3 * bt / 2 + j * 0.02, 0.14, 0.2 - 0.15 * j)
+        m.add(sine(midi(root - 12), bar) * np.minimum(1, t_axis(bar) / 0.02) * np.exp(-t_axis(bar) * 0.9), t, 0.36)
+        t += bar
+        k += 1
+    for j, n_ in enumerate([72, 76, 79, 84]):
+        m.add(felt_piano(midi(n_), 1.6, 0.5), 46.3 + j * 0.07, 0.22, 0.3)
+
+    # ---------------------------------------------------------------- LESSON A 49.5-57.5 (warm build)
+    warm = [(Cn, "add9"), (G_, "M"), (A_, "m7"), (F_, "M7")]
+    drums(49.5, 57.4, "warm", 0.8)
+    t = 49.5
+    i = 0
+    while t < 57.45:
+        root, q = warm[int((t - 49.5) // bar) % 4]
+        c = chord(root, q, 1)
+        m.add(felt_piano(c[(0, 1, 2, 1)[i % 4] % len(c)], 1.6, 0.42), t, 0.2, -0.3 + 0.6 * (i % 2))
+        if i % 8 == 0:
+            m.add(strings(chord(root, q), bar + 0.3, attack=0.5, cutoff=2000), t, 0.16)
+            m.add(sine(midi(root - 12), bar) * np.exp(-t_axis(bar) * 0.8), t, 0.34)
+        t += bt / 2
+        i += 1
+    for th in (50.3, 52.5, 54.7):
+        m.add(taiko(1.0), th, 0.35)
+        m.add(swell(0.5), th - 0.5, 0.05)
+    m.add(crash(2.0), 55.9, 0.08)
+
+    # ---------------------------------------------------------------- LESSON B 57.5-68.3
+    drums(57.5, 62.3, "bouncy", 0.7)
+    t = 57.5
+    i = 0
+    while t < 66.05:
+        root, q = warm[int((t - 57.5) // bar) % 4]
+        c = chord(root, q, 1)
+        m.add(felt_piano(c[(0, 2, 1, 2)[i % 4] % len(c)], 1.5, 0.4), t, 0.19, -0.3 + 0.6 * (i % 2))
+        if i % 8 == 0:
+            m.add(strings(chord(root, q), bar + 0.3, attack=0.4, cutoff=2400), t, 0.15)
+            m.add(sine(midi(root - 12), bar) * np.exp(-t_axis(bar) * 0.8), t, 0.34)
+        t += bt / 2
+        i += 1
+    m.add(taiko(), 62.3, 0.6)
+    m.add(crash(2.0), 62.3, 0.1)
+    m.add(crash(3.0), 66.1, 0.16)
+    m.add(taiko(), 66.1, 0.6)
+    for j, f in enumerate(chord(Cn, "add9", 1)):
+        m.add(felt_piano(f, 3.0, 0.65), 66.1 + j * 0.05, 0.36)
+    m.add(strings(chord(Cn, "add9"), 2.2, attack=0.15, cutoff=3200), 66.1, 0.26)
+    m.add(sine(midi(36), 2.2) * np.exp(-t_axis(2.2) * 0.9), 66.1, 0.5)
+    drums(66.1, 68.25, "party", 0.6)
+
+    # ---------------------------------------------------------------- PUNCHLINE 68.3-73.7
+    bouncy(68.3, 71.35, 0.8)
+    brass(Cn, "m", 72.3, 0.22, 0.34, -1)
+    brass(Cn, "m", 72.55, 0.22, 0.34, -1)
+    brass(Cn - 1, "m", 72.8, 0.85, 0.4, -1)
+    m.add(taiko(), 72.8, 0.5)
+
+    # ---------------------------------------------------------------- "À SUIVRE" + CTA 73.85-81.3
+    for k, n_ in enumerate([67, 72, 76, 74]):
+        m.add(g_pluck(midi(n_), 0.5, 5200), 73.85 + k * bt / 2, 0.28)
+    bouncy(74.8, 80.0, 1.0)
+    for k, (n_, d) in enumerate([(67, 0.5), (72, 0.5), (76, 0.5), (74, 0.5), (72, 1.0)]):
+        m.add(g_pluck(midi(n_), 0.5 * d + 0.2, 5200), 76.5 + k * bt / 2, 0.26, 0.1)
+    stab(Cn, "M", 80.0, 0.25, 1, 5000, 0.9)
+    note_bass(midi(36), 80.0, 1.2, 0.5)
+    m.add(crash(2.0), 80.0, 0.08)
+
+    L_, R_ = stereo_reverb(m.L, m.R, 1.6, 0.18)
+    out = np.stack([(L_ + m.dry_L)[: m.n], (R_ + m.dry_R)[: m.n]], axis=1)
+    out = np.tanh(out / (np.max(np.abs(out)) + 1e-9) * 1.4) / np.tanh(1.4)
+    return normalize(out, 0.9)
+
+
+SCORES = {"ep07": score_ep07, "ep08": score_ep08, "s1e1": score_s1e1}
 
 if __name__ == "__main__":
     name = sys.argv[1] if len(sys.argv) > 1 else "ep07"

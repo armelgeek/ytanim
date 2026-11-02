@@ -18,6 +18,12 @@ export const SFX_NAMES = [
   'heartbeat', // tension
   'notif', // phone notification
   'rain', // 12 s rain ambience (loop it)
+  'boing', // cartoon jump
+  'rewind', // VHS tape rewind
+  'scratch', // record scratch (gag stop)
+  'calc', // calculator beeps
+  'knock', // door knock x2
+  'trombone', // sad trombone 'wah wah wah waaah'
 ] as const;
 
 export type SfxName = (typeof SFX_NAMES)[number];
@@ -45,6 +51,12 @@ export const SFX_GAIN: Record<SfxName, number> = {
   heartbeat: 0.7,
   notif: 0.6,
   rain: 0.35,
+  boing: 0.45,
+  rewind: 0.5,
+  scratch: 0.6,
+  calc: 0.45,
+  knock: 0.7,
+  trombone: 0.5,
 };
 
 export type SfxCue = {frame: number; name: SfxName; gain?: number};

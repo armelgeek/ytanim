@@ -9,7 +9,8 @@ import {ep05} from './ep05-start-early';
 import {ep06} from './ep06-discipline-3d';
 import {ep07} from './ep07-salary-story-3d';
 import {ep08} from './ep08-mannequin-world';
+import {s1e1} from './s1e1-payday';
 
-export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08];
+export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1];
 
 export type {Episode};

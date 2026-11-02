@@ -13,6 +13,8 @@ type Props = {
   lang: Lang;
   /** resolved posting metadata (read by scripts/render.mjs to write the caption file) */
   post?: {title: string; caption: string; hashtags: string; coverAt?: number};
+  /** render hint read by scripts/render.mjs */
+  concurrency?: number;
 };
 
 const EpisodeView: React.FC<Props> = ({episode, lang}) => {
@@ -54,6 +56,7 @@ export const RemotionRoot: React.FC = () => {
                     hashtags: tx(ep.post.hashtags, lang),
                     coverAt: ep.post.coverAt,
                   },
+                  concurrency: ep.concurrency,
                 } as Props
               }
             />

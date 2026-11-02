@@ -5,7 +5,7 @@ let loaded = false;
 
 /** Load the bundled fonts once (Remotion waits for them before rendering a frame). */
 export const ensureFonts = () => {
-  if (loaded) return;
+  if (loaded || typeof document === 'undefined') return; // no-op in Node (QA scripts)
   loaded = true;
   loadFont({family: 'Lilita One', url: staticFile('fonts/LilitaOne.woff2'), weight: '400'});
   loadFont({family: 'DM Serif Display', url: staticFile('fonts/DMSerifDisplay.woff2'), weight: '400'});

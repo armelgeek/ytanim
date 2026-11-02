@@ -326,7 +326,79 @@ def sfx_rain() -> np.ndarray:
     return normalize(out, 0.6)
 
 
+# ----------------------------------------------------------------- cartoon SFX (series "MÊME SALAIRE")
+def sfx_boing() -> np.ndarray:
+    dur = 0.6
+    t = t_axis(dur)
+    f = 150 + 260 * (1 - np.exp(-t * 10)) + 90 * np.sin(2 * np.pi * 15 * t) * np.exp(-t * 5)
+    x = sine(f, dur) + 0.35 * sine(f * 2.0, dur)
+    x *= np.exp(-t / 0.2) * np.minimum(1, t / 0.004)
+    return fade(normalize(x, 0.75))
+
+
+def sfx_rewind() -> np.ndarray:
+    # tape rewind: chattering squeak rising in pitch + hiss
+    dur = 0.6
+    t = t_axis(dur)
+    f = 500 * (8 ** (t / dur)) * (1 + 0.08 * np.sign(np.sin(2 * np.pi * 38 * t)))
+    squeak = onepole_lp(saw(f, dur), 5000) * 0.5
+    hiss = bp_fast(noise(dur), 4500, 1.2) * 0.4
+    chatter = 0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 22 * t))
+    x = (squeak + hiss) * chatter * np.minimum(1, t / 0.02) * np.minimum(1, (dur - t) / 0.05)
+    return fade(normalize(x, 0.7))
+
+
+def sfx_scratch() -> np.ndarray:
+    # record scratch: fast back-and-forth pitch sweep of a noisy saw
+    dur = 0.42
+    t = t_axis(dur)
+    sweep = np.interp(t, [0, 0.1, 0.22, 0.42], [1.0, 0.25, 1.4, 0.15])
+    x = onepole_lp(saw(180 * sweep, dur), 2600) + 0.6 * bp_fast(noise(dur), 2200, 1.0)
+    x *= np.minimum(1, t / 0.005) * np.exp(-t / 0.25)
+    return fade(normalize(x, 0.8))
+
+
+def sfx_calc() -> np.ndarray:
+    out = np.zeros(int(0.5 * SR))
+    for k, f in enumerate([2350, 2350, 2800]):
+        d = 0.07
+        b = np.sign(sine(f, d)) * 0.4 + sine(f, d) * 0.6
+        mix_at(out, b * env_exp(d, 0.03, 0.001), k * 0.11, 0.6)
+    return fade(normalize(out, 0.55))
+
+
+def sfx_knock() -> np.ndarray:
+    out = np.zeros(int(0.6 * SR))
+    for at in (0.0, 0.17):
+        d = 0.16
+        body = sine(170 * np.exp(-t_axis(d) * 3), d) * env_exp(d, 0.03, 0.0005)
+        click = bp_fast(noise(d), 900, 1.2) * env_exp(d, 0.012, 0.0003)
+        mix_at(out, body + 0.8 * click, at, 1.0)
+    return fade(normalize(reverb(out, 0.5, 0.12, 2500), 0.85))
+
+
+def sfx_trombone() -> np.ndarray:
+    # "wah wah wah waaaah"
+    out = np.zeros(int(2.4 * SR))
+    notes = [(midi(58), 0.0, 0.32), (midi(57), 0.36, 0.32), (midi(56), 0.72, 0.32), (midi(55), 1.08, 1.2)]
+    for i, (f0, at, d) in enumerate(notes):
+        t = t_axis(d)
+        vib = 1 + (0.025 * np.sin(2 * np.pi * 5.5 * t) * np.minimum(1, t / 0.3) if i == 3 else 0)
+        x = saw(f0 * vib, d) + 0.5 * saw(f0 * 1.003 * vib, d)
+        wah = 500 + 1600 * (0.5 - 0.5 * np.cos(2 * np.pi * min(1.0, 1 / d) * 0.9 * t))
+        x = onepole_lp(x, wah)
+        x *= np.minimum(1, t / 0.03) * np.minimum(1, (d - t) / 0.06)
+        mix_at(out, x, at, 0.8)
+    return fade(normalize(reverb(out, 0.9, 0.18), 0.8))
+
+
 SFX = {
+    "boing": sfx_boing,
+    "rewind": sfx_rewind,
+    "scratch": sfx_scratch,
+    "calc": sfx_calc,
+    "knock": sfx_knock,
+    "trombone": sfx_trombone,
     "notif": sfx_notif,
     "rain": sfx_rain,
     "coin": sfx_coin,
@@ -511,7 +583,12 @@ def main() -> None:
     os.makedirs(SFX_DIR, exist_ok=True)
     os.makedirs(MUSIC_DIR, exist_ok=True)
     import sys as _s
+    only = None
+    if "--only" in _s.argv:
+        only = set(_s.argv[_s.argv.index("--only") + 1].split(","))
     for name, fn in SFX.items():
+        if only is not None and name not in only:
+            continue
         if "--piano" in _s.argv and name not in ("notif", "rain"):
             continue
         write_wav(os.path.join(SFX_DIR, f"{name}.wav"), fn())
@@ -525,6 +602,8 @@ def main() -> None:
         "night": (84, [(50, "m"), (46, "M"), (53, "M"), (48, "sus")], "dark"),
     }
     import sys
+    if only is not None:
+        return  # --only name,name: regenerate just these SFX
     only_new = "--piano" in sys.argv
     if not only_new:
         for name, (bpm, prog, style) in tracks.items():

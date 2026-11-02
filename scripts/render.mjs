@@ -46,7 +46,7 @@ if (args.includes('--no-music')) {
 }
 
 const serveUrl = await bundle({entryPoint: path.join(ROOT, 'src/index.ts'), publicDir: path.join(ROOT, 'public')});
-const comps = (await getCompositions(serveUrl, {browserExecutable, chromiumOptions, inputProps})).filter((c) => /^ep/.test(c.id));
+const comps = (await getCompositions(serveUrl, {browserExecutable, chromiumOptions, inputProps})).filter((c) => /^[a-z0-9]+-(en|fr|es)(-audio)?$/.test(c.id)); // episodes (ep01-fr, s1e1-fr…), not the Lab comps
 
 if (args.includes('--list') || targets.length === 0) {
   for (const c of comps) console.log(`${c.id.padEnd(14)} ${(c.durationInFrames / c.fps).toFixed(1)}s  ${c.props.post?.title ?? ''}`);
@@ -89,6 +89,9 @@ for (const composition of selected) {
     concurrency: 4,
   };
   const CHUNK = 1350;
+  // 3D films: 2 parallel renders (memory/CPU safe without GPU). 2D episodes declare `concurrency: 4`.
+  const ci = args.indexOf('--concurrency');
+  const chunkConc = ci >= 0 ? parseInt(args[ci + 1], 10) : composition.props.concurrency ?? 2;
   const audioComp = comps.find((c) => c.id === `${composition.id}-audio`) ?? null;
   if (composition.durationInFrames > 900 && audioComp && !quick) {
     // ---- chunked, resumable video + separate audio
@@ -109,7 +112,7 @@ for (const composition of selected) {
       last = -1;
       const tmp = file.replace('.mp4', '.tmp.mp4');
       // 3D films: 2 tabs are faster than 4 (software WebGL already uses every core); crf 20 keeps 90 s under ~60 MB
-      await renderMedia({...common, concurrency: 2, codec: 'h264', crf: 20, pixelFormat: 'yuv420p', muted: true, frameRange: [start, end], outputLocation: tmp, onProgress: progress(`${composition.id} chunk ${i + 1}/${n}`)});
+      await renderMedia({...common, concurrency: chunkConc, codec: 'h264', crf: 20, pixelFormat: 'yuv420p', muted: true, frameRange: [start, end], outputLocation: tmp, onProgress: progress(`${composition.id} chunk ${i + 1}/${n}`)});
       fs.renameSync(tmp, file);
       console.log(`\r${composition.id} chunk ${i + 1}/${n} done (${((Date.now() - t0) / 60000).toFixed(1)} min)`);
     }

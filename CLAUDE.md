@@ -101,6 +101,38 @@ plans 3D lents et inserts motion design plein écran. Rythme **lent et lisible**
 sans collision : pieds visibles (table déplacée, `tableAt`), personnage jamais dans un meuble (vérifier avec
 `scripts/segment.mjs`). Musique : `score_epNN` dans `scripts/score.py`, calée sur les beats.
 
+### F. Série 2D « MÊME SALAIRE » (personnages récurrents, humour + vraie leçon)
+Modèle `s1e1` (`src/episodes/s1e1-payday.tsx`, 81 s). Trois colocataires, même silhouette, **seule la couleur
+de peau change** : Jo jaune (dépense tout), Sam bleu (« fait attention », petites fuites), Max vert (méthode).
+Personnages secondaires en gris (proprio). Modules `src/series/` :
+- `cast.ts` (couleurs, `SERIES_TITLE`) ;
+- `Actor.tsx` (`ActorDef` = poses clés + actions `talk | jump | dance | tremble | walk | nod | pop | sway | fall`,
+  squash & stretch, pieds toujours posés au sol) ;
+- `Wallet.tsx` (portefeuille-HUD : pleure à découvert, transpire si bas, étincelles si gain) ;
+- `LivingRoom.tsx` (salon jour/nuit) ;
+- `fx.tsx` (calendrier, étiquettes de prix, billets qui volent, fuites, ticket de caisse, anneau 50/30/20,
+  pots, tampons, `SpeechBubble` mesurée, rembobinage VHS, carton-titre).
+
+Structure d'un épisode :
+1. Hook « le 18 du mois » avec les 3 portefeuilles, puis rembobinage.
+2. Jingle.
+3. Scène commune.
+4. Un solo par personnage, dans sa couleur.
+5. Leçon en motion design autour de Max.
+6. Gag final.
+7. Freeze « À suivre » et CTA « Commente ta couleur ».
+
+Règles apprises :
+- un bras AVANT levé au-dessus d'environ 100° cache le visage (personnage de profil) : lever le bras arrière
+  (`FIST_PUMP`, `HAND_UP`) ;
+- une seule bulle à la fois par zone ;
+- portefeuilles du trio en quinconce (celui de Max plus haut).
+
+**QA obligatoire avant rendu** : `node scripts/qa.mjs s1e1`. Le script vérifie chaque image : pieds sous le sol,
+bras devant le visage, têtes qui se chevauchent, et les chiffres de `QA_MONEY`. Il doit afficher
+`0 visual issue group(s), 0 money error(s)`. L'épisode exporte `QA_SCENES`.
+Rendu : `concurrency: 4` dans l'épisode (2D).
+
 ## Règles de la niche (non négociables)
 
 1. **Hook < 1,5 s** : 2–3 mots qui posent un contraste (« MÊME SALAIRE / 3 CHOIX », « 1 REVENU vs 5 »).

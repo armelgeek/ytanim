@@ -17,13 +17,14 @@ export const Coin: React.FC<{x: number; y: number; r?: number; spin?: number; op
 };
 
 // ------------------------------------------------------------------ bill (flying banknote)
-export const Bill: React.FC<{x: number; y: number; w?: number; rot?: number; opacity?: number; flip?: number}> = ({
+export const Bill: React.FC<{x: number; y: number; w?: number; rot?: number; opacity?: number; flip?: number; sym?: string}> = ({
   x,
   y,
   w = 90,
   rot = 0,
   opacity = 1,
   flip = 1,
+  sym = '$',
 }) => {
   const h = w * 0.5;
   return (
@@ -32,7 +33,7 @@ export const Bill: React.FC<{x: number; y: number; w?: number; rot?: number; opa
       <rect x={-w / 2 + 6} y={-h / 2 + 6} width={w - 12} height={h - 12} rx={2} fill="none" stroke="#2f8f4c" strokeWidth={2} />
       <circle r={h * 0.26} fill={C.moneyLight} stroke={C.moneyDark} strokeWidth={2} />
       <text y={h * 0.11} fontSize={h * 0.34} fontFamily="Lilita One" fill={C.moneyDark} textAnchor="middle">
-        $
+        {sym}
       </text>
     </g>
   );
