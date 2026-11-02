@@ -140,7 +140,7 @@ Règles apprises :
 **QA obligatoire avant rendu** : `node scripts/qa.mjs s1e1`. Le script vérifie chaque image : pieds sous le sol,
 bras devant le visage, têtes qui se chevauchent, et les chiffres de `QA_MONEY`. Il doit afficher
 `0 visual issue group(s), 0 money error(s)`. L'épisode exporte `QA_SCENES`.
-Rendu : `concurrency: 4` dans l'épisode (2D).
+Rendu : environ 3–4 min par langue pour 70 s. Les épisodes 2D déclarent `gl: 'swiftshader'`, 7 fois plus rapide que `swangle` sans GPU ; `makeSeries` le fait automatiquement.
 
 ## Règles de la niche (non négociables)
 

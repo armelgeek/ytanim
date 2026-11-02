@@ -45,6 +45,14 @@ if (args.includes('--no-music')) {
   suffix = `.${path.basename(src).replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-')}`;
 }
 
+// series-engine episodes: generate their soundtrack from the script BEFORE bundling (public/ is copied at bundle time)
+for (const t of targets) {
+  const epId = t.split('-')[0];
+  const file = fs.readdirSync(path.join(ROOT, 'src/episodes')).find((f) => f.startsWith(`${epId}-`));
+  if (file && fs.readFileSync(path.join(ROOT, 'src/episodes', file), 'utf8').includes('series/engine/view')) {
+    execFileSync('node', [path.join(ROOT, 'scripts', 'series-music.mjs'), epId], {stdio: 'inherit'});
+  }
+}
 const serveUrl = await bundle({entryPoint: path.join(ROOT, 'src/index.ts'), publicDir: path.join(ROOT, 'public')});
 const comps = (await getCompositions(serveUrl, {browserExecutable, chromiumOptions, inputProps})).filter((c) => /^[a-z0-9]+-(en|fr|es)(-audio)?$/.test(c.id)); // episodes (ep01-fr, s1e1-fr…), not the Lab comps
 
@@ -90,11 +98,6 @@ for (const composition of selected) {
     timeoutInMilliseconds: 240000,
     concurrency: 4,
   };
-  // series-engine episodes: (re)generate the soundtrack from the script before rendering
-  if (composition.props.series) {
-    const epId = composition.id.split('-')[0];
-    execFileSync('node', [path.join(ROOT, 'scripts', 'series-music.mjs'), epId], {stdio: 'inherit'});
-  }
   const CHUNK = 1350;
   // 3D films: 2 parallel renders (memory/CPU safe without GPU). 2D episodes declare `concurrency: 4`.
   const ci = args.indexOf('--concurrency');

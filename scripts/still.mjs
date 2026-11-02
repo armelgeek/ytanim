@@ -18,13 +18,15 @@ if (!id) {
 }
 const serveUrl = await bundle({entryPoint: path.join(ROOT, 'src/index.ts'), publicDir: path.join(ROOT, 'public')});
 const composition = await selectComposition({serveUrl, id, browserExecutable, chromiumOptions});
+// 2D episodes declare a faster software GL backend (see scripts/render.mjs)
+const chromium = composition.props.gl && !process.env.REMOTION_GL ? {...chromiumOptions, gl: composition.props.gl} : chromiumOptions;
 const outDir = path.join(ROOT, 'out', 'stills');
 fs.mkdirSync(outDir, {recursive: true});
 const files = [];
 for (const t of at.split(',')) {
   const frame = Math.min(composition.durationInFrames - 1, t.endsWith('s') ? Math.round(parseFloat(t) * composition.fps) : parseInt(t, 10));
   const output = path.join(outDir, `${id}-${String(frame).padStart(4, '0')}.png`);
-  await renderStill({serveUrl, composition, frame, output, browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000});
+  await renderStill({serveUrl, composition, frame, output, browserExecutable, chromiumOptions: chromium, timeoutInMilliseconds: 240000});
   files.push(output);
   console.log(output);
 }
