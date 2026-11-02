@@ -129,6 +129,8 @@ export const BigLabel: React.FC<{frame: number; at: number; until?: number; text
   if (frame < at || frame > until) return null;
   const s = pop(frame, at, 320, 13);
   const out = 1 - prog(frame, until - 6, 6, EASE.in);
+  // always ONE line: shrink long labels instead of wrapping them onto the next element
+  size = Math.min(size, Math.floor(1000 / (Math.max(1, text.length) * 0.6)));
   return (
     <div
       style={{
@@ -136,6 +138,7 @@ export const BigLabel: React.FC<{frame: number; at: number; until?: number; text
         left: 40,
         right: 40,
         top: y,
+        whiteSpace: 'nowrap',
         transform: `translateY(-50%) scale(${(2 - Math.min(1, s)) * Math.min(1.06, s)})`,
         opacity: Math.min(1, s * 2) * out,
         textAlign: 'center',

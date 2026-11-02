@@ -64,7 +64,7 @@ export type Beat = {
 export type Item = {at: number; icon: IconName; label: Txt; price: number; day?: number; side?: 1 | -1; jar?: number};
 /** `account: true` = separate account (emergency fund…): spending from it does NOT touch the wallet. */
 export type Jar = {label: Txt; budget: number; start: number; color: string; account?: boolean};
-export type Transfer = {at: number; jar: number; amount: number};
+export type Transfer = {at: number; jar: number; amount: number; day?: number};
 export type Stamp = {at: number; text: Txt; color?: string; until?: number; x?: number; y?: number; size?: number; rot?: number; fill?: boolean; shake?: boolean; stop?: boolean};
 export type Caption = {at: number; len: number; text: Txt; hl?: string};
 export type Card = {at: number; who: Who; text: Txt; result: Txt; good: boolean};
@@ -94,8 +94,10 @@ export type Scene = {
   subtitle?: Txt;
   /** wallets visible from this beat (default 0). false = no wallet */
   wallets?: number | false;
-  /** calendar (solo): first day shown; items carry the next days */
+  /** calendar (solo): first day shown; items (and transfers) carry the next days */
   day?: number;
+  /** calendar header (default DAY/JOUR/DÍA), e.g. MONTH/MOIS/MES */
+  dayLabel?: Txt;
   endDay?: {at: number; n: number};
   events?: Beat[];
   /** purchases of cast[0] (or the item's jar) */

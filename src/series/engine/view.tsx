@@ -30,6 +30,7 @@ import {
   RingArc,
   SoloBackdrop,
   SpeechBubble,
+  textWidth,
   Stamp,
   strokeText,
   TitleCard,
@@ -53,22 +54,34 @@ const Cast: React.FC<{roles: Role[]; f: number}> = ({roles, f}) => (
   <World>{roles.map((ro, i) => ((ro.from !== undefined && f < ro.from) || (ro.to !== undefined && f > ro.to) ? null : <Actor key={i} a={ro.a} frame={f} />))}</World>
 );
 
-const Speech: React.FC<{roles: Role[]; f: number; lang: Lang}> = ({roles, f, lang}) => (
-  <>
-    {roles.flatMap((ro, i) =>
-      ro.lines.map((l, j) => {
-        if (f < T(l.from) || f > T(l.to)) return null;
-        const s0 = actorState(ro.a, T(l.from));
-        const R = (46 * ro.a.size) / RIG_HEIGHT;
-        const x = s0.head.x + s0.facing * R * 0.3;
-        const y = ro.a.y - ro.a.size - 8;
-        const text = tx(l.text, lang);
-        const size = Math.min(52, Math.floor((900 - 60) / (text.length * 0.52)));
-        return <SpeechBubble key={`${i}-${j}`} x={x} y={y} text={text} frame={f} start={T(l.from)} end={T(l.to)} side={l.side ?? (x > 600 ? -1 : 1)} size={size} />;
-      }),
-    )}
-  </>
-);
+const Speech: React.FC<{roles: Role[]; f: number; lang: Lang}> = ({roles, f, lang}) => {
+  // lay every line out once, then lift a bubble that would overlap one already on screen
+  const all = roles.flatMap((ro, i) =>
+    ro.lines.map((l, j) => {
+      const s0 = actorState(ro.a, T(l.from));
+      const R = (46 * ro.a.size) / RIG_HEIGHT;
+      const x = s0.head.x + s0.facing * R * 0.3;
+      const text = tx(l.text, lang);
+      const size = Math.min(52, Math.floor((900 - 60) / (text.length * 0.52)));
+      const side: 1 | -1 = l.side ?? (x > 600 ? -1 : 1);
+      const w = textWidth(text, size) + 58;
+      const left = Math.max(40, Math.min(940 - w, side === 1 ? x - 46 : x - w + 46));
+      return {key: `${i}-${j}`, x, y: ro.a.y - ro.a.size - 8, text, size, side, a: T(l.from), b: T(l.to), left, right: left + w};
+    }),
+  );
+  all.sort((p, q) => p.a - q.a);
+  for (let k = 0; k < all.length; k++)
+    for (let m = 0; m < k; m++) {
+      const p = all[m];
+      const q = all[k];
+      if (q.a <= p.b && q.left < p.right + 12 && p.left < q.right + 12 && Math.abs(q.y - p.y) < 100) q.y = p.y - 112;
+    }
+  return (
+    <>
+      {all.map((l) => (f < l.a || f > l.b ? null : <SpeechBubble key={l.key} x={l.x} y={l.y} text={l.text} frame={f} start={l.a} end={l.b} side={l.side} size={l.size} />))}
+    </>
+  );
+};
 
 const WalletOf: React.FC<{plan: Plan; f: number; lang: Lang; who: Who; x: number; y: number; scale: number; appearAt: number; fixed?: number}> = ({plan, f, lang, who, x, y, scale, appearAt, fixed}) => {
   const b = fixed !== undefined ? {v: fixed, lastAt: appearAt, lastDelta: 0} : balanceAt(plan.wallet[who], f);
@@ -280,7 +293,15 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
     return a;
   });
 
-  const days = sc.day !== undefined ? [{at: F(0), n: sc.day}, ...items.filter((it) => it.day !== undefined).map((it) => ({at: F(it.at) - 4, n: it.day!})), ...(sc.endDay ? [{at: F(sc.endDay.at), n: sc.endDay.n}] : [])] : null;
+  const days =
+    sc.day !== undefined
+      ? [
+          {at: F(0), n: sc.day},
+          ...items.filter((it) => it.day !== undefined).map((it) => ({at: F(it.at) - 4, n: it.day!})),
+          ...(sc.transfers ?? []).filter((t) => t.day !== undefined).map((t) => ({at: F(t.at) - 4, n: t.day!})),
+          ...(sc.endDay ? [{at: F(sc.endDay.at), n: sc.endDay.n}] : []),
+        ]
+      : null;
   const showWallets = sc.wallets !== false;
   const walletAt = F(typeof sc.wallets === 'number' ? sc.wallets : 0);
 
@@ -382,12 +403,12 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
       {/* ---- screen-space HUD */}
       {solo && showWallets && <WalletOf plan={plan} f={fz} lang={lang} who={payer} x={wallet.x} y={sc.jars ? 380 : 390} scale={sc.jars ? 1.15 : 1.2} appearAt={walletAt} />}
       {!isRoom && !solo && typeof sc.wallets === 'number' && sc.cast.map((w) => <WalletOf key={w} plan={plan} f={fz} lang={lang} who={w} x={slotOf(sc, w).x} y={420} scale={1} appearAt={walletAt} />)}
-      {days && <Calendar frame={fz} appearAt={F(0)} label={tx(dayLabel, lang)} days={days} />}
+      {days && <Calendar frame={fz} appearAt={F(0)} label={tx(sc.dayLabel ?? dayLabel, lang)} days={days} />}
       {sc.label && <BigLabel frame={fz} at={F(0) + 3} until={Math.min(end, freezeF)} text={tx(sc.label, lang)} y={570} size={84} color={sc.labelColor ?? '#fff'} />}
       {sc.title && <BigLabel frame={fz} at={F(0) + 4} text={tx(sc.title, lang)} y={250} size={92} />}
-      {sc.subtitle && <BigLabel frame={fz} at={F(0) + 14} text={tx(sc.subtitle, lang)} y={365} size={56} color={C.gold} />}
+      {sc.subtitle && <BigLabel frame={fz} at={F(0) + 14} until={sc.reveal ? F(sc.reveal.at) : 1e9} text={tx(sc.subtitle, lang)} y={365} size={56} color={C.gold} />}
       {(sc.cards ?? []).map((c, k) => (
-        <EqCard key={k} f={fz} at={F(c.at)} until={sc.notif ? F(sc.notif.at) - 2 : end} y={(sc.subtitle ? 420 : 290) + k * (sc.subtitle ? 150 : 170)} who={CAST[c.who]} text={tx(c.text, lang)} result={tx(c.result, lang)} good={c.good} fromLeft={c.who === sc.split || k === 0} />
+        <EqCard key={k} f={fz} at={F(c.at)} until={sc.notif ? F(sc.notif.at) - 2 : sc.reveal ? F(sc.reveal.at) - 2 : end} y={(sc.subtitle ? 420 : 290) + k * (sc.subtitle ? 150 : 170)} who={CAST[c.who]} text={tx(c.text, lang)} result={tx(c.result, lang)} good={c.good} fromLeft={c.who === sc.split || k === 0} />
       ))}
       {sc.notif && <Notification frame={fz} at={F(sc.notif.at)} until={F(sc.notif.at + sc.notif.len)} app={tx(sc.notif.app, lang)} title={tx(sc.notif.title, lang)} body={tx(sc.notif.body, lang)} accent={C.green} />}
       {sc.reveal && fz >= F(sc.reveal.at) && (

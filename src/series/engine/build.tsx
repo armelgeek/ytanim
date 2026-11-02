@@ -155,8 +155,9 @@ export const sceneRoles = (plan: Plan, p: PlannedScene, f: number): Role[] => {
       sc.items.forEach((it, k) => {
         const side = it.side ?? (sc.jars ? (it.jar === 0 ? -1 : 1) : k % 2 ? -1 : 1);
         facing.push({at: F(it.at) - 4, f: side});
-        if (!explicitNear(F(it.at))) keys.push({at: F(it.at) - 3, pose: poseOf(sc.itemStyle === 'quick' ? 'spendLow' : 'spend'), face: 'happy'});
-        if (!explicitNear(F(it.at) + 16)) keys.push({at: F(it.at) + 14, pose: poseOf(sc.itemStyle === 'quick' ? 'relaxed' : JOY[k % JOY.length]), face: 'happy'});
+        const face: Face = sc.faces?.[who as Who] ?? 'happy';
+        if (!explicitNear(F(it.at))) keys.push({at: F(it.at) - 3, pose: poseOf(sc.itemStyle === 'quick' ? 'spendLow' : 'spend'), face});
+        if (!explicitNear(F(it.at) + 16)) keys.push({at: F(it.at) + 14, pose: poseOf(sc.itemStyle === 'quick' ? 'relaxed' : JOY[k % JOY.length]), face});
       });
     }
     for (const e of own) {
