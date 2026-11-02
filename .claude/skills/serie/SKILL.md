@@ -11,7 +11,10 @@ Lis `docs/SERIE.md` (bible + backlog) et le modèle `src/episodes/ms01-payday.ts
    `src/episodes/msNN-*.ts` (3 si on demande « les épisodes du jour »).
 2. **Écrire** `src/episodes/msNN-slug.ts` : un `SeriesSpec`. Tout est en **temps de la musique** (1 temps = 0,536 s).
    - Hook : `label` (le jour J), `question`, `rewind`.
-   - 5 à 7 scènes : `room` / `roomNight` (trio, `guest` gris), `stage` solo
+   - **Varier les lieux** : chaque solo se passe dans un décor lié à l'action (`shop`, `street`, `bedroom`,
+     `garage`, `clinic`, `kitchen`, `office`, `bank`, `supermarket`, `restaurant`). Le `stage` coloré est
+     réservé à la leçon. Deux épisodes de suite ne doivent pas réutiliser les mêmes décors aux mêmes moments.
+   - 5 à 7 scènes : `room` / `roomNight` (trio, `guest` gris), décor ou `stage` solo
      (`itemStyle: 'spree' | 'leak' | 'quick'`, `jars`, `transfers`, `receipt`), leçon
      (`ring`, `cards`, `notif`, `reveal`, `stamps`), gag avec `sting` + `freeze`.
    - **Rythme** : une action toutes les 1 à 1,5 temps, une réplique de 2 à 2,6 temps, jamais deux bulles au même endroit.

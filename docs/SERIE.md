@@ -15,6 +15,9 @@ Arc de saison : **Sam progresse** d'épisode en épisode (il applique enfin une 
 rechute, puis il réussit en fin de saison). Jo reste Jo, ses dettes servent de fil rouge comique.
 
 ## Format (moteur `src/series/engine`, modèle `src/episodes/ms01-payday.ts`)
+- **2D uniquement.** Chaque scène se passe dans un **lieu différent et lié à l'action** : magasin, rue,
+  chambre, garage, dentiste, cuisine, bureau, banque, supermarché, restaurant, salon. Le fond de couleur
+  ne sert qu'aux leçons.
 - 60–75 s, **tout est en temps de la musique** (112 BPM, 1 temps = 0,536 s).
 - Ordre des scènes :
   1. Hook le jour J avec les 3 portefeuilles (le moteur affiche automatiquement les soldes de fin), puis rembobinage.

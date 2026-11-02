@@ -4,6 +4,7 @@ import type {Txt} from '../../lib/i18n';
 import type {SfxName} from '../../lib/sfx';
 import type {PostMeta} from '../../episodes/types';
 import type {ActionType} from '../Actor';
+import type {SetName} from '../Sets';
 
 // =====================================================================================
 // "MÊME SALAIRE" series engine — an episode is DATA. Everything is timed in BEATS (112 BPM = 0.536 s)
@@ -71,7 +72,10 @@ export type Segment = {at: number; pct: number; label: Txt; amount: number; colo
 
 export type Scene = {
   beats: number;
-  set: 'room' | 'roomNight' | 'stage';
+  /** room/roomNight = the flat (trio), stage = colored motion-design stage, or a real location set */
+  set: 'room' | 'roomNight' | 'stage' | SetName;
+  /** darken a location set (late evening) */
+  night?: boolean;
   cast: Who[];
   /** stage color (default cast[0]); `split` adds a second color on the left (duo) */
   color?: Who;

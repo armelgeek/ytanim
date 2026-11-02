@@ -38,7 +38,8 @@ import {
 } from '../fx';
 import {LivingRoom} from '../LivingRoom';
 import {balanceAt, Wallet} from '../Wallet';
-import {buildCues, ctaRoles, GROUND, hookRoles, makePlan, Plan, PlannedScene, Role, ROOM, sceneRoles, slotOf, soloX, T, WHO} from './build';
+import {buildCues, ctaRoles, GROUND, hookRoles, isTrio, makePlan, Plan, PlannedScene, Role, ROOM, sceneRoles, slotOf, soloX, T, WHO} from './build';
+import {SetName, SetView} from '../Sets';
 import type {Item, SeriesSpec, Who} from './types';
 
 ensureFonts();
@@ -131,7 +132,7 @@ const JarLabel: React.FC<{f: number; at: number; x: number; name: string; amount
   if (f < at) return null;
   const s = Math.min(1, pop(f, at + 3, 280, 14));
   return (
-    <div style={{position: 'absolute', left: x, top: JAR_Y + 12, transform: `translateX(-50%) scale(${s})`, transformOrigin: '50% 0', display: 'flex', flexDirection: 'column', alignItems: 'center', whiteSpace: 'nowrap'}}>
+    <div style={{position: 'absolute', left: x, top: JAR_Y + 12, transform: `translateX(-50%) scale(${s})`, transformOrigin: '50% 0', display: 'flex', flexDirection: 'column', alignItems: 'center', whiteSpace: 'nowrap', background: 'rgba(12,14,22,0.78)', borderRadius: 16, padding: '4px 14px 2px', border: `3px solid ${color}`}}>
       <div style={{fontFamily: FONT.ui, fontWeight: 900, fontSize: 26, color, letterSpacing: 1, textShadow: '0 2px 6px #000'}}>{name}</div>
       <div style={{fontFamily: FONT.display, fontSize: 48, lineHeight: 1.05, color: '#fff', ...strokeText(8), filter: glow ? `drop-shadow(0 0 ${12 * glow}px ${color})` : undefined}}>{amount}</div>
     </div>
@@ -205,8 +206,9 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
   const fz = Math.min(f, freezeF);
   const frozen = f >= freezeF;
   const roles = sceneRoles(plan, p, fz);
-  const isRoom = sc.set !== 'stage';
+  const isRoom = isTrio(sc);
   const solo = !isRoom && sc.cast.length === 1;
+  const isLocation = sc.set !== 'room' && sc.set !== 'roomNight' && sc.set !== 'stage';
   const payer = sc.cast[0];
   const items = sc.items ?? [];
   const style = sc.itemStyle ?? 'spree';
@@ -285,7 +287,9 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
   return (
     <>
       <Camera cam={{z, x: sh.x, y: sh.y, r: sh.r, oy: isRoom ? 1150 : 1100}} style={frozen ? {filter: 'grayscale(0.85) contrast(1.1)'} : undefined}>
-        {isRoom ? (
+        {isLocation ? (
+          <SetView name={sc.set as SetName} frame={fz} night={sc.night} spot={solo ? CAST[payer].color : undefined} />
+        ) : sc.set === 'room' || sc.set === 'roomNight' ? (
           <LivingRoom night={sc.set === 'roomNight'} frame={fz} />
         ) : (
           <SoloBackdrop frame={fz} cast={CAST[sc.color ?? payer]} split={sc.split ? CAST[sc.split] : undefined} pattern={sc.pattern ?? (style === 'leak' ? 'grid' : sc.jars || ring ? 'rings' : 'rays')} groundY={GROUND} />

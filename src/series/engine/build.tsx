@@ -87,9 +87,11 @@ export const soloSize = (sc: Scene) => (sc.ring ? 520 : sc.cards ? 560 : sc.jars
 export const soloX = (sc: Scene) => (sc.itemStyle === 'leak' || sc.receipt ? 620 : 540);
 
 type Slot = {x: number; size: number; facing: 1 | -1};
+/** trio layout: the flat, or any scene with the three of them */
+export const isTrio = (sc: Scene) => sc.set === 'room' || sc.set === 'roomNight' || sc.cast.length >= 3;
 export const slotOf = (sc: Scene, who: Who): Slot => {
   const k = sc.cast.indexOf(who);
-  if (sc.set !== 'stage' || sc.cast.length >= 3) return {x: ROOM.x[who], size: ROOM.size, facing: who === 'sam' ? -1 : 1};
+  if (isTrio(sc)) return {x: ROOM.x[who], size: ROOM.size, facing: who === 'sam' ? -1 : 1};
   if (sc.cast.length === 2) return {x: k === 0 ? 300 : 780, size: 600, facing: k === 0 ? 1 : -1};
   return {x: soloX(sc), size: soloSize(sc), facing: 1};
 };
@@ -103,7 +105,7 @@ const holdFn = (h: Hold, calc?: string) =>
   h === 'phone' ? (r: Rig) => <PhoneInHand x={r.hand1.x} y={r.hand1.y} glow /> : h === 'calc' ? (r: Rig) => <CalcInHand x={r.hand1.x} y={r.hand1.y} display={calc ?? ''} /> : undefined;
 
 const JOY: PoseRef[] = ['fist', 'armsWide', 'handUp', 'thumbsUp'];
-const defaultPose = (sc: Scene): PoseRef => (sc.set === 'stage' ? 'relaxed' : 'stand');
+const defaultPose = (sc: Scene): PoseRef => (isTrio(sc) ? 'stand' : 'relaxed');
 
 /** All actors of a planned scene at frame f (holding props depend on f). */
 export const sceneRoles = (plan: Plan, p: PlannedScene, f: number): Role[] => {
@@ -123,7 +125,7 @@ export const sceneRoles = (plan: Plan, p: PlannedScene, f: number): Role[] => {
       ? {x: 1005, size: 610, facing: -1}
       : inCast
         ? slotOf(sc, who as Who)
-        : {x: enterEv?.enter === 'left' ? 110 : 975, size: sc.set === 'stage' ? soloSize(sc) : ROOM.size, facing: enterEv?.enter === 'left' ? 1 : -1};
+        : {x: enterEv?.enter === 'left' ? 110 : 975, size: isTrio(sc) ? ROOM.size : soloSize(sc), facing: enterEv?.enter === 'left' ? 1 : -1};
     const cast: CastMember = isGuest ? CAST.landlord : CAST[who as Who];
     let curPose: PoseRef = (inCast && sc.poses?.[who as Who]) || defaultPose(sc);
     let curFace: Face = (inCast && sc.faces?.[who as Who]) || 'smug';
@@ -348,7 +350,7 @@ export type MusicSheet = {bpm: number; end: number; sections: {style: MusicStyle
 
 export const autoStyle = (sc: Scene): MusicStyle => {
   if (sc.music) return sc.music;
-  if (sc.set !== 'stage') return 'bouncy';
+  if (isTrio(sc)) return 'bouncy';
   if (sc.itemStyle === 'spree') return 'party';
   if (sc.itemStyle === 'leak') return 'sneaky';
   if (sc.jars) return 'lofi';

@@ -52,7 +52,7 @@ export const spec: SeriesSpec = {
     // ---------------------------------------------------------------- Jo: the "savings"
     {
       beats: 16,
-      set: 'stage',
+      set: 'shop',
       cast: ['jo'],
       itemStyle: 'spree',
       poses: {jo: 'fist'},
@@ -79,7 +79,7 @@ export const spec: SeriesSpec = {
     // ---------------------------------------------------------------- Sam: "free shipping"
     {
       beats: 19,
-      set: 'stage',
+      set: 'bedroom',
       cast: ['sam'],
       itemStyle: 'quick',
       poses: {sam: 'phone'},
@@ -110,7 +110,7 @@ export const spec: SeriesSpec = {
     // ---------------------------------------------------------------- Max: the list
     {
       beats: 16,
-      set: 'stage',
+      set: 'street',
       cast: ['max'],
       itemStyle: 'quick',
       poses: {max: 'relaxed'},

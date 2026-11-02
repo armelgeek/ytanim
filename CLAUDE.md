@@ -7,6 +7,9 @@ timeline et font des choix différents, les compteurs, objets et sons s'animent 
 Ton rôle ici : **directeur artistique + motion designer**. À partir d'un sujet en une phrase, tu écris un
 épisode, tu vérifies les images, tu corriges, tu rends la vidéo, tu livres MP4 + cover + légende.
 
+> **Décision : 2D uniquement.** La 3D (sections C, D, E, modules `src/three`) est abandonnée : on ne la
+> développe plus. Format de production = **série 2D « MÊME SALAIRE »** (section F).
+
 ## Commandes
 
 ```bash
@@ -108,6 +111,12 @@ sans collision : pieds visibles (table déplacée, `tableAt`), personnage jamais
 - SFX ;
 - musique générée depuis le script (`scripts/series-music.mjs`, automatique au rendu) ;
 - hook, carton-titre et CTA.
+
+**Décors** (`src/series/Sets.tsx`, `set:` dans la scène) :
+- disponibles : `shop`, `street`, `bedroom`, `garage`, `clinic`, `kitchen`, `office`, `bank`,
+  `supermarket`, `restaurant`, plus le salon (`room` / `roomNight`) ;
+- chaque scène se passe **là où l'action a lieu** ; le fond de couleur (`stage`) est réservé aux leçons de motion design ;
+- pour vérifier les décors : composition `LabSets`.
 
 Bible et backlog des 30 épisodes de la saison : `docs/SERIE.md`. Procédure complète : skill `/serie`.
 Objectif : 3 épisodes par jour, en FR + EN. L'ancienne version écrite à la main `s1e1` (81 s) sert de référence.

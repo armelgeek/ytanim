@@ -59,7 +59,7 @@ export const spec: SeriesSpec = {
     // ---------------------------------------------------------------- Jo: "pre-approved credit"
     {
       beats: 18,
-      set: 'stage',
+      set: 'garage',
       cast: ['jo'],
       itemStyle: 'quick',
       poses: {jo: 'phone'},
@@ -83,7 +83,7 @@ export const spec: SeriesSpec = {
     // ---------------------------------------------------------------- Sam: the overdraft fees
     {
       beats: 17,
-      set: 'stage',
+      set: 'clinic',
       cast: ['sam'],
       itemStyle: 'quick',
       poses: {sam: 'relaxed'},
@@ -110,7 +110,7 @@ export const spec: SeriesSpec = {
     // ---------------------------------------------------------------- Max: the emergency fund
     {
       beats: 16,
-      set: 'stage',
+      set: 'kitchen',
       cast: ['max'],
       itemStyle: 'quick',
       poses: {max: 'relaxed'},

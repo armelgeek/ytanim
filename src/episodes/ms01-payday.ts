@@ -67,7 +67,7 @@ export const spec: SeriesSpec = {
     // ---------------------------------------------------------------- Jo: the spree
     {
       beats: 20,
-      set: 'stage',
+      set: 'street',
       cast: ['jo'],
       itemStyle: 'spree',
       day: 1,
@@ -103,7 +103,7 @@ export const spec: SeriesSpec = {
     // ---------------------------------------------------------------- Sam: the small leaks
     {
       beats: 17,
-      set: 'stage',
+      set: 'supermarket',
       cast: ['sam'],
       itemStyle: 'leak',
       day: 2,
@@ -134,7 +134,7 @@ export const spec: SeriesSpec = {
     // ---------------------------------------------------------------- Max: 3 jars on payday
     {
       beats: 20,
-      set: 'stage',
+      set: 'kitchen',
       cast: ['max'],
       itemStyle: 'quick',
       day: 1,
