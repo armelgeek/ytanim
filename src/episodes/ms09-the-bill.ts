@@ -42,6 +42,7 @@ export const spec: SeriesSpec = {
       guest: {in: 0.2},
       events: [
         {at: 0.2, who: 'sam', x: 730},
+        {at: 0, who: 'max', facing: -1},
         {at: 1.6, who: 'guest', pose: 'handUp', face: 'happy', say: L('What will you have?', 'Vous prenez quoi ?', '¿Qué van a tomar?')},
         {at: 4.8, who: 'jo', pose: 'fist', face: 'happy', act: 'jump', say: L('Steak + 3 cocktails!', 'Steak + 3 cocktails !', '¡Filete + 3 cócteles!')},
         {at: 8.8, who: 'sam', pose: 'handUp', say: L('Pasta and a soda.', 'Des pâtes et un soda.', 'Pasta y un refresco.')},
@@ -130,6 +131,7 @@ export const spec: SeriesSpec = {
       guest: {in: 0.2},
       events: [
         {at: 0.2, who: 'sam', x: 730},
+        {at: 0, who: 'max', facing: -1},
         {at: 1.6, who: 'guest', pose: 'proud', face: 'smug', say: L('Your bill: $98.', 'L’addition : 98 €.', 'La cuenta: 98 €.')},
         {at: 4.6, who: 'max', pose: 'handUp', say: L('Separate bills?', 'Chacun sa part ?', '¿Cada uno lo suyo?')},
         {at: 7.6, who: 'sam', pose: 'fist', face: 'happy', say: L('Separate bills!', 'Chacun sa part !', '¡Cada uno lo suyo!')},

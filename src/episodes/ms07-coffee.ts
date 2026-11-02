@@ -51,6 +51,7 @@ export const spec: SeriesSpec = {
       guest: {in: 0.2},
       events: [
         {at: 0.2, who: 'sam', x: 730},
+        {at: 0, who: 'max', facing: -1},
         {at: 1.6, who: 'jo', pose: 'handUp', face: 'happy', say: L('Two large lattes!', 'Deux grands lattes !', '¡Dos lattes grandes!')},
         {at: 5.2, who: 'sam', pose: 'handUp', face: 'happy', say: L('Just one. It’s nothing.', 'Moi, un seul. C’est rien.', 'Yo, solo uno. No es nada.')},
         {at: 9.4, who: 'guest', pose: 'shrug', face: 'neutral', say: L('And you, Max?', 'Et vous, Max ?', '¿Y usted, Max?')},
@@ -161,6 +162,7 @@ export const spec: SeriesSpec = {
       guest: {in: 0.2},
       events: [
         {at: 0.2, who: 'sam', x: 730},
+        {at: 0, who: 'max', facing: -1},
         {at: 1.6, who: 'max', pose: 'handUp', say: L('One coffee, please!', 'Un café, s’il vous plaît !', '¡Un café, por favor!')},
         {at: 5.2, who: 'jo', pose: 'thumbsUp', face: 'smug', say: L('And 5 for me: for next week.', 'Et 5 pour moi : pour la semaine.', 'Y 5 para mí: para la semana.')},
         {at: 9.6, who: 'guest', pose: 'shrug', face: 'tired', say: L('…They’ll be cold.', '… Ils seront froids.', '… Estarán fríos.')},
