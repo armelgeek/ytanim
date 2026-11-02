@@ -4,6 +4,9 @@ import * as THREE from 'three';
 import {GLTF, GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {FBXLoader} from 'three/examples/jsm/loaders/FBXLoader.js';
 import {clone as cloneSkinned} from 'three/examples/jsm/utils/SkeletonUtils.js';
+import {buildGarments} from './Garments';
+import {dressMaterial, Outfit, OUTFITS, OutfitName} from './Outfit';
+import {applyPose3D, mapBones, Pose3D} from './Pose3D';
 
 // ------------------------------------------------------------------ asset loading (cached, render-safe)
 const cache = new Map<string, Promise<GLTF>>();
@@ -76,7 +79,15 @@ export const Mannequin: React.FC<{
   rotationY?: number;
   skin?: SkinName;
   scale?: number;
-}> = ({asset, layers, position = [0, 0, 0], rotationY = 0, skin = 'studio', scale = 1}) => {
+  /** clothes fitted on the body (see Outfit.ts) */
+  outfit?: OutfitName | Outfit;
+  /** procedural poses blended over the mocap (see Pose3D.ts / poseTrack3D) */
+  poses?: {pose: Pose3D; weight: number}[];
+  /** phone held between the hands (screen glow lights the face) */
+  phone?: {glow: number; screen?: string} | null;
+}> = ({asset, layers, position = [0, 0, 0], rotationY = 0, skin = 'studio', scale = 1, outfit, poses = [], phone = null}) => {
+  const outfitDef: Outfit | undefined = typeof outfit === 'string' ? OUTFITS[outfit] : outfit;
+  const outfitKey = JSON.stringify(outfitDef ?? null);
   const rig = useMemo(() => {
     const root = cloneSkinned(asset.gltf.scene);
     const s = SKINS[skin];
@@ -87,14 +98,23 @@ export const Mannequin: React.FC<{
       m.receiveShadow = true;
       m.frustumCulled = false;
       const joints = /Joints/i.test(m.name) || /Joints/i.test((m.material as THREE.Material).name);
-      m.material = new THREE.MeshPhysicalMaterial({
+      const mat = new THREE.MeshPhysicalMaterial({
         color: joints ? s.joints : s.surface,
         roughness: s.roughness + (joints ? 0.08 : 0),
         metalness: s.metalness,
         clearcoat: s.clearcoat,
         clearcoatRoughness: 0.45,
       });
+      m.material = outfitDef ? dressMaterial(mat, outfitDef) : mat;
     });
+    if (outfitDef) {
+      const bodies: THREE.SkinnedMesh[] = [];
+      root.traverse((o) => {
+        if ((o as THREE.SkinnedMesh).isSkinnedMesh) bodies.push(o as THREE.SkinnedMesh);
+      });
+      const garments = buildGarments(bodies, outfitDef);
+      garments.forEach((g) => bodies[0].parent!.add(g));
+    }
     const mixer = new THREE.AnimationMixer(root);
     const actions = new Map<string, THREE.AnimationAction>();
     for (const original of asset.clips) {
@@ -110,8 +130,20 @@ export const Mannequin: React.FC<{
       action.setEffectiveWeight(0);
       actions.set(original.name, action);
     }
-    return {root, mixer, actions};
-  }, [asset, skin]);
+    // phone prop (positioned every frame between the hands, screen facing the head)
+    const phoneObj = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.074, 0.152, 0.009), new THREE.MeshStandardMaterial({color: '#16171c', roughness: 0.35, metalness: 0.4}));
+    const screenMat = new THREE.MeshBasicMaterial({color: '#cfe0ff'});
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.066, 0.142), screenMat);
+    screen.position.z = 0.0048;
+    const glow = new THREE.PointLight('#a9c6ff', 0, 0.9, 1.6);
+    glow.position.z = 0.06;
+    phoneObj.add(body, screen, glow);
+    phoneObj.visible = false;
+    root.add(phoneObj);
+    return {root, mixer, actions, bones: mapBones(root), phoneObj, glow, screenMat};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asset, skin, outfitKey]);
 
   // Evaluate the pose for THIS frame before the canvas draws it (layout effect < passive render effect).
   useLayoutEffect(() => {
@@ -126,6 +158,22 @@ export const Mannequin: React.FC<{
       }
     }
     rig.mixer.update(0);
+    rig.root.updateMatrixWorld(true);
+    for (const p of poses) applyPose3D(rig.root, rig.bones, p.pose, p.weight);
+    // phone between the hands
+    rig.phoneObj.visible = !!phone;
+    if (phone && rig.bones.LeftHand && rig.bones.RightHand && rig.bones.Head) {
+      const l = rig.bones.LeftHand.getWorldPosition(new THREE.Vector3());
+      const r = rig.bones.RightHand.getWorldPosition(new THREE.Vector3());
+      const head = rig.bones.Head.getWorldPosition(new THREE.Vector3());
+      const mid = l.add(r).multiplyScalar(0.5);
+      mid.y += 0.035;
+      mid.add(head.clone().sub(mid).normalize().multiplyScalar(0.02));
+      rig.phoneObj.position.copy(rig.root.worldToLocal(mid.clone()));
+      rig.phoneObj.lookAt(head);
+      rig.glow.intensity = phone.glow;
+      rig.screenMat.color.set(phone.screen ?? '#cfe0ff');
+    }
   });
 
   return <primitive object={rig.root} position={position} rotation={[0, rotationY, 0]} scale={scale} />;

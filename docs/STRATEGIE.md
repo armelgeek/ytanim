@@ -46,15 +46,33 @@
 - Lire la **rétention à 3 s** : sous 60 %, c'est le hook qu'il faut retravailler. Une chute au milieu signifie
   qu'il manque un rebondissement.
 
-## Monétisation (par ordre de facilité)
+## Monétisation
 
-1. **YouTube Shorts** (partage des revenus YPP), où la finance perso a un bon RPM.
-2. **TikTok Creator Rewards** : exige des vidéos de **plus d'une minute**. Idée : une compilation de 4 épisodes
-   (à ajouter comme composition).
-3. **Produits digitaux** : tableur budget, guide « premier ETF », en lien bio.
-4. **Affiliation / sponsoring** de banques, apps de budget ou courtiers. ⚠️ En France, la promotion de produits
-   financiers par des influenceurs est encadrée (loi influenceurs de 2023, règles AMF). Rester éducatif et
-   vérifier la conformité avant toute promotion.
+### TikTok — Creator Rewards Program (le programme qui paie aux vues)
+D'après les guides publiés en 2026 (à vérifier dans TikTok Studio, car TikTok ne publie pas de page unique à jour) :
+- vidéos de **plus d'une minute** : seules celles-ci rapportent ;
+- **10 000 abonnés** et **100 000 vues** sur les 30 derniers jours ;
+- **18 ans ou plus**, compte personnel en règle, contenu **original** ;
+- programme disponible seulement dans **certains pays** (les listes citent États-Unis, Royaume-Uni, Allemagne,
+  France, Japon, Corée du Sud…). Vérifie ton pays dans TikTok Studio.
+- Rémunération : uniquement les vues « qualifiées », souvent environ 0,4 à 1 $ pour 1 000 vues selon les retours
+  de créateurs (aucun taux officiel).
+
+**Notre stratégie à deux formats :**
+1. **Shorts de 15 s** (`ep01`–`ep06`) : volume et portée, pour gagner les abonnés et les vues qui débloquent le
+   programme. Ils servent aussi sur Reels et YouTube Shorts.
+2. **Mini-films de 60–90 s** (`ep07` : histoire en 3D avec décors, vêtements, émotion) : ce sont eux qui sont
+   rémunérés par TikTok. La structure qui retient l'attention : accroche en 3 s, problème qu'on reconnaît,
+   descente (chiffres qui tombent), fond du trou (silence), déclic, montage de progression, récompense,
+   punchline et question.
+
+### Ailleurs
+1. **YouTube Shorts** : partage des revenus (YPP), avec un bon RPM pour la finance perso. Les versions de 60 s
+   y passent aussi.
+2. **Produits digitaux** : tableur budget, guide « premier ETF », en lien bio.
+3. **Affiliation / sponsoring** : banques, apps de budget, courtiers. ⚠️ En France, la promotion de produits
+   financiers par des influenceurs est encadrée (loi influenceurs de 2023, règles AMF). Reste éducatif et
+   vérifie la conformité avant toute promotion.
 
 ## Backlog : 30 idées d'épisodes (format → contraste → punchline)
 

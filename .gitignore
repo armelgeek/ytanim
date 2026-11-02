@@ -6,3 +6,4 @@ out/
 # 3D assets (Mixamo, not redistributable) — run `npm run fetch3d`
 public/3d/*.glb
 public/3d/anims/*
+public/3d/tex/*

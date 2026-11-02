@@ -82,6 +82,14 @@ avec contour doré). Modules : `src/three/Mannequin.tsx` (`useMannequinAsset`, `
 Règles 3D : 1 plan = 2,5–3,5 s, coupe franche + flash + whoosh, corps entier à environ 6–7 m (fov 30),
 déplacement = `SPEED` × temps (pas de glissement), sous-titre court en bas (y ≈ 1555).
 
+### D. Mini-film 3D d'une minute et plus (monétisable sur TikTok)
+Modèle `ep07` : décors (`Apartment`, `Street`), mannequin habillé (`outfit`), poses (`poseTrack3D`), téléphone,
+HUD finance (`src/components/Hud.tsx`), musique `piano_sad` puis `piano_hope`, pluie. Voir `docs/3D.md`.
+Arc narratif obligatoire : accroche en 3 s, situation qu'on reconnaît, dégringolade chiffrée, fond du trou
+(silence), déclic, montage de progression, récompense, punchline et question. Durée 60–90 s (le minimum TikTok
+est d'une minute). Plans larges en 9:16 : fov 46–54, caméra à 2–3 m dans l'appartement, à 4–6 m dans la rue.
+Toujours vérifier une planche de 8–10 images avant de rendre (le rendu prend environ 20–40 min sans GPU).
+
 ## Règles de la niche (non négociables)
 
 1. **Hook < 1,5 s** : 2–3 mots qui posent un contraste (« MÊME SALAIRE / 3 CHOIX », « 1 REVENU vs 5 »).

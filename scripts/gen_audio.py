@@ -299,7 +299,35 @@ def sfx_heartbeat() -> np.ndarray:
     return fade(normalize(lp_fast(out, 400), 0.8))
 
 
+def sfx_notif() -> np.ndarray:
+    # phone notification: two soft bell tones
+    out = np.zeros(int(0.9 * SR))
+    for f, at in [(midi(88), 0.0), (midi(93), 0.11)]:
+        tone = sine(f, 0.7) + 0.25 * sine(f * 2.01, 0.7)
+        mix_at(out, tone * env_exp(0.7, 0.18), at, 0.5)
+    return fade(normalize(reverb(out, 0.6, 0.15), 0.7))
+
+
+def sfx_rain() -> np.ndarray:
+    # 12 s loopable rain bed: filtered noise + random droplets
+    dur = 12.0
+    n = noise(dur)
+    bed = bp_fast(n, 2500, 0.6) * 0.5 + lp_fast(noise(dur), 600) * 0.4
+    out = bed.copy()
+    for _ in range(900):
+        at = rng.uniform(0, dur - 0.05)
+        d = bp_fast(noise(0.03), rng.uniform(1500, 6000), 2) * env_exp(0.03, 0.004, 0.0005)
+        mix_at(out, d, at, rng.uniform(0.1, 0.5))
+    # crossfade the loop seam
+    k = int(0.5 * SR)
+    out[:k] = out[:k] * np.linspace(0, 1, k) + out[-k:] * np.linspace(1, 0, k)
+    out = out[: len(out) - k]
+    return normalize(out, 0.6)
+
+
 SFX = {
+    "notif": sfx_notif,
+    "rain": sfx_rain,
     "coin": sfx_coin,
     "cash": sfx_cash,
     "whoosh": sfx_whoosh,
@@ -419,6 +447,55 @@ def build_track(bpm: float, prog, bars_total: int, style: str) -> np.ndarray:
     return normalize(mixed, 0.85)
 
 
+def piano_note(f: float, dur: float, vel: float = 1.0) -> np.ndarray:
+    t = t_axis(dur)
+    x = np.zeros(len(t))
+    for h, a in [(1, 1.0), (2, 0.45), (3, 0.22), (4, 0.12), (5, 0.06), (6, 0.03)]:
+        fh = f * h * (1 + 0.0004 * h * h)  # slight inharmonicity
+        x += a * np.sin(2 * np.pi * fh * t) * np.exp(-t * (0.9 + h * 0.55))
+    hammer = lp_fast(noise(dur), 3000) * np.exp(-t / 0.008) * 0.05
+    return (x + hammer) * np.minimum(1, t / 0.004) * vel
+
+
+def build_piano(bpm: float, prog, bars: int, style: str) -> np.ndarray:
+    beat = 60 / bpm
+    bar = 4 * beat
+    total = bars * bar
+    out = np.zeros(int(total * SR) + 3 * SR)
+    pad_l = np.zeros_like(out)
+    drums = np.zeros_like(out)
+    for b in range(bars):
+        root, q = prog[b % len(prog)]
+        t0 = b * bar
+        chord = chord_freqs(root, q)
+        # left hand: low root + fifth
+        mix_at(out, piano_note(midi(root - 12), bar * 1.4, 0.55), t0, 0.7)
+        mix_at(out, piano_note(midi(root - 5), bar * 1.2, 0.35), t0 + beat * 2, 0.6)
+        # right hand arpeggio
+        pattern = [0, 1, 2, 3, 2, 1, 2, 1] if style == "sad" else [0, 2, 1, 3, 2, 3, 1, 2]
+        for k in range(8):
+            f = chord[pattern[k] % len(chord)] * 2
+            vel = 0.5 + 0.2 * (k % 4 == 0) + rng.uniform(-0.05, 0.05)
+            mix_at(out, piano_note(f, 2.4, vel), t0 + k * beat / 2 + rng.uniform(0, 0.012), 0.42)
+        # melody (sparse) on top
+        if style == "hope" or b % 2 == 1:
+            top = chord_freqs(root + 12, q)
+            mel = [top[2], top[1], top[3 % len(top)], top[2]] if style == "hope" else [top[2], top[1]]
+            for k, f in enumerate(mel):
+                mix_at(out, piano_note(f * 2, 2.0, 0.6), t0 + k * (bar / len(mel)), 0.35)
+        # soft string pad
+        mix_at(pad_l, pad(chord_freqs(root, q), bar + 0.1, 900 if style == "sad" else 1300), t0, 0.35)
+        if style == "hope" and b >= 4:
+            for k in range(4):
+                mix_at(drums, kick(), t0 + k * beat, 0.35 if k in (0, 2) else 0.0)
+                mix_at(drums, hat(), t0 + k * beat + beat / 2, 0.08)
+                if k in (1, 3):
+                    mix_at(drums, clap(), t0 + k * beat, 0.12)
+    mixed = reverb(out, 2.6, 0.32, 5000) + reverb(pad_l, 2.6, 0.4, 3000) * 0.6 + drums
+    mixed = mixed[: int(total * SR)]
+    return normalize(np.tanh(normalize(mixed, 1.0) * 1.1), 0.85)
+
+
 def write_mp3(path: str, x: np.ndarray) -> None:
     tmp = path.replace(".mp3", ".tmp.wav")
     write_wav(tmp, fade(x, 0.01, 1.5))
@@ -432,7 +509,10 @@ def write_mp3(path: str, x: np.ndarray) -> None:
 def main() -> None:
     os.makedirs(SFX_DIR, exist_ok=True)
     os.makedirs(MUSIC_DIR, exist_ok=True)
+    import sys as _s
     for name, fn in SFX.items():
+        if "--piano" in _s.argv and name not in ("notif", "rain"):
+            continue
         write_wav(os.path.join(SFX_DIR, f"{name}.wav"), fn())
         print("sfx  ", name)
     # A minor: i - VI - III - VII   (tension / mindset)
@@ -443,10 +523,18 @@ def main() -> None:
         # D minor pulse, darker, slower
         "night": (84, [(50, "m"), (46, "M"), (53, "M"), (48, "sus")], "dark"),
     }
-    for name, (bpm, prog, style) in tracks.items():
-        bars = int(np.ceil(48 / (4 * 60 / bpm)))
-        write_mp3(os.path.join(MUSIC_DIR, f"{name}.mp3"), build_track(bpm, prog, bars, style))
-        print("music", name)
+    import sys
+    only_new = "--piano" in sys.argv
+    if not only_new:
+        for name, (bpm, prog, style) in tracks.items():
+            bars = int(np.ceil(48 / (4 * 60 / bpm)))
+            write_mp3(os.path.join(MUSIC_DIR, f"{name}.mp3"), build_track(bpm, prog, bars, style))
+            print("music", name)
+    # emotional piano pieces for long-form stories (~80 s and ~50 s)
+    write_mp3(os.path.join(MUSIC_DIR, "piano_sad.mp3"), build_piano(66, [(57, "m"), (53, "M"), (48, "M"), (55, "M")], int(np.ceil(80 / (4 * 60 / 66))), "sad"))
+    print("music piano_sad")
+    write_mp3(os.path.join(MUSIC_DIR, "piano_hope.mp3"), build_piano(84, [(48, "M"), (55, "M"), (57, "m"), (53, "M")], int(np.ceil(50 / (4 * 60 / 84))), "hope"))
+    print("music piano_hope")
 
 
 if __name__ == "__main__":

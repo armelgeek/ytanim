@@ -17,9 +17,17 @@ const FILES = [
   ['gltf/Xbot.glb', 'Xbot.glb'],
   // demo of an external Mixamo FBX clip retargeted on the mannequin (Lab3D-fbx)
   ['fbx/Samba%20Dancing.fbx', 'anims/samba.fbx'],
+  // PBR textures for the environments (three.js examples)
+  ['../textures/hardwood2_diffuse.jpg', 'tex/hardwood_diff.jpg'],
+  ['../textures/hardwood2_bump.jpg', 'tex/hardwood_bump.jpg'],
+  ['../textures/hardwood2_roughness.jpg', 'tex/hardwood_rough.jpg'],
+  ['../textures/brick_diffuse.jpg', 'tex/brick_diff.jpg'],
+  ['../textures/brick_bump.jpg', 'tex/brick_bump.jpg'],
+  ['../textures/brick_roughness.jpg', 'tex/brick_rough.jpg'],
 ];
 const dir = path.join(ROOT, 'public', '3d');
 fs.mkdirSync(path.join(dir, 'anims'), {recursive: true});
+fs.mkdirSync(path.join(dir, 'tex'), {recursive: true});
 for (const [remote, f] of FILES) {
   const out = path.join(dir, f);
   if (fs.existsSync(out)) {

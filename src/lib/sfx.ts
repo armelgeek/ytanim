@@ -16,11 +16,13 @@ export const SFX_NAMES = [
   'type', // keyboard typing
   'boom', // cinematic braam for the punchline
   'heartbeat', // tension
+  'notif', // phone notification
+  'rain', // 12 s rain ambience (loop it)
 ] as const;
 
 export type SfxName = (typeof SFX_NAMES)[number];
 
-export const MUSIC = ['tension', 'uplift', 'night'] as const;
+export const MUSIC = ['tension', 'uplift', 'night', 'piano_sad', 'piano_hope'] as const;
 export type MusicName = (typeof MUSIC)[number];
 
 /** Default volume per effect so the auto-mix is balanced. */
@@ -41,6 +43,8 @@ export const SFX_GAIN: Record<SfxName, number> = {
   type: 0.4,
   boom: 0.8,
   heartbeat: 0.7,
+  notif: 0.6,
+  rain: 0.35,
 };
 
 export type SfxCue = {frame: number; name: SfxName; gain?: number};

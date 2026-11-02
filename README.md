@@ -14,6 +14,10 @@ prête à poster sur TikTok, Reels et Shorts. Il cible la niche **argent / minds
 - 🧊 **3D réaliste** : mannequin animé en **motion capture** (marche, course, hochement de tête… et les
   environ 2 500 animations Mixamo : boxe, pompes, danse), studio photo virtuel clair ou sombre, caméra
   cinématique (exemple : `ep06`). Voir [`docs/3D.md`](docs/3D.md).
+- 🏙️ **Décors réalistes + mannequin habillé** : appartement (jour, golden hour, nuit) et rue (boutiques,
+  banque, distributeur, lampadaires, pluie), avec de vrais vêtements 3D (sweat, jean, t-shirt, jogging, chemise,
+  chino) et des poses (assis, téléphone, tête dans les mains…). Ça permet des **mini-films de plus d'une minute**
+  pour le programme de rémunération TikTok (exemple : `ep07`).
 - 🔊 **Audio 100 % procédural** (16 SFX + 3 musiques, aucun droit d'auteur), normalisé à **-14 LUFS**.
 - 🌍 **FR / EN / ES** depuis le même script (devise et format de nombres automatiques).
 - 🧮 **Chiffres exacts** : intérêts composés et amortissement de dette sont calculés, pas inventés.
@@ -43,6 +47,7 @@ Prérequis : Node 18+, ffmpeg, Python 3 + numpy (uniquement pour régénérer l'
 | `ep04` | duel + boulet | Crédit 5 000 € : paiement minimum (≈ 20 ans) vs 250 €/mois (26 mois) |
 | `ep05` | scène custom | Investir de 25 à 35 ans vs de 35 à 65 ans |
 | `ep06` | **3D mocap** | Discipline : jour 1 → jour 365 (marche, course, plan héroïque) |
+| `ep07` | **mini-film 3D, 77 s** | « Il gagnait 2 000 € par mois… » : appartement + rue, mannequin habillé, pluie, distributeur, notifications bancaires, 10 % investis → 10 ans plus tard (format TikTok 1 min+, monétisable) |
 
 ## Créer une nouvelle vidéo avec Claude
 

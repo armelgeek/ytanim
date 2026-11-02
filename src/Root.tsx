@@ -4,7 +4,7 @@ import {EPISODES} from './episodes';
 import {LANGS, Lang, tx} from './lib/i18n';
 import {Compare, compareDuration} from './templates/Compare';
 import {PoseSheet} from './PoseSheet';
-import {Lab3D} from './three/Lab3D';
+import {Lab3D, LabApartment, LabOutfits, LabPoses3D, LabStreet} from './three/Lab3D';
 import {FPS, H, W} from './theme';
 
 type Props = {
@@ -56,6 +56,16 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="PoseSheet" component={PoseSheet} durationInFrames={60} fps={FPS} width={W} height={H} />
         <Composition id="Lab3D-light" component={Lab3D} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{theme: 'light' as const, clip: 'walk'}} />
         <Composition id="Lab3D-dark" component={Lab3D} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{theme: 'dark' as const, clip: 'run'}} />
+        <Composition id="LabOutfits" component={LabOutfits} durationInFrames={120} fps={FPS} width={W} height={H} defaultProps={{theme: 'light' as const, outfits: ['hoodie', 'sport', 'smart'] as ('hoodie' | 'sport' | 'smart')[], clip: 'idle'}} />
+        <Composition id="LabOutfitsWalk" component={LabOutfits} durationInFrames={120} fps={FPS} width={W} height={H} defaultProps={{theme: 'dark' as const, outfits: ['office', 'hoodie', 'summer'] as ('office' | 'hoodie' | 'summer')[], clip: 'walk'}} />
+        <Composition id="LabPoses3D" component={LabPoses3D} durationInFrames={330} fps={FPS} width={W} height={H} defaultProps={{outfit: 'hoodie' as const}} />
+        <Composition id="LabApt-morning" component={LabApartment} durationInFrames={60} fps={FPS} width={W} height={H} defaultProps={{mood: 'morning' as const, pose: 'sitPhone' as const, shot: 'sofa' as const}} />
+        <Composition id="LabApt-night" component={LabApartment} durationInFrames={60} fps={FPS} width={W} height={H} defaultProps={{mood: 'night' as const, pose: 'headInHands' as const, shot: 'sofa' as const}} />
+        <Composition id="LabApt-window" component={LabApartment} durationInFrames={60} fps={FPS} width={W} height={H} defaultProps={{mood: 'night' as const, pose: 'pockets' as const, shot: 'window' as const}} />
+        <Composition id="LabApt-golden" component={LabApartment} durationInFrames={60} fps={FPS} width={W} height={H} defaultProps={{mood: 'golden' as const, pose: 'proud' as const, shot: 'window' as const}} />
+        <Composition id="LabStreet-day" component={LabStreet} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{mood: 'day' as const, rain: false, atm: false}} />
+        <Composition id="LabStreet-night" component={LabStreet} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{mood: 'night' as const, rain: true, atm: false}} />
+        <Composition id="LabStreet-atm" component={LabStreet} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{mood: 'night' as const, rain: true, atm: true}} />
         <Composition id="Lab3D-fbx" component={Lab3D} durationInFrames={300} fps={FPS} width={W} height={H} defaultProps={{theme: 'light' as const, clip: 'samba', extra: ['samba']}} />
       </Folder>
     </>
