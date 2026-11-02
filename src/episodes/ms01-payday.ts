@@ -135,7 +135,7 @@ export const spec: SeriesSpec = {
         {at: 12, who: 'sam', pose: 'handsOnHead', face: 'shock', act: 'tremble', say: L('BUT I BOUGHT NOTHING!', 'MAIS J’AI RIEN ACHETÉ !', '¡PERO SI NO COMPRÉ NADA!'), len: 2.6},
         {at: 14.6, who: 'sam', pose: 'shrug', face: 'sad'},
       ],
-      receipt: {at: 14.2, title: L('THIS MONTH', 'TICKET DU MOIS', 'TICKET DEL MES')},
+      receipt: {at: 16.2, title: L('THIS MONTH', 'TICKET DU MOIS', 'TICKET DEL MES')},
       question: {at: 14.6, who: 'sam'},
       diary: [{at: 14.6, len: 7, who: 'sam', text: L('Day 18. $1,313 of “small” stuff. How?!', 'Jour 18. 1 313 € de « petits » trucs. Comment ?!', 'Día 18. 1.313 € en «cositas». ¿¡Cómo!?')}],
     },
