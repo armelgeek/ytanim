@@ -141,7 +141,12 @@ export const Mannequin: React.FC<{
     phoneObj.add(body, screen, glow);
     phoneObj.visible = false;
     root.add(phoneObj);
-    return {root, mixer, actions, bones: mapBones(root), phoneObj, glow, screenMat};
+    // Snapshot of the mixer's last written pose. THREE.PropertyMixer only writes a bone when its value
+    // CHANGES, so procedural poses (hips drop, aims) would accumulate frame after frame on static clips.
+    // We restore this snapshot before each mixer update, then re-snapshot, then apply the poses.
+    const bones = mapBones(root);
+    const snapshot = Object.values(bones).map((b) => ({b, p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone()}));
+    return {root, mixer, actions, bones, snapshot, phoneObj, glow, screenMat};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asset, skin, outfitKey]);
 
@@ -157,7 +162,17 @@ export const Mannequin: React.FC<{
         action.time = ((layer.time % d) + d) % d;
       }
     }
+    for (const x of rig.snapshot) {
+      x.b.position.copy(x.p);
+      x.b.quaternion.copy(x.q);
+      x.b.scale.copy(x.s);
+    }
     rig.mixer.update(0);
+    for (const x of rig.snapshot) {
+      x.p.copy(x.b.position);
+      x.q.copy(x.b.quaternion);
+      x.s.copy(x.b.scale);
+    }
     rig.root.updateMatrixWorld(true);
     for (const p of poses) applyPose3D(rig.root, rig.bones, p.pose, p.weight);
     // phone between the hands

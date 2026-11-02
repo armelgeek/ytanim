@@ -113,7 +113,11 @@ timecodes des scènes, coups sur les révélations), lancer `python3 scripts/sco
 2. `node scripts/still.mjs epNN-fr <6–8 instants> --sheet` puis **regarder la planche** (Read sur le PNG) :
    textes coupés, chevauchements, props hors cadre, bulles qui cachent un label, lisibilité.
 3. Corriger, re-vérifier. Seulement ensuite : `npm run render -- epNN --lang fr,en`.
-4. Vérifier le MP4 (ffprobe + planche `ffmpeg -vf fps=2,tile`) et la loudness (~ -14 LUFS).
-5. Livrer `out/epNN-<lang>/` : `.mp4`, `.jpg` (cover), `.txt` (titre + légende + hashtags).
+4. Pour la 3D et les scènes longues, rendre aussi un **segment vidéo** basse résolution
+   (`node scripts/segment.mjs epNN-fr <frameA> <frameB> out/seg.mp4`) et regarder sa planche : les stills
+   ne révèlent pas les bugs temporels (états qui s'accumulent d'une frame à l'autre).
+5. Vérifier le MP4 (ffprobe + planche `ffmpeg -vf fps=2,tile`) et la loudness (~ -14 LUFS).
+6. Livrer `out/epNN-<lang>/` : `.mp4`, `.jpg` (cover), `.txt` (titre + légende + hashtags).
+   Les vidéos de plus de 30 s se rendent par morceaux de 10 s, avec reprise automatique (`--fresh` pour repartir de zéro).
 
 Ne pas commiter `out/` ni `node_modules/`.
