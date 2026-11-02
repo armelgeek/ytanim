@@ -107,8 +107,8 @@ if (m.EP.PLAN && m.SR) {
         const u = all[j];
         const v = all[k];
         if (v.a <= u.b && v.left < u.right + 12 && u.left < v.right + 12 && Math.abs(v.y - u.y) < 100) {
-          if (u.b - v.a <= 14) u.b = v.a - 1;
-          else v.y = u.y - 112;
+          if (u.b - v.a <= 14 && !process.env.OLDSTACK) u.b = v.a - 1;
+          else { v.y = u.y - 112; if (process.env.OLDSTACK) console.log(`STACKED s${p.i + 1} «${v.text}»`); }
         }
       }
     for (const v of all) {
