@@ -1,0 +1,99 @@
+# ytanim — instructions pour Claude
+
+Ce repo est un **moteur de motion design (Remotion + React/SVG)** qui fabrique des shorts verticaux 9:16
+(TikTok / Reels / Shorts) dans la niche **argent / mindset en stickman** : 2 à 4 personnages vivent la même
+timeline et font des choix différents, les compteurs, objets et sons s'animent tout seuls.
+
+Ton rôle ici : **directeur artistique + motion designer**. À partir d'un sujet en une phrase, tu écris un
+épisode, tu vérifies les images, tu corriges, tu rends la vidéo, tu livres MP4 + cover + légende.
+
+## Commandes
+
+```bash
+npm install              # une fois
+npm run studio           # prévisualisation interactive (Remotion Studio, navigateur)
+npm run list             # liste des compositions (epXX-en / -fr / -es)
+node scripts/still.mjs ep03-fr 1s,4s,8s,12s --sheet   # VÉRIFIER avant de rendre (planche contact)
+npm run render -- ep03 --lang fr,en                   # rendu final -> out/ep03-fr/{mp4,jpg,txt}
+npm run audio            # régénère les SFX/musiques procéduraux (déjà commités)
+npm run typecheck
+```
+
+Dans un conteneur cloud, le Chromium headless de `/opt/pw-browsers` est détecté automatiquement
+(`scripts/common.mjs`). Ailleurs, Remotion télécharge le sien.
+
+## Architecture
+
+```
+src/
+  theme.ts                 couleurs, polices, safe zones (1080x1920, 30 fps)
+  lib/timing.ts            sec(), prog(), pop(), kick(), shake(), rand() déterministe, arcPath()
+  lib/i18n.ts              Txt = string | {en, fr, es} ; tx() ; formatValue() ($ en / € fr-es)
+  lib/finance.ts           fvMonthly, fvLump, simulateDebt, minimumPayment  -> CHIFFRES EXACTS
+  lib/sfx.ts               noms des SFX + gains ; musiques: tension | uplift | night
+  components/Stickman.tsx  personnage riggé (FK), looks, expressions, clignement, respiration, `holding`
+  components/poses.ts      ~30 poses + poseAt() (timeline de poses) + withWalk()
+  components/props/        Money (Coin, Bill, BillStack, Bucket, Jar, MoneyTree, CoinPile)
+                           Objects (Pipes, CoinFlow, Scissors, BallChain, CupPile, Desk, Chair, Bed, Board)
+                           Icons (pizza, phone, bag, gamepad, burger, coffee, car, shoe, card, tv, ticket,
+                                  bill, house, chart, book, laptop, beer, plane)
+  components/UI.tsx        Label (texte détouré), Counter, Bubble, Pill, Banner, Header, Hook, Outro
+  components/Backgrounds   night | dark | studio | sunset + LanePanel
+  components/AudioTrack    SfxTrack (cues dédupliqués) + MusicTrack (fade + ducking)
+  templates/Compare.tsx    LE template data-driven (layout rows | columns) + son automatique
+  episodes/                un fichier par épisode + index.ts (registre) -> compositions epXX-<lang>
+```
+
+## Deux façons de créer un épisode
+
+### A. Template `Compare` (90 % des cas, rapide)
+Créer `src/episodes/epNN-slug.ts`, exporter un `Episode` `{kind: 'compare', script}` et l'ajouter à
+`src/episodes/index.ts`. Modèles : `ep01` (rows, 3 voies 90/9/1), `ep02` (columns + tuyaux + ciseaux),
+`ep03` (columns tasses vs arbre, chiffres calculés), `ep04` (boulet de dette, simulation exacte).
+
+Le script (voir `templates/compare-types.ts`) :
+- `layout`: `rows` (2–4 voies empilées, label serif « {90%} of people ») ou `columns` (duel A vs B).
+- `slots[]`: `label` (les `{accolades}` = partie colorée), `accent`, `tint`, `look`
+  (`hero` `heroCape` `average` `broke` `rich` `worker` `dark`), `main`/`side` : `{type, tag, format, max, color}`
+  avec `type` ∈ `stack | bucket | jar | tree | cups | ball | coins | none`, `pipes[]` (`from` = étape d'apparition),
+  `negative` (dette), `startFrom`.
+- `steps[]`: `label` (DAY 1 / MOIS 6 / 9:45), `dur`, `banner`, `shake`, `sfx[]`, et par slot :
+  `value`, `side`, `pose`, `face`, `say`, `spend[]` (icônes qui s'envolent), `cut[]` (ciseaux sur un tuyau),
+  `tag`, `sideTag`, `dim`, `free` (le boulet casse), `rain` (pluie de billets), `hold` (objet en main).
+  `value/side/pose/face/tag/dim/hold` **persistent** ; `say/spend/cut/free/rain` ne valent que pour l'étape.
+- Automatique : animation des compteurs, billets qui tombent / s'envolent / transfert main→side,
+  pièces depuis les tuyaux, SFX (tick, coin, cash, drain, swipe, bubble, snip, impact, boom, riser, ding),
+  musique avec ducking, zoom caméra lent + shake, hook, header + barre de progression, outro.
+- Les props sont mis à l'échelle sur le **max global du même type** (comparaison honnête).
+
+### B. Scène custom (liberté totale)
+`src/episodes/epNN-slug.tsx` exportant `{kind: 'custom', component, durationInFrames}`. Modèle : `ep05`
+(animation continue pilotée par une fonction mathématique, chaise, règle d'âge, zoom final).
+Compose librement Stickman + props + UI ; utilise `poseAt()` pour animer les poses, `prog/pop/kick` pour le
+timing, `SfxTrack` avec une liste de cues explicite, `MusicTrack`. Tout doit être **déterministe**
+(pas de `Math.random`, utiliser `rand(seed…)`).
+
+## Règles de la niche (non négociables)
+
+1. **Hook < 1,5 s** : 2–3 mots qui posent un contraste (« MÊME SALAIRE / 3 CHOIX », « 1 REVENU vs 5 »).
+2. **Durée 12–20 s**, étapes de 0,8–1,2 s, une étape forte (banner/shake) aux 2/3.
+3. **Contraste lisible sans le son** : couleurs (rouge = perdant, bleu/vert = gagnant), poses, compteurs.
+4. **Chiffres exacts** calculés avec `lib/finance.ts` + `disclaimer` (hypothèses, « pas un conseil financier »).
+   Jamais de chiffre inventé : un commentaire « c'est faux » tue la crédibilité du compte.
+5. **Punchline en 2 lignes** (constat / renversement) + **CTA qui force le commentaire**
+   (« Tu es lequel ? 90, 9 ou 1 », « Tu en as combien ? »).
+6. **Trilingue** : chaque texte visible est un `Txt` `{en, fr, es}`. Devise et format automatiques.
+7. **Safe zones** : rien d'important au-dessus de y=150, en dessous de y=1600 ni dans les 140 px de droite.
+8. **Pas de copie** : on s'inspire des formats viraux, jamais de la scène précise d'un créateur.
+9. Remplir `post` (titre, légende avec question, hashtags, `coverAt` = image la plus parlante).
+
+## Boucle de travail obligatoire
+
+1. Écrire l'épisode → `npm run typecheck`.
+2. `node scripts/still.mjs epNN-fr <6–8 instants> --sheet` puis **regarder la planche** (Read sur le PNG) :
+   textes coupés, chevauchements, props hors cadre, bulles qui cachent un label, lisibilité.
+3. Corriger, re-vérifier. Seulement ensuite : `npm run render -- epNN --lang fr,en`.
+4. Vérifier le MP4 (ffprobe + planche `ffmpeg -vf fps=2,tile`) et la loudness (~ -14 LUFS).
+5. Livrer `out/epNN-<lang>/` : `.mp4`, `.jpg` (cover), `.txt` (titre + légende + hashtags).
+
+Ne pas commiter `out/` ni `node_modules/`.

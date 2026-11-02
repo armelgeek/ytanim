@@ -1,0 +1,46 @@
+// Names of the procedurally generated sound effects (scripts/gen_audio.py -> public/sfx/*.wav)
+export const SFX_NAMES = [
+  'coin', // small "ting ting" — money in
+  'cash', // cash register — big money in
+  'whoosh', // movement / transition
+  'swipe', // short fast whoosh — item flying away
+  'pop', // element appears
+  'snip', // scissors cut
+  'impact', // heavy hit
+  'tick', // clock tick / label change
+  'fail', // sad descending tones
+  'drain', // money out
+  'riser', // tension build-up (1.6 s) — place it to END on a reveal
+  'ding', // success chord
+  'bubble', // speech bubble
+  'type', // keyboard typing
+  'boom', // cinematic braam for the punchline
+  'heartbeat', // tension
+] as const;
+
+export type SfxName = (typeof SFX_NAMES)[number];
+
+export const MUSIC = ['tension', 'uplift', 'night'] as const;
+export type MusicName = (typeof MUSIC)[number];
+
+/** Default volume per effect so the auto-mix is balanced. */
+export const SFX_GAIN: Record<SfxName, number> = {
+  coin: 0.45,
+  cash: 0.55,
+  whoosh: 0.5,
+  swipe: 0.4,
+  pop: 0.5,
+  snip: 0.8,
+  impact: 0.75,
+  tick: 0.45,
+  fail: 0.55,
+  drain: 0.45,
+  riser: 0.5,
+  ding: 0.55,
+  bubble: 0.5,
+  type: 0.4,
+  boom: 0.8,
+  heartbeat: 0.7,
+};
+
+export type SfxCue = {frame: number; name: SfxName; gain?: number};

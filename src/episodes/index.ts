@@ -1,0 +1,12 @@
+// Registry of every episode. Add a file in this folder and list it here:
+// it becomes `<id>-en`, `<id>-fr`, `<id>-es` compositions automatically.
+import type {Episode} from './types';
+import {ep01} from './ep01-same-salary';
+import {ep02} from './ep02-layoff';
+import {ep03} from './ep03-coffee';
+import {ep04} from './ep04-minimum-payment';
+import {ep05} from './ep05-start-early';
+
+export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05];
+
+export type {Episode};
