@@ -21,6 +21,7 @@ import {
   Caption,
   CoinRain,
   DeltaFly,
+  DiaryNote,
   LeakChip,
   nbsp,
   PriceTag,
@@ -452,6 +453,9 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
       ))}
       {(sc.captions ?? []).map((c, k) => (
         <Caption key={k} frame={fz} from={F(c.at)} to={F(captionEnd(plan, sc, c))} hl={c.hl} text={tx(c.text, lang)} />
+      ))}
+      {(sc.diary ?? []).map((d, k) => (
+        <DiaryNote key={`d${k}`} frame={fz} from={F(d.at)} to={F(captionEnd(plan, sc, d))} header={tx(L(`${CAST[d.who].name.toUpperCase()}’S DIARY`, `JOURNAL DE ${CAST[d.who].name.toUpperCase()}`, `DIARIO DE ${CAST[d.who].name.toUpperCase()}`), lang)} text={tx(d.text, lang)} color={CAST[d.who].color} />
       ))}
       {sc.freeze && frozen && (
         <>

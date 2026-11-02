@@ -844,3 +844,33 @@ export const SpeechBubble: React.FC<{frame: number; start: number; end: number; 
     </div>
   );
 };
+
+// ------------------------------------------------------------------ diary page (narration in a character's voice)
+export const DiaryNote: React.FC<{frame: number; from: number; to: number; header: string; text: string; color: string}> = ({frame, from, to, header, text, color}) => {
+  if (frame < from || frame > to) return null;
+  const s = Math.min(1, pop(frame, from, 260, 15));
+  const out = 1 - prog(frame, to - 6, 6, EASE.in);
+  const size = text.length > 70 ? 40 : 46; // wraps on 2 lines if needed, never tiny
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: 70,
+        right: 150,
+        top: 1590,
+        transform: `translateY(-100%) rotate(-1.5deg) scale(${0.85 + 0.15 * s})`,
+        transformOrigin: '50% 100%',
+        opacity: Math.min(1, s * 2) * out,
+        background: 'repeating-linear-gradient(180deg, #fbf6e9 0px, #fbf6e9 46px, #c9d8ee 47px, #fbf6e9 49px)',
+        border: `4px solid ${ink}`,
+        borderLeft: `14px solid ${color}`,
+        borderRadius: 10,
+        padding: '10px 22px 14px 26px',
+        boxShadow: '0 12px 30px #000a',
+      }}
+    >
+      <div style={{fontFamily: FONT.ui, fontWeight: 900, fontSize: 22, letterSpacing: 2, color: '#6b6f78'}}>{header}</div>
+      <div style={{fontFamily: FONT.serif, fontSize: size, lineHeight: 1.15, color: '#1f2230'}}>{nbsp(text)}</div>
+    </div>
+  );
+};

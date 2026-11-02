@@ -2,7 +2,9 @@ import {makeSeries, seriesQA} from '../series/engine/view';
 import type {SeriesSpec} from '../series/engine/types';
 import {C} from '../theme';
 
-// MÊME SALAIRE #1 — « Le jour de paie » (series engine, tight rhythm). Same story as s1e1, ~70 s instead of 81.
+// MÊME SALAIRE #1 — « Le jour de paie ». FORMAT : LE JOURNAL DE SAM — on vit le mois à travers le carnet de Sam :
+// il ouvre le 18 avec 37 € (« Où sont passés mes 2 000 € ? »), rembobine au jour 1, regarde Jo flamber, fuit sans le voir,
+// découvre les 3 pots de Max, puis la règle 50/30/20.
 // All times are BEATS (112 BPM = 0.536 s). Money: 2 000 net, rent 650.
 //   Jo  : 2000 - 650 - 1435 (8 buys)          = -85   (overdrawn on day 12)
 //   Sam : 2000 - 650 - 1313 (9 small leaks)   = 37
@@ -20,14 +22,19 @@ export const spec: SeriesSpec = {
   start: {jo: 0, sam: 0, max: 0},
   expect: {jo: -85, sam: 37, max: 412},
   hook: {
-    label: L('ON THE 18TH', 'LE 18 DU MOIS', 'EL DÍA 18'),
-    question: L('Why is only {one} of them calm?', 'Pourquoi un {seul} est serein ?', '¿Por qué solo {uno} está tranquilo?'),
-    rewind: L('1ST OF THE MONTH', '1ER DU MOIS', 'DÍA 1 DEL MES'),
+    set: 'bedroom',
+    cast: ['sam'],
+    poses: {sam: 'think'},
+    faces: {sam: 'sad'},
+    line: L('DEAR DIARY…', 'CHER JOURNAL…', 'QUERIDO DIARIO…'),
+    label: L('DAY 18', 'JOUR 18', 'DÍA 18'),
+    question: L('Where did my {$2,000} go?', 'Où sont passés mes {2 000 €} ?', '¿Dónde están mis {2.000 €}?'),
+    rewind: L('DAY 1', 'JOUR 1', 'DÍA 1'),
   },
   scenes: [
     // ---------------------------------------------------------------- payday + rent
     {
-      beats: 14,
+      beats: 16.5,
       set: 'room',
       cast: ['jo', 'max', 'sam'],
       label: L('1ST OF THE MONTH', 'LE 1ER DU MOIS', 'DÍA 1 DEL MES'),
@@ -63,10 +70,11 @@ export const spec: SeriesSpec = {
         {at: 13.3, who: 'sam', pose: 'sad', face: 'sad'},
       ],
       captions: [{at: 11.8, len: 2.2, text: L('Rent: a {NEED}.', 'Le loyer : un {BESOIN}.', 'El alquiler: una {NECESIDAD}.')}],
+      diary: [{at: 0.2, len: 6, who: 'sam', text: L('Day 1. Payday. Everyone is happy.', 'Jour 1. La paie tombe. Tout le monde est content.', 'Día 1. Llega el sueldo. Todos contentos.')}],
     },
     // ---------------------------------------------------------------- Jo: the spree
     {
-      beats: 20,
+      beats: 23.5,
       set: 'street',
       cast: ['jo'],
       itemStyle: 'spree',
@@ -92,17 +100,17 @@ export const spec: SeriesSpec = {
         {at: 16, who: 'jo', pose: 'floor', face: 'sad', act: 'pop', sfx: 'trombone'},
       ],
       stamps: [
-        {at: 3.4, until: 4.6, text: L('NOPE.', 'NON.', 'NO.'), x: 830, y: 470, size: 60, rot: 12, fill: false},
+        {at: 3.4, until: 5.4, text: L('NOPE.', 'NON.', 'NO.'), x: 830, y: 470, size: 60, rot: 12, fill: false},
         {at: 14.8, text: L('OVERDRAWN', 'DÉCOUVERT', 'EN ROJO'), size: 100, shake: true, stop: true},
       ],
       captions: [
         {at: 10.8, len: 2.4, text: L('Oh right… he also needs to {eat}.', 'Ah oui… il faut aussi {manger}.', 'Ah, sí… también hay que {comer}.')},
-        {at: 16.2, len: 3.8, hl: C.red, text: L('Day 12: {already overdrawn}.', 'Jour 12 : {déjà à découvert}.', 'Día 12: {ya en números rojos}.')},
       ],
+      diary: [{at: 16.2, len: 4.8, who: 'sam', text: L('Day 12. Jo is overdrawn. Me? I’m fine… I think.', 'Jour 12. Jo est à découvert. Moi, ça va… je crois.', 'Día 12. Jo está en números rojos. Yo bien… creo.')}],
     },
     // ---------------------------------------------------------------- Sam: the small leaks
     {
-      beats: 17,
+      beats: 22,
       set: 'supermarket',
       cast: ['sam'],
       itemStyle: 'leak',
@@ -129,11 +137,11 @@ export const spec: SeriesSpec = {
       ],
       receipt: {at: 14.2, title: L('THIS MONTH', 'TICKET DU MOIS', 'TICKET DEL MES')},
       question: {at: 14.6, who: 'sam'},
-      captions: [{at: 14.4, len: 2.6, hl: C.red, text: L('18 days of “small” expenses: {$1,313}', '18 jours de « petites » dépenses : {1 313 €}', '18 días de gastos «pequeños»: {1.313 €}')}],
+      diary: [{at: 14.6, len: 7, who: 'sam', text: L('Day 18. $1,313 of “small” stuff. How?!', 'Jour 18. 1 313 € de « petits » trucs. Comment ?!', 'Día 18. 1.313 € en «cositas». ¿¡Cómo!?')}],
     },
     // ---------------------------------------------------------------- Max: 3 jars on payday
     {
-      beats: 20,
+      beats: 22.5,
       set: 'kitchen',
       cast: ['max'],
       itemStyle: 'quick',
@@ -146,33 +154,33 @@ export const spec: SeriesSpec = {
       ],
       transfers: [{at: 2.6, jar: 2, amount: 400}],
       items: [
-        {at: 4.4, jar: 0, icon: 'bag', label: L('Groceries', 'Courses', 'Compra'), price: 200, day: 3},
-        {at: 5.6, jar: 0, icon: 'car', label: L('Transport', 'Transport', 'Transporte'), price: 75, day: 5},
-        {at: 6.8, jar: 0, icon: 'bill', label: L('Bills', 'Factures', 'Facturas'), price: 75, day: 8},
-        {at: 9.4, jar: 1, icon: 'pizza', label: L('Pizza', 'Pizza', 'Pizza'), price: 25, day: 9},
-        {at: 10.6, jar: 1, icon: 'ticket', label: L('Movies', 'Ciné', 'Cine'), price: 18, day: 11},
-        {at: 11.8, jar: 1, icon: 'beer', label: L('Night out', 'Sortie', 'Salida'), price: 45, day: 14},
-        {at: 13.0, jar: 1, icon: 'shoe', label: L('Clothes', 'Vêtements', 'Ropa'), price: 100, day: 16},
+        {at: 4.4, jar: 0, side: -1, icon: 'bag', label: L('Groceries', 'Courses', 'Compra'), price: 200, day: 3},
+        {at: 5.7, jar: 0, side: 1, icon: 'car', label: L('Transport', 'Transport', 'Transporte'), price: 75, day: 5},
+        {at: 7.0, jar: 0, side: -1, icon: 'bill', label: L('Bills', 'Factures', 'Facturas'), price: 75, day: 8},
+        {at: 9.8, jar: 1, side: 1, icon: 'pizza', label: L('Pizza', 'Pizza', 'Pizza'), price: 25, day: 9},
+        {at: 11.1, jar: 1, side: -1, icon: 'ticket', label: L('Movies', 'Ciné', 'Cine'), price: 18, day: 11},
+        {at: 12.4, jar: 1, side: 1, icon: 'beer', label: L('Night out', 'Sortie', 'Salida'), price: 45, day: 14},
+        {at: 13.7, jar: 1, side: -1, icon: 'shoe', label: L('Clothes', 'Vêtements', 'Ropa'), price: 100, day: 16},
       ],
       events: [
         {at: 0.2, who: 'max', say: L('Payday: 3 jars.', 'Jour de paie : 3 pots.', 'Día de paga: 3 botes.'), len: 2.2},
         {at: 0.6, who: 'max', pose: 'handUp', face: 'happy'},
         {at: 2.6, who: 'max', pose: 'pointUp', face: 'smug', facing: 1},
         {at: 3.2, who: 'max', pose: 'thumbsUp', face: 'happy'},
-        {at: 8.0, who: 'max', pose: 'shrug', face: 'happy', say: L('The rest? I enjoy it!', 'Et le reste ? Je me fais plaisir !', '¿Y el resto? ¡A disfrutar!'), len: 2.6},
-        {at: 11.9, who: 'max', act: 'dance', actLen: 1},
-        {at: 14.4, who: 'max', pose: 'proud', face: 'smug', say: L('No guilt: it’s planned.', 'Sans culpabilité : c’est prévu.', 'Sin culpa: está previsto.'), len: 2.6},
-        {at: 17, who: 'jo', enter: 'left', pose: 'shock', face: 'shock'},
-        {at: 17.2, who: 'jo', say: L('How does he do it?!', 'Comment il fait ?!', '¿¡Cómo lo hace!?'), len: 2.6},
-        {at: 17.2, who: 'sam', enter: 'right', pose: 'handsOnHead', face: 'shock'},
-        {at: 17.6, who: 'max', pose: 'crossArms', face: 'wink'},
+        {at: 8.0, who: 'max', pose: 'handUp', face: 'happy', say: L('The rest? I enjoy it!', 'Et le reste ? Je me fais plaisir !', '¿Y el resto? ¡A disfrutar!'), len: 2.6},
+        {at: 12.5, who: 'max', act: 'dance', actLen: 1},
+        {at: 15.4, who: 'max', pose: 'proud', face: 'smug', say: L('No guilt: it’s planned.', 'Sans culpabilité : c’est prévu.', 'Sin culpa: está previsto.'), len: 2.6},
+        {at: 18.4, who: 'sam', enter: 'left', pose: 'shock', face: 'shock'},
+        {at: 18.6, who: 'sam', say: L('How do you do it?!', 'Tu fais comment ?!', '¿¡Cómo lo haces!?'), len: 2.6},
+        {at: 19.0, who: 'max', pose: 'crossArms', face: 'wink', facing: -1},
       ],
-      endDay: {at: 14.6, n: 18},
+      endDay: {at: 15.6, n: 18},
+      diary: [{at: 0.2, len: 5.6, who: 'sam', text: L('Max? He made 3 jars on day 1.', 'Max, lui, a fait 3 pots dès le jour 1.', 'Max hizo 3 botes el día 1.')}],
       stamps: [{at: 3.2, until: 5.6, text: L('FIRST!', 'EN PREMIER !', '¡PRIMERO!'), x: 770, y: 470, size: 44, rot: -14, color: C.gold}],
     },
     // ---------------------------------------------------------------- the lesson: 50/30/20
     {
-      beats: 13,
+      beats: 14,
       set: 'stage',
       cast: ['max'],
       poses: {max: 'handUp'},
@@ -197,44 +205,44 @@ export const spec: SeriesSpec = {
       captions: [
         {at: 1.2, len: 3.4, text: L('Rent, groceries, transport, bills.', 'Loyer, courses, transport, factures.', 'Alquiler, compra, transporte, facturas.')},
         {at: 4.8, len: 3.4, text: L('Going out, food, shopping, fun.', 'Sorties, resto, shopping, loisirs.', 'Salidas, restaurantes, compras, ocio.')},
-        {at: 8.4, len: 4.6, text: L('Savings, investing, emergencies.', 'Épargne, placements, urgences.', 'Ahorro, inversión, emergencias.')},
+        {at: 8.4, len: 5.6, text: L('Savings, investing, emergencies.', 'Épargne, placements, urgences.', 'Ahorro, inversión, emergencias.')},
       ],
     },
     // ---------------------------------------------------------------- pay yourself first
     {
-      beats: 16,
+      beats: 18,
       set: 'stage',
-      cast: ['jo', 'max'],
+      cast: ['sam', 'max'],
       color: 'max',
-      split: 'jo',
+      split: 'sam',
       pattern: 'grid',
       wallets: false,
-      poses: {jo: 'shrug', max: 'crossArms'},
-      faces: {jo: 'angry', max: 'smug'},
+      poses: {sam: 'shrug', max: 'crossArms'},
+      faces: {sam: 'angry', max: 'smug'},
       events: [
-        {at: 0.2, who: 'jo', say: L('I never have anything left!', 'Il me reste jamais rien !', '¡Nunca me sobra nada!'), len: 2.4},
+        {at: 0.2, who: 'sam', say: L('I never have anything left!', 'Il me reste jamais rien !', '¡Nunca me sobra nada!'), len: 2.4},
         {at: 2.6, who: 'max', say: L('Of course.', 'Normal.', 'Normal.'), len: 1.6, act: 'nod'},
-        {at: 3.4, who: 'jo', pose: 'think', face: 'neutral'},
+        {at: 3.4, who: 'sam', pose: 'think', face: 'neutral'},
         {at: 5.0, who: 'max', pose: 'pointUp'},
-        {at: 6.8, who: 'jo', pose: 'shock', face: 'shock', act: 'pop'},
+        {at: 6.8, who: 'sam', pose: 'shock', face: 'shock', act: 'pop'},
         {at: 6.8, who: 'max', pose: 'thumbsUp', face: 'happy'},
         {at: 9.4, who: 'max', pose: 'phone', hold: 'phone', face: 'smug'},
-        {at: 9.4, who: 'jo', pose: 'think', face: 'neutral'},
-        {at: 13, who: 'max', pose: 'fist', hold: null, face: 'happy', act: 'jump', amount: 0.7},
-        {at: 13, who: 'jo', pose: 'handsOnHead', face: 'shock', act: 'tremble'},
+        {at: 9.4, who: 'sam', pose: 'think', face: 'neutral'},
+        {at: 14.2, who: 'max', pose: 'fist', hold: null, face: 'happy', act: 'jump', amount: 0.7},
+        {at: 14.2, who: 'sam', pose: 'handsOnHead', face: 'shock', act: 'tremble'},
       ],
       cards: [
-        {at: 3.4, who: 'jo', text: L('Spends first, saves what’s left', 'Dépense d’abord, épargne ce qui reste', 'Gasta primero, ahorra lo que sobra'), result: L('= $0', '= 0 €', '= 0 €'), good: false},
+        {at: 3.4, who: 'sam', text: L('Spends first, saves what’s left', 'Dépense d’abord, épargne ce qui reste', 'Gasta primero, ahorra lo que sobra'), result: L('= $0', '= 0 €', '= 0 €'), good: false},
         {at: 5.0, who: 'max', text: L('Saves first, spends what’s left', 'Épargne d’abord, dépense ce qui reste', 'Ahorra primero, gasta lo que sobra'), result: L('= $400', '= 400 €', '= 400 €'), good: true},
       ],
       stamps: [{at: 6.8, until: 9.4, text: L('SAVE FIRST', 'ÉPARGNE EN PREMIER', 'AHORRA PRIMERO'), x: 500, y: 720, size: 66, rot: -6, color: C.gold}],
-      notif: {at: 9.4, len: 3.4, app: L('BANK', 'BANQUE', 'BANCO'), title: L('Automatic transfer', 'Virement automatique', 'Transferencia automática'), body: L('Every 1st: $400 → Savings', 'Chaque 1er : 400 € → Épargne', 'Cada día 1: 400 € → Ahorro')},
+      notif: {at: 9.4, len: 4.6, app: L('BANK', 'BANQUE', 'BANCO'), title: L('Automatic transfer', 'Virement automatique', 'Transferencia automática'), body: L('Every 1st: $400 → Savings', 'Chaque 1er : 400 € → Épargne', 'Cada día 1: 400 € → Ahorro')},
       captions: [{at: 9.6, len: 3.2, text: L('Set it up {once}. Then forget it.', 'Programme-le {une fois}. Et oublie.', 'Prográmalo {una vez}. Y olvídate.')}],
-      reveal: {at: 13, label: L('$400/MONTH', '400 €/MOIS', '400 €/MES'), value: 4800, suffix: L('/YEAR', '/AN', '/AÑO')},
+      reveal: {at: 14.2, label: L('$400/MONTH', '400 €/MOIS', '400 €/MES'), value: 4800, suffix: L('/YEAR', '/AN', '/AÑO')},
     },
     // ---------------------------------------------------------------- punchline (day 18)
     {
-      beats: 12,
+      beats: 13,
       set: 'roomNight',
       cast: ['jo', 'max', 'sam'],
       label: L('THE 18TH', 'LE 18 DU MOIS', 'EL DÍA 18'),
@@ -243,7 +251,7 @@ export const spec: SeriesSpec = {
       faces: {jo: 'sad', max: 'smug', sam: 'sad'},
       events: [
         {at: 0, who: 'max', facing: -1},
-        {at: 0.3, who: 'jo', x: 270},
+        {at: 0.3, who: 'jo', x: 240},
         {at: 1.3, who: 'jo', pose: 'beg', face: 'sad', say: L('Max… can I borrow $20?', 'Max… tu me prêtes 20 € ?', 'Max… ¿me prestas 20 €?'), len: 2.6},
         {at: 3.9, who: 'sam', pose: 'handUp', face: 'happy', say: L('Me too…', 'Moi aussi…', 'Yo también…'), len: 2},
         {at: 5.8, who: 'max', pose: 'calc', hold: 'calc', calc: '21%', facing: 1},
@@ -253,6 +261,7 @@ export const spec: SeriesSpec = {
         {at: 8.4, who: 'jo', pose: 'floor', act: 'pop'},
         {at: 8.6, who: 'max', hold: null, pose: 'crossArms', face: 'wink'},
       ],
+      diary: [{at: 0.2, len: 6.4, who: 'sam', text: L('Day 18. Next month: 50/30/20. I promise.', 'Jour 18. Le mois prochain : 50/30/20. Promis.', 'Día 18. El mes que viene: 50/30/20. Prometido.')}],
       freeze: {at: 9.6, stamp: L('TO BE CONTINUED…', 'À SUIVRE…', 'CONTINUARÁ…')},
     },
   ],

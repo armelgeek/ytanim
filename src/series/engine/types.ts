@@ -64,7 +64,8 @@ export type Beat = {
 export type Item = {at: number; icon: IconName; label: Txt; price: number; day?: number; side?: 1 | -1; jar?: number};
 /** `account: true` = separate account (emergency fund…): spending from it does NOT touch the wallet. */
 export type Jar = {label: Txt; budget: number; start: number; color: string; account?: boolean};
-export type Transfer = {at: number; jar: number; amount: number; day?: number};
+/** money put in a jar; `external` = saved over time from income (does not leave the current wallet) */
+export type Transfer = {at: number; jar: number; amount: number; day?: number; external?: boolean};
 export type Stamp = {at: number; text: Txt; color?: string; until?: number; x?: number; y?: number; size?: number; rot?: number; fill?: boolean; shake?: boolean; stop?: boolean};
 export type Caption = {at: number; len: number; text: Txt; hl?: string};
 export type Card = {at: number; who: Who; text: Txt; result: Txt; good: boolean};
@@ -107,6 +108,8 @@ export type Scene = {
   transfers?: Transfer[];
   stamps?: Stamp[];
   captions?: Caption[];
+  /** diary pages (a character narrates), shown at the bottom like captions */
+  diary?: {at: number; len: number; text: Txt; who: Who}[];
   cards?: Card[];
   ring?: {segments: Segment[]; total: number};
   notif?: {at: number; len: number; app: Txt; title: Txt; body: Txt};

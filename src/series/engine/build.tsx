@@ -79,7 +79,7 @@ export const makePlan = (spec: SeriesSpec): Plan => {
     for (const e of p.sc.events ?? []) if (e.money && e.who !== 'guest') wallet[e.who].push({t: at(e.at), delta: e.money});
     const payer = p.sc.cast[0];
     for (const it of p.sc.items ?? []) if (!(it.jar !== undefined && p.sc.jars?.[it.jar]?.account)) wallet[payer].push({t: at(it.at) + 0.3, delta: -it.price});
-    for (const tr of p.sc.transfers ?? []) wallet[payer].push({t: at(tr.at) + 0.3, delta: -tr.amount});
+    for (const tr of p.sc.transfers ?? []) if (!tr.external) wallet[payer].push({t: at(tr.at) + 0.3, delta: -tr.amount});
   }
   for (const w of WHO) wallet[w].sort((a, b) => a.t - b.t);
   const final = {jo: 0, sam: 0, max: 0};
@@ -296,6 +296,7 @@ export const allTexts = (plan: Plan): TextSpan[] => {
     const name = `s${p.i + 1}`;
     for (const e of sc.events ?? []) if (e.say) out.push({kind: 'bubble', scene: name, text: longest(e.say), from: at(e.at), to: at(e.at + Math.min(sc.beats - e.at, Math.max(e.len ?? 2.5, readSeconds(e.say) / B))), need: readSeconds(e.say)});
     for (const c of sc.captions ?? []) out.push({kind: 'caption', scene: name, text: longest(c.text), from: at(c.at), to: at(captionEnd(plan, sc, c)), need: readSeconds(c.text)});
+    for (const d of sc.diary ?? []) out.push({kind: 'diary', scene: name, text: longest(d.text), from: at(d.at), to: at(captionEnd(plan, sc, d)), need: readSeconds(d.text)});
     for (const st of sc.stamps ?? []) out.push({kind: 'stamp', scene: name, text: longest(st.text), from: at(st.at), to: at(Math.min(sc.beats, st.until ?? sc.beats)), need: 1.0});
     if (sc.notif) out.push({kind: 'notification', scene: name, text: longest(sc.notif.title) + ' ' + longest(sc.notif.body), from: at(sc.notif.at), to: at(sc.notif.at + sc.notif.len), need: Math.max(readSeconds(sc.notif.title), readSeconds(sc.notif.body))});
     (sc.items ?? []).forEach((it, k) => {
@@ -385,6 +386,7 @@ export const buildCues = (plan: Plan): SfxCue[] => {
       q(at(st.at), 'impact', st.stop ? 0.8 : 0.5);
     }
     for (const c of sc.captions ?? []) q(at(c.at), 'pop', 0.35);
+    for (const d of sc.diary ?? []) q(at(d.at), 'type', 0.5);
     for (const c of sc.cards ?? []) q(at(c.at), 'pop');
     for (const s of sc.ring?.segments ?? []) {
       q(at(s.at), 'whoosh', 0.45);

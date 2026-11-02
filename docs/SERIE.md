@@ -36,17 +36,19 @@ rechute, puis il réussit en fin de saison). Jo reste Jo, ses dettes servent de 
 ## Varier la forme (obligatoire)
 Deux épisodes de suite ne doivent jamais avoir la même structure, ni la même ouverture, ni le même lieu
 d'ouverture. Formes disponibles (tourner) :
-1. **Trio comparatif** : les trois face au même événement, un solo chacun (ép. 1 à 3).
-2. **Histoire d'un seul personnage** sur un mois, ouverture par la fin puis retour en arrière (ép. 4).
-3. **Duel** à deux, scène par scène, puis « 1 an plus tard » face à face (ép. 5).
-4. **Jeu télévisé** (plateau `studio`) : manches, preuves en flashback, finale (ép. 6).
-5. Autres formes à venir :
-   - journal intime (jours qui défilent) ;
+1. **Journal intime** d'un personnage (`diary`), les jours défilent (ép. 1 : le journal de Sam).
+2. **Les 3 pièges** : 3 mini-histoires numérotées dans 3 lieux, puis les parades (ép. 2).
+3. **Avant / après** (origine d'un personnage, flashback « il y a 2 ans ») (ép. 3 : l'origine de Max).
+4. **Histoire d'un seul personnage** sur un mois, ouverture par la fin puis retour en arrière (ép. 4).
+5. **Duel** à deux, scène par scène, puis « 1 an plus tard » face à face (ép. 5).
+6. **Jeu télévisé** (plateau `studio`) : manches, preuves en flashback, finale (ép. 6).
+7. Autres formes à venir :
+   - trio comparatif (les trois face au même événement, un solo chacun) ;
    - mauvais conseil puis bon conseil ;
-   - « 3 erreurs » ;
-   - « avant/après » ;
    - interview ;
-   - contre-la-montre.
+   - contre-la-montre ;
+   - « 24 h dans la vie de… » ;
+   - lettre au moi du futur.
 
 L'ouverture se règle avec `hook.set`, `hook.cast` et `hook.style` (`cold` = pas de portefeuilles, `tags`,
 `wallets`), plus `rewind` qui reste optionnel. La question finale du CTA se règle avec `cta.question` et `cta.prompt`.
