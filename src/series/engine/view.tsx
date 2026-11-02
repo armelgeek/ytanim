@@ -465,9 +465,16 @@ const CtaView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang})
           {next}
         </div>
       )}
-      <div style={{position: 'absolute', left: 60, right: 140, top: 1540, textAlign: 'center', whiteSpace: 'pre-line', lineHeight: 1.3, opacity: prog(f, F(2.8), 10), fontFamily: FONT.ui, fontWeight: 800, fontSize: 26, color: C.muted}}>
-        {tx(plan.spec.disclaimer, lang)}
-      </div>
+      {(() => {
+        // the disclaimer always fits on its own lines (no wrap) and stays above the 1600 px safe line
+        const text = tx(plan.spec.disclaimer, lang);
+        const longest = Math.max(...text.split('\n').map((l) => l.length));
+        return (
+          <div style={{position: 'absolute', left: 60, right: 140, top: 1536, textAlign: 'center', whiteSpace: 'pre', lineHeight: 1.3, opacity: prog(f, F(2.8), 10), fontFamily: FONT.ui, fontWeight: 800, fontSize: Math.min(26, Math.floor(880 / (longest * 0.56))), color: C.muted}}>
+            {text}
+          </div>
+        );
+      })()}
     </>
   );
 };
