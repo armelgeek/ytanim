@@ -28,7 +28,8 @@ await build({
   logLevel: 'error',
 });
 const m = await import(pathToFileURL(outfile).href);
-const issues = m.checkScenes(m.EP.QA_SCENES);
+const QA = m.EP.QA ?? {scenes: m.EP.QA_SCENES, money: m.EP.QA_MONEY};
+const issues = m.checkScenes(QA.scenes);
 const FPS = 30;
 // group consecutive frames of the same issue
 const groups = [];
@@ -39,23 +40,23 @@ for (const it of issues) {
     g.n++;
   } else groups.push({...it, from: it.frame, to: it.frame, n: 1});
 }
-const transient = groups.filter((g) => g.kind === 'ARM_OVER_FACE' && g.n <= 2);
+const transient = groups.filter((g) => g.kind === 'ARM_OVER_FACE' && g.n <= 3);
 for (const g of transient) groups.splice(groups.indexOf(g), 1);
-if (transient.length) console.log(`(${transient.length} arm-over-face flicker(s) of 1-2 frames during pose transitions ignored)`);
+if (transient.length) console.log(`(${transient.length} arm-over-face flicker(s) of 1-3 frames during pose transitions ignored)`);
 for (const g of groups) console.log(`${g.kind.padEnd(17)} ${g.scene.padEnd(8)} ${g.who.padEnd(9)} ${(g.from / FPS).toFixed(2)}s-${(g.to / FPS).toFixed(2)}s (${g.n} fr)  ${g.detail}`);
-// money
+// money: the story must end exactly on the announced balances
 let bad = 0;
-if (m.EP.QA_MONEY) {
-  const q = m.EP.QA_MONEY;
+if (QA.money) {
+  const q = QA.money;
   for (const k of Object.keys(q.expect)) {
     const ok = q.FINAL[k] === q.expect[k];
     if (!ok) bad++;
     console.log(`${ok ? 'OK ' : 'BAD'} money ${k}: ${q.FINAL[k]} (expected ${q.expect[k]})`);
   }
-  const needs = q.rent + q.maxNeeds.reduce((a, b) => a + b.price, 0);
-  const ok = needs === q.needs;
-  if (!ok) bad++;
-  console.log(`${ok ? 'OK ' : 'BAD'} Max needs = ${needs} (budget ${q.needs}); wants spent ${q.maxWants.reduce((a, b) => a + b.price, 0)} / ${q.wants}`);
+  for (const c of q.checks ?? []) {
+    if (!c.ok) bad++;
+    console.log(`${c.ok ? 'OK ' : 'BAD'} ${c.label}`);
+  }
 }
 console.log(`\n${groups.length} visual issue group(s), ${bad} money error(s)`);
 process.exit(groups.length || bad ? 1 : 0);

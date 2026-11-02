@@ -1,0 +1,132 @@
+import type {Face, Pose, PoseName} from '../../components/poses';
+import type {IconName} from '../../components/props/Icons';
+import type {Txt} from '../../lib/i18n';
+import type {SfxName} from '../../lib/sfx';
+import type {PostMeta} from '../../episodes/types';
+import type {ActionType} from '../Actor';
+
+// =====================================================================================
+// "MÊME SALAIRE" series engine — an episode is DATA. Everything is timed in BEATS (112 BPM = 0.536 s)
+// so the cuts, gags and money hits land on the music grid: rhythm by construction.
+// =====================================================================================
+
+export type Who = 'jo' | 'sam' | 'max';
+export type Actorish = Who | 'guest';
+
+/** Pose names of the library + series poses that keep the face visible (profile characters). */
+export type PoseRef =
+  | PoseName
+  | 'fist' // joy: back arm up, front fist forward
+  | 'handUp' // "me!" / sheepish
+  | 'armsWide'
+  | 'kneel'
+  | 'beg'
+  | 'floor' // sitting on the floor, defeated
+  | 'spend' // reaching for an item at head height
+  | 'spendLow' // reaching for an item at chest height
+  | 'calc' // looking at a calculator
+  | 'pointUp'
+  | 'pointLow'
+  | 'pointHigh'
+  | Pose;
+
+export type Hold = 'phone' | 'calc' | null;
+
+/** One thing that happens on a beat (relative to the scene start). */
+export type Beat = {
+  at: number;
+  who: Actorish;
+  say?: Txt;
+  /** bubble length in beats (default 2.5) */
+  len?: number;
+  pose?: PoseRef;
+  face?: Face;
+  act?: ActionType;
+  actLen?: number;
+  amount?: number;
+  /** wallet delta (+salary, -rent…) with a flying amount */
+  money?: number;
+  /** where the money flies (default: up from the chest for +, to the guest for -) */
+  moneyTo?: 'guest' | 'away';
+  hold?: Hold;
+  calc?: string;
+  facing?: 1 | -1;
+  /** walk to this x (1 beat) */
+  x?: number;
+  /** slide in from off-screen (peek) */
+  enter?: 'left' | 'right';
+  sfx?: SfxName;
+  /** comedic "dun dun DUNNN" + camera shake on this beat */
+  sting?: boolean;
+};
+
+export type Item = {at: number; icon: IconName; label: Txt; price: number; day?: number; side?: 1 | -1; jar?: number};
+export type Jar = {label: Txt; budget: number; start: number; color: string};
+export type Transfer = {at: number; jar: number; amount: number};
+export type Stamp = {at: number; text: Txt; color?: string; until?: number; x?: number; y?: number; size?: number; rot?: number; fill?: boolean; shake?: boolean; stop?: boolean};
+export type Caption = {at: number; len: number; text: Txt; hl?: string};
+export type Card = {at: number; who: Who; text: Txt; result: Txt; good: boolean};
+export type Segment = {at: number; pct: number; label: Txt; amount: number; color: string; caption: Txt};
+
+export type Scene = {
+  beats: number;
+  set: 'room' | 'roomNight' | 'stage';
+  cast: Who[];
+  /** stage color (default cast[0]); `split` adds a second color on the left (duo) */
+  color?: Who;
+  split?: Who;
+  pattern?: 'rays' | 'grid' | 'rings';
+  /** starting pose per character */
+  poses?: Partial<Record<Who, PoseRef>>;
+  faces?: Partial<Record<Who, Face>>;
+  /** grey secondary character (landlord, seller, boss…) */
+  guest?: {in: number; out?: number};
+  /** big label (room scenes: "LE 1ER DU MOIS") */
+  label?: Txt;
+  labelColor?: string;
+  /** title on top (lessons) */
+  title?: Txt;
+  subtitle?: Txt;
+  /** wallets visible from this beat (default 0). false = no wallet */
+  wallets?: number | false;
+  /** calendar (solo): first day shown; items carry the next days */
+  day?: number;
+  endDay?: {at: number; n: number};
+  events?: Beat[];
+  /** purchases of cast[0] (or the item's jar) */
+  items?: Item[];
+  itemStyle?: 'spree' | 'leak' | 'quick';
+  jars?: Jar[];
+  transfers?: Transfer[];
+  stamps?: Stamp[];
+  captions?: Caption[];
+  cards?: Card[];
+  ring?: {segments: Segment[]; total: number};
+  notif?: {at: number; len: number; app: Txt; title: Txt; body: Txt};
+  reveal?: {at: number; label: Txt; value: number; suffix: Txt};
+  receipt?: {at: number; title: Txt};
+  question?: {at: number; who: Who};
+  /** freeze frame + "to be continued" */
+  freeze?: {at: number; stamp: Txt};
+  /** music style override */
+  music?: MusicStyle;
+};
+
+export type MusicStyle = 'tension' | 'jingle' | 'bouncy' | 'villain' | 'party' | 'sneaky' | 'lofi' | 'warm' | 'outro' | 'none';
+
+export type SeriesSpec = {
+  id: string;
+  n: number;
+  title: Txt;
+  bpm?: number;
+  /** balances when the story starts */
+  start: Record<Who, number>;
+  /** final balances: the QA refuses the episode if the story doesn't add up to these */
+  expect: Record<Who, number>;
+  hook: {label: Txt; line?: Txt; question: Txt; rewind: Txt; poses?: Partial<Record<Who, PoseRef>>; faces?: Partial<Record<Who, Face>>};
+  scenes: Scene[];
+  /** next episode title (freeze + CTA) */
+  next: Txt;
+  disclaimer: Txt;
+  post: PostMeta;
+};

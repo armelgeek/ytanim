@@ -43,6 +43,7 @@ export const checkScenes = (scenes: Scene[]): Issue[] => {
     for (let f = sc.from; f <= sc.to; f++) {
       const roles = sc.roles(f).filter((r) => (r.from === undefined || f >= r.from) && (r.to === undefined || f <= r.to));
       const heads: {who: string; c: Pt; r: number}[] = [];
+      const hands: {who: string; p: Pt}[] = [];
       for (const ro of roles) {
         const a = ro.a;
         const st = actorState(a, f);
@@ -81,7 +82,15 @@ export const checkScenes = (scenes: Scene[]): Issue[] => {
           }
         }
         heads.push({who, c: world(rig.head), r: HEAD_R * s});
+        hands.push({who, p: world(rig.hand1)}, {who, p: world(rig.hand2)});
       }
+      // 3b. a hand inside SOMEONE ELSE's face (crowded staging)
+      for (const h of hands)
+        for (const hd of heads) {
+          if (h.who === hd.who) continue;
+          const d = Math.hypot(h.p.x - hd.c.x, h.p.y - hd.c.y);
+          if (d < hd.r + 6) issues.push({kind: 'HAND_IN_OTHER_FACE', scene: sc.name, who: `${h.who}->${hd.who}`, frame: f, detail: `${d.toFixed(0)} px`});
+        }
       // 3. heads colliding (characters merging into each other)
       for (let i = 0; i < heads.length; i++)
         for (let j = i + 1; j < heads.length; j++) {

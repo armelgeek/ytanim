@@ -88,6 +88,11 @@ for (const composition of selected) {
     timeoutInMilliseconds: 240000,
     concurrency: 4,
   };
+  // series-engine episodes: (re)generate the soundtrack from the script before rendering
+  if (composition.props.series) {
+    const epId = composition.id.split('-')[0];
+    execFileSync('node', [path.join(ROOT, 'scripts', 'series-music.mjs'), epId], {stdio: 'inherit'});
+  }
   const CHUNK = 1350;
   // 3D films: 2 parallel renders (memory/CPU safe without GPU). 2D episodes declare `concurrency: 4`.
   const ci = args.indexOf('--concurrency');

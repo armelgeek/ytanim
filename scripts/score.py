@@ -724,9 +724,243 @@ def score_s1e1() -> np.ndarray:
     return normalize(out, 0.9)
 
 
+def score_series(sheet: dict) -> np.ndarray:
+    """Series engine soundtrack from a cue sheet (scripts/series-music.mjs): sections with a style,
+    hard stops (gags), hits, comedic stings, "to be continued" motif."""
+    END = float(sheet["end"])
+    bt = 60 / float(sheet.get("bpm", 112))
+    bar = 4 * bt
+    mus = Mix(END)   # music bus (gated by the stops)
+    fx = Mix(END)    # hits & stings (not gated)
+    Cn, D_, E_, F_, G_, A_ = 48, 50, 52, 53, 55, 57
+
+    def note_bass(m, f, t, d, g=0.45):
+        x = sine(f, d) + 0.25 * saw(f, d)
+        x = lp_fast(x, 420) * np.minimum(1, t_axis(d) / 0.008) * np.exp(-t_axis(d) * 3.0)
+        m.add(x, t, g)
+
+    def stab(m, root, q, t, g=0.16, octave=1, bright=3800, d=0.22):
+        for k, f in enumerate(chord(root, q, octave)):
+            m.add(g_pluck(f, d, bright), t + k * 0.004, g, -0.35 + 0.35 * k)
+
+    def drums(m, t0, t1, style, g=1.0):
+        t, i = t0, 0
+        while t < t1 - 0.01:
+            beat, off = i // 2, i % 2 == 1
+            if style == "bouncy":
+                if not off and beat % 2 == 0:
+                    m.add(kick(), t, 0.5 * g)
+                if not off and beat % 2 == 1:
+                    m.add(clap(), t, 0.26 * g)
+                m.add(shaker(), t, 0.07 * g)
+            elif style == "party":
+                if not off:
+                    m.add(kick(), t, 0.6 * g)
+                    if beat % 2 == 1:
+                        m.add(clap(), t, 0.32 * g)
+                else:
+                    m.add(hat(open_=True), t, 0.12 * g)
+                m.add(hat(), t + bt / 4, 0.06 * g)
+            elif style == "lofi":
+                if not off and beat % 4 in (0, 2):
+                    m.add(kick(), t, 0.38 * g)
+                if off and beat % 4 == 1:
+                    m.add(kick(), t, 0.22 * g)
+                if not off and beat % 2 == 1:
+                    m.add(lp_fast(clap(), 2200), t, 0.22 * g)
+                m.add(shaker(), t, 0.05 * g)
+            elif style == "warm":
+                if not off and beat % 4 == 0:
+                    m.add(kick(), t, 0.4 * g)
+                if not off and beat % 4 == 2:
+                    m.add(clap(), t, 0.2 * g)
+                m.add(shaker(), t + bt / 4, 0.04 * g)
+            t += bt / 2
+            i += 1
+
+    def bouncy(m, t0, t1, g=1.0):
+        prog = [(Cn, "M"), (A_, "m"), (F_, "M"), (G_, "M")]
+        drums(m, t0, t1, "bouncy", g)
+        t, i = t0, 0
+        while t < t1 - 0.01:
+            root, q = prog[int((t - t0) // bar) % 4]
+            if i % 2 == 0 and (i // 2) % 2 == 0:
+                note_bass(m, midi(root - 12), t, bt * 0.9, 0.42 * g)
+            if i % 4 == 3:
+                note_bass(m, midi(root - 5), t, bt * 0.4, 0.3 * g)
+            if i % 2 == 1:
+                stab(m, root, q, t, 0.14 * g)
+            t += bt / 2
+            i += 1
+
+    def villain(m, t0, t1):
+        t, i = t0, 0
+        while t < t1 - 0.01:
+            root = [A_, A_, E_, E_][int((t - t0) // bar) % 4]
+            if i % 2 == 0:
+                d = 0.3
+                x = saw(midi(root - 24), d) + 0.6 * saw(midi(root - 24) * 1.003, d)
+                x = onepole_lp(x, 380) * np.minimum(1, t_axis(d) / 0.02) * np.minimum(1, (d - t_axis(d)) / 0.04)
+                m.add(x, t, 0.34)
+            else:
+                for k, f in enumerate(chord(root, "m" if root == A_ else "M", 0)):
+                    m.add(ks_pluck(f, 0.25, 0.985), t + k * 0.005, 0.11)
+            t += bt
+            i += 1
+
+    def party(m, t0, t1):
+        prog = [(F_, "M"), (G_, "M"), (E_, "m"), (A_, "m")]
+        drums(m, t0, t1, "party", 1.3)
+        t, i = t0, 0
+        while t < t1 - 0.01:
+            root, q = prog[int((t - t0) // bar) % 4]
+            note_bass(m, midi(root - 12 if i % 2 == 0 else root), t, bt / 2 * 0.9, 0.46)
+            if i % 2 == 1:
+                stab(m, root, q, t, 0.24, 1, 4500, 0.18)
+            if i % 8 == 0:
+                m.add(strings(chord(root, q, 1), bar, attack=0.05, cutoff=3500), t, 0.08)
+            t += bt / 2
+            i += 1
+
+    def sneaky(m, t0, t1):
+        pat_dm = [62, None, 65, None, 69, None, 65, None]
+        pat_a = [61, None, 64, None, 69, None, 64, None]
+        t, i = t0, 0
+        while t < t1 - 0.01:
+            pr = (t - t0) / max(0.1, t1 - t0)
+            b = int((t - t0) // bar)
+            n_ = (pat_dm if b % 2 == 0 else pat_a)[i % 8]
+            if n_ is not None:
+                m.add(ks_pluck(midi(n_ + (12 if pr > 0.6 and i % 4 == 0 else 0)), 0.22, 0.97), t, 0.5 + 0.2 * pr, -0.3 + 0.6 * ((i // 2) % 2))
+            if i % 4 == 0:
+                m.add(ks_pluck(midi(38 if b % 2 == 0 else 33), 0.4, 0.98), t, 0.75)
+            if i % 2 == 1:
+                m.add(hat(), t, 0.08 + 0.05 * pr)
+            t += bt / 2
+            i += 1
+
+    def lofi(m, t0, t1):
+        prog = [(F_, "M7"), (E_, "m7"), (D_, "m7"), (Cn, "M7")]
+        drums(m, t0, t1, "lofi")
+        t, k = t0, 0
+        while t < t1 - 0.05:
+            root, q = prog[k % 4]
+            for j, f in enumerate(chord(root, q, 0)):
+                m.add(felt_piano(f, 2.4, 0.42), t + j * 0.025, 0.24, -0.2 + 0.15 * j)
+                if t + 3 * bt / 2 < t1:
+                    m.add(felt_piano(f, 1.2, 0.3), t + 3 * bt / 2 + j * 0.02, 0.14, 0.2 - 0.15 * j)
+            m.add(sine(midi(root - 12), bar) * np.minimum(1, t_axis(bar) / 0.02) * np.exp(-t_axis(bar) * 0.9), t, 0.36)
+            t += bar
+            k += 1
+
+    def warm(m, t0, t1):
+        prog = [(Cn, "add9"), (G_, "M"), (A_, "m7"), (F_, "M7")]
+        drums(m, t0, t1, "warm", 0.8)
+        t, i = t0, 0
+        while t < t1 - 0.01:
+            root, q = prog[int((t - t0) // bar) % 4]
+            c = chord(root, q, 1)
+            m.add(felt_piano(c[(0, 1, 2, 1)[i % 4] % len(c)], 1.6, 0.42), t, 0.2, -0.3 + 0.6 * (i % 2))
+            if i % 8 == 0:
+                m.add(strings(chord(root, q), bar + 0.3, attack=0.5, cutoff=2000), t, 0.16)
+                m.add(sine(midi(root - 12), bar) * np.exp(-t_axis(bar) * 0.8), t, 0.34)
+            t += bt / 2
+            i += 1
+
+    def jingle(m, t0, g=1.0):
+        for k, (n_, d) in enumerate([(67, 0.5), (72, 0.5), (76, 0.5), (74, 0.5), (72, 1.0)]):
+            t = t0 + k * bt / 2
+            m.add(g_pluck(midi(n_), 0.5 * d + 0.2, 5200), t, 0.32 * g, 0.1)
+            m.add(felt_piano(midi(n_), 1.2, 0.6), t, 0.22 * g, -0.1)
+        note_bass(m, midi(36), t0, 0.9)
+        note_bass(m, midi(36), t0 + 2 * bt, 1.0, 0.5)
+        stab(m, Cn, "M", t0 + 2 * bt, 0.22 * g, 1, 5000, 0.5)
+        m.add(crash(2.0), t0 + 2 * bt, 0.1)
+        for k in range(3):
+            m.add(kick(), t0 + k * bt, 0.45)
+        m.add(clap(), t0 + bt, 0.25)
+
+    for sec in sheet["sections"]:
+        st, t0, t1 = sec["style"], float(sec["t0"]), float(sec["t1"])
+        if t1 - t0 < 0.05:
+            continue
+        if st == "tension":
+            mus.add(drone(midi(38), t1 - t0 + 0.1), t0, 0.4)
+            mus.add(strings(chord(D_, "m", -1), t1 - t0 + 0.1, attack=0.3, cutoff=900), t0, 0.22)
+            k = 0
+            while t0 + k * bt < t1:
+                mus.add(kick(), t0 + k * bt, 0.32)
+                k += 1
+            mus.add(ks_pluck(midi(74), 0.6, 0.995), t0 + 0.3, 0.3, -0.3)
+            mus.add(ks_pluck(midi(73), 0.6, 0.995), t0 + 0.6, 0.3, 0.3)
+            for j, f in enumerate(chord(D_, "M", 1)):
+                mus.add(felt_piano(f, 1.4, 0.5), t0 + 0.9 + j * 0.03, 0.3)
+        elif st == "jingle":
+            jingle(mus, t0 + 0.15)
+        elif st == "bouncy":
+            bouncy(mus, t0, t1)
+        elif st == "villain":
+            villain(mus, t0, t1)
+        elif st == "party":
+            party(mus, t0, t1)
+        elif st == "sneaky":
+            sneaky(mus, t0, t1)
+        elif st == "lofi":
+            lofi(mus, t0, t1)
+        elif st == "warm":
+            warm(mus, t0, t1)
+        elif st == "outro":
+            bouncy(mus, t0, t1 - 1.2)
+            jingle(mus, t0 + 1.7, 0.85)
+            stab(mus, Cn, "M", t1 - 1.2, 0.25, 1, 5000, 0.9)
+            note_bass(mus, midi(36), t1 - 1.2, 1.2, 0.5)
+            mus.add(crash(2.0), t1 - 1.2, 0.08)
+    for h in sheet["hits"]:
+        fx.add(taiko(1.0), float(h), 0.4)
+    for s_ in sheet["stings"]:
+        s_ = float(s_)
+        for k, (root, d) in enumerate([(Cn, 0.22), (Cn, 0.22), (Cn - 1, 0.85)]):
+            for f in chord(root, "m", -1):
+                tt = t_axis(d)
+                x = (saw(f, d) + saw(f * 1.004, d) + saw(f * 0.996, d)) / 3
+                x = onepole_lp(x, 900 + 2200 * np.exp(-tt * 4)) * np.minimum(1, tt / 0.015) * np.minimum(1, (d - tt) / 0.08)
+                fx.add(x, s_ - 0.5 + k * 0.25, 0.36)
+        fx.add(taiko(), s_, 0.5)
+    for s_ in sheet["suivre"]:
+        for k, n_ in enumerate([67, 72, 76, 74]):
+            fx.add(g_pluck(midi(n_), 0.5, 5200), float(s_) + k * bt / 2, 0.28)
+
+    L_, R_ = stereo_reverb(mus.L, mus.R, 1.6, 0.18)
+    L_, R_ = L_[: mus.n].copy(), R_[: mus.n].copy()
+    gate = np.ones(mus.n)
+    ramp = int(0.012 * SR)
+    for a, b in sheet["stops"]:
+        i0, i1 = int(float(a) * SR), min(mus.n, int(float(b) * SR))
+        if i1 <= i0:
+            continue
+        gate[i0:i1] = 0
+        j = min(mus.n, i0 + ramp)
+        gate[max(0, i0 - ramp):i0] = np.minimum(gate[max(0, i0 - ramp):i0], np.linspace(1, 0, i0 - max(0, i0 - ramp)))
+        if i1 < mus.n:
+            gate[i1:min(mus.n, i1 + ramp)] = np.linspace(0, 1, min(mus.n, i1 + ramp) - i1)
+    FL, FR = stereo_reverb(fx.L, fx.R, 1.6, 0.18)
+    outL = L_ * gate + mus.dry_L[: mus.n] * gate + FL[: mus.n] + fx.dry_L[: mus.n]
+    outR = R_ * gate + mus.dry_R[: mus.n] * gate + FR[: mus.n] + fx.dry_R[: mus.n]
+    out = np.stack([outL, outR], axis=1)
+    out = np.tanh(out / (np.max(np.abs(out)) + 1e-9) * 1.4) / np.tanh(1.4)
+    return normalize(out, 0.9)
+
+
 SCORES = {"ep07": score_ep07, "ep08": score_ep08, "s1e1": score_s1e1}
 
 if __name__ == "__main__":
+    if "--sheet" in sys.argv:
+        import json
+        sheet = json.load(open(sys.argv[sys.argv.index("--sheet") + 1]))
+        out_path = sys.argv[sys.argv.index("--out") + 1]
+        write_mp3(out_path, score_series(sheet))
+        print(out_path)
+        sys.exit(0)
     name = sys.argv[1] if len(sys.argv) > 1 else "ep07"
     x = SCORES[name]()
     path = os.path.join(MUSIC_DIR, f"score_{name}.mp3")

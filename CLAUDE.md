@@ -101,8 +101,17 @@ plans 3D lents et inserts motion design plein écran. Rythme **lent et lisible**
 sans collision : pieds visibles (table déplacée, `tableAt`), personnage jamais dans un meuble (vérifier avec
 `scripts/segment.mjs`). Musique : `score_epNN` dans `scripts/score.py`, calée sur les beats.
 
-### F. Série 2D « MÊME SALAIRE » (personnages récurrents, humour + vraie leçon)
-Modèle `s1e1` (`src/episodes/s1e1-payday.tsx`, 81 s). Trois colocataires, même silhouette, **seule la couleur
+### F. Série 2D « MÊME SALAIRE » (personnages récurrents, humour + vraie leçon) — PRODUCTION QUOTIDIENNE
+**Moteur de série** (`src/series/engine/`) : un épisode est un **script de données** (`SeriesSpec`), modèle
+`src/episodes/ms01-payday.ts`. Tout est en temps de la musique (112 BPM). Le moteur fait le reste :
+- mise en scène, caméra, bulles, portefeuilles, HUD ;
+- SFX ;
+- musique générée depuis le script (`scripts/series-music.mjs`, automatique au rendu) ;
+- hook, carton-titre et CTA.
+
+Bible et backlog des 30 épisodes de la saison : `docs/SERIE.md`. Procédure complète : skill `/serie`.
+Objectif : 3 épisodes par jour, en FR + EN. L'ancienne version écrite à la main `s1e1` (81 s) sert de référence.
+Rappel historique :  Trois colocataires, même silhouette, **seule la couleur
 de peau change** : Jo jaune (dépense tout), Sam bleu (« fait attention », petites fuites), Max vert (méthode).
 Personnages secondaires en gris (proprio). Modules `src/series/` :
 - `cast.ts` (couleurs, `SERIES_TITLE`) ;

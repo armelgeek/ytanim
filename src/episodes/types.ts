@@ -22,6 +22,8 @@ type Base = {
   post: PostMeta;
   /** parallel renders per chunk (default 2 = safe for 3D without GPU; 2D episodes can use 4) */
   concurrency?: number;
+  /** series engine episode: its music is generated from the script (scripts/series-music.mjs) */
+  series?: boolean;
 };
 
 export type Episode =

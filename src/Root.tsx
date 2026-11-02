@@ -15,6 +15,7 @@ type Props = {
   post?: {title: string; caption: string; hashtags: string; coverAt?: number};
   /** render hint read by scripts/render.mjs */
   concurrency?: number;
+  series?: boolean;
 };
 
 const EpisodeView: React.FC<Props> = ({episode, lang}) => {
@@ -57,6 +58,7 @@ export const RemotionRoot: React.FC = () => {
                     coverAt: ep.post.coverAt,
                   },
                   concurrency: ep.concurrency,
+                  series: ep.series,
                 } as Props
               }
             />

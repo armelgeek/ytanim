@@ -180,7 +180,7 @@ export const Caption: React.FC<{frame: number; from: number; to: number; text: s
     >
       {parts.map((p, i) =>
         p.startsWith('{') ? (
-          <span key={i} style={{color: hl}}>
+          <span key={i} style={{color: hl, whiteSpace: 'nowrap'}}>
             {p.slice(1, -1)}
           </span>
         ) : (

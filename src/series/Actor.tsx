@@ -158,10 +158,14 @@ export const actorState = (a: ActorDef, frame: number): ActorState => {
   yOff -= (1 + Math.sin((frame + seed * 13) / 11)) * 1.5;
   // foot planting: pose blends (ease-out-back overshoot, hip drop before the knees bend…) can push a foot
   // below the floor for a few frames -> lift the whole body so the lowest foot stays ON the floor.
+  // (feet are measured AFTER the body tilt: a sway rotates a forward foot into the floor)
   if (Math.abs(pose.rot) < 1) {
     const rig = solveRig(pose);
-    const below = Math.max(rig.foot1.y, rig.foot2.y);
-    if (below > 0) yOff -= below * (a.size / RIG_HEIGHT) * sy;
+    const k = a.size / RIG_HEIGHT;
+    const tr = (tilt * Math.PI) / 180;
+    const footY = (p: {x: number; y: number}) => (Math.sin(tr) * p.x * facing + Math.cos(tr) * p.y) * k * sy;
+    const below = Math.max(footY(rig.foot1), footY(rig.foot2));
+    if (below > 0) yOff -= below;
   }
   const x = x0 + xOff;
   const ht = headTop(x, a.y + yOff, a.size * sy, pose, facing);

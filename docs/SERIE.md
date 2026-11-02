@@ -1,0 +1,65 @@
+# MÊME SALAIRE — bible de la série et backlog (saison 1)
+
+## Concept
+Trois colocataires gagnent **exactement le même salaire** (2 000 € net, 2 000 $ en anglais).
+Même silhouette, **seule la couleur change** :
+
+| | Couleur | Rôle | Réflexe |
+|---|---|---|---|
+| **Jo** | jaune | le flambeur, attachant | « C'est un investissement ! » |
+| **Sam** | bleu | « je fais attention »… mais il fuit en petites dépenses | ne voit rien venir |
+| **Max** | vert | a une méthode, calme, un peu chambreur | porte la leçon, sans culpabiliser |
+| Gris | — | proprio, vendeur, banquier, patron | personnage secondaire |
+
+Arc de saison : **Sam progresse** d'épisode en épisode (il applique enfin une règle vers l'épisode 10, il
+rechute, puis il réussit en fin de saison). Jo reste Jo, ses dettes servent de fil rouge comique.
+
+## Format (moteur `src/series/engine`, modèle `src/episodes/ms01-payday.ts`)
+- 60–75 s, **tout est en temps de la musique** (112 BPM, 1 temps = 0,536 s).
+- Ordre des scènes :
+  1. Hook le jour J avec les 3 portefeuilles (le moteur affiche automatiquement les soldes de fin), puis rembobinage.
+  2. Jingle.
+  3. 1 scène commune.
+  4. 1 solo par personnage.
+  5. 1–2 scènes de leçon.
+  6. Gag, puis freeze « À suivre ».
+  7. CTA « Commente ta couleur ».
+- Une action toutes les 0,5–0,8 s. Pas plus d'une bulle par zone. Pas de texte de plus de 2 lignes.
+- **Chiffres exacts** : `expect` dans le script. `node scripts/qa.mjs msNN` refuse l'épisode si l'histoire
+  ne tombe pas juste. Toujours ajouter un `disclaimer` (hypothèses, « pas un conseil financier »).
+- Production : 3 épisodes par jour × FR + EN. Un compte TikTok par langue. Publier via TikTok Studio,
+  programmé jusqu'à 10 jours à l'avance.
+
+## Backlog saison 1
+| # | Titre | Situation | Jo / Sam / Max | Leçon (chiffres) | Gag final |
+|---|---|---|---|---|---|
+| 1 | Le jour de paie ✅ | la paie tombe | tout dépensé / fuites / 3 pots | 50/30/20, épargne en premier, 400 €/mois = 4 800 €/an | « Taux : 21 % » |
+| 2 | Black Friday | promos partout | achète « -70 % » sur un prix gonflé / remplit le panier pour la livraison gratuite / liste + 24 h | prix barré gonflé ; règle des 24 h ; ce qui était prévu | Jo reçoit son 3e aspirateur |
+| 3 | La facture surprise | la voiture tombe en panne (600 €) | crédit renouvelable / découvert / fonds d'urgence | coût réel du crédit (`simulateDebt`) ; 3 mois de dépenses de côté | le garagiste : « et les pneus… » |
+| 4 | Paiement en 4x | 5 achats « petits » | fractionne tout / oublie une échéance / paie comptant | 5 × 4x = X €/mois engagés ; frais de retard | Jo paie sa pizza en 4x |
+| 5 | L'augmentation | +200 €/mois | train de vie +200 / ne voit pas la différence / épargne la moitié | inflation du train de vie ; 100 €/mois sur 5 ans (`fvMonthly`) | le patron : « et la baisse ? » |
+| 6 | Les abonnements | audit des prélèvements | 9 abonnements / 4 oubliés / en garde 3 | 87 €/mois = 1 044 €/an | Jo s'abonne à une appli… d'économies |
+| 7 | Le café à 4 € | café tous les matins | 2 par jour / « c'est rien » / thermos + plaisir le vendredi | 4 € × 22 j = 88 €/mois, sans culpabiliser : c'est un choix | Max boit son café du vendredi |
+| 8 | « Je le mérite » | journée pourrie | achat émotionnel / dessert + appli / budget plaisir prévu | dépense émotionnelle vs ligne « envies » | Jo se « mérite » 3 fois par jour |
+| 9 | L'addition | resto entre amis | paie pour tout le monde / paie sa part + le vin des autres / Lydia exacte | partager au réel ; dire non | l'addition arrive : Jo est aux toilettes |
+| 10 | Le loyer à 33 % | chercher un appart | coup de cœur à 45 % / hésite / règle du tiers | loyer ≤ 1/3 du revenu ; ce qui reste à vivre | le proprio reconnaît Jo |
+| 11 | La voiture neuve | changer de voiture | LOA 389 €/mois / occasion à crédit / occasion comptant | coût total sur 4 ans | Jo garée… sur la place de Max |
+| 12 | Crédit « 0 % » | électroménager | 0 % + assurance + frais / ok / lit les lignes | TAEG réel | « 0 % de bon sens » |
+| 13 | Le fonds d'urgence | perte de job | panique / découvert / 3 mois de côté | 3 mois de dépenses ; où le placer | Jo crée un fonds d'urgence… dans un jeu vidéo |
+| 14 | Les intérêts composés | Max a commencé à 25 ans | commence à 40 / « plus tard » / 200 €/mois depuis 25 | `fvMonthly` 25→65 vs 35→65 | Jo veut commencer… lundi |
+| 15 | Le découvert | fin de mois | agios / frais d'incident / alerte de solde | coût du découvert sur 1 an | la banque envoie des fleurs à Jo |
+| 16 | Noël | cadeaux | carte de crédit / dernière minute / budget en novembre | budget cadeaux = X ; épargne mensuelle dédiée | Jo offre à tout le monde… un abonnement |
+| 17 | Les vacances | été | crédit vacances / épargne à la dernière minute / cagnotte depuis janvier | 1 800 € = 150 €/mois × 12 | Max part, Jo garde son chat |
+| 18 | Le téléphone à 1 200 € | nouveau modèle | 24x / garde l'ancien cassé / reconditionné | coût du 24x ; reconditionné -40 % | Jo filme son unboxing… en 24x |
+| 19 | Le cashback | appli de remises | dépense plus pour « gagner » / ok / n'achète que le prévu | 5 % de remise sur un achat inutile = 95 % perdu | Jo « gagne » 3 € en dépensant 60 € |
+| 20 | Prêter de l'argent | un pote demande 300 € | prête et oublie / prête sans écrit / règle claire | prêter ce qu'on peut perdre | le pote… c'est Jo |
+| 21 | La prime de 1 000 € | prime de fin d'année | flambe / laisse dormir / 3 parts | règle 50 (dettes) / 30 (épargne) / 20 (plaisir) | Jo dépense la prime avant de la recevoir |
+| 22 | Les courses | supermarché | faim + promos / « je prends des petits trucs » / liste + menus | -30 % avec liste ; coût des promos inutiles | Jo achète 6 ananas « en promo » |
+| 23 | Les paris sportifs | match | parie / « juste 5 € » / regarde le match | espérance négative (marge de l'opérateur) | Jo « est sûr » |
+| 24 | Le salaire en retard | paie décalée de 5 jours | panique / emprunte à Max / matelas d'un mois | décaler son budget d'un mois | Max prête… avec un contrat |
+| 25 | Les frais bancaires | comparer les banques | carte premium inutile / frais cachés / banque en ligne | X €/an économisés | la carte métal de Jo sert de dessous de verre |
+| 26 | Le budget en 10 min | dimanche soir | « pas le temps » / 3 h sur Excel / 3 chiffres | méthode simple : fixes / variables / épargne | Sam fait un tableur de son tableur |
+| 27 | L'objectif | Sam veut un vélo | crédit / épargne au hasard / objectif daté | 480 € = 40 €/mois × 12 | le vélo de Sam vs la trottinette de Jo |
+| 28 | Les petits plaisirs | une semaine | tout par impulsion / culpabilise / budget plaisir assumé | se faire plaisir SANS stress | Max et ses 3 plaisirs prévus |
+| 29 | Le bilan à 6 mois | anniversaire de coloc | dettes / progrès / 2 400 € | comparatif chiffré | gâteau acheté en 4x |
+| 30 | Un an plus tard (final) | même salaire, 1 an | Jo / Sam / Max | 4 800 € + intérêts, Sam a appris, Jo… | teaser saison 2 |

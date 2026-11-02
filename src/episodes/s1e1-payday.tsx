@@ -1179,7 +1179,11 @@ export const QA_SCENES: {name: string; from: number; to: number; roles: (f: numb
   {name: 'punch', from: T(S.punch), to: T(S.cta) - 1, roles: (f) => punchRoles(Math.min(f, T(S.punch + FREEZE)))},
   {name: 'cta', from: T(S.cta), to: T(END) - 1, roles: () => ctaRoles()},
 ];
-export const QA_MONEY = {FINAL, expect: {jo: -85, sam: 37, max: 412}, saved: MAX_SAVE.amount, needs: NEEDS_BUDGET, wants: WANTS_BUDGET, rent: RENT, maxNeeds: MAX_NEEDS, maxWants: MAX_WANTS};
+export const QA_MONEY = {
+  FINAL,
+  expect: {jo: -85, sam: 37, max: 412},
+  checks: [{label: `Max needs = rent + needs = ${RENT + MAX_NEEDS.reduce((a, b) => a + b.price, 0)} (budget ${NEEDS_BUDGET})`, ok: RENT + MAX_NEEDS.reduce((a, b) => a + b.price, 0) === NEEDS_BUDGET}],
+};
 
 // =====================================================================================
 // AUDIO
