@@ -8,8 +8,8 @@ import {FLOOR_Y} from './LivingRoom';
 // The middle band (x 140-940, y 650-1460) stays calm: characters, items and price tags live there.
 // =====================================================================================
 
-export type SetName = 'shop' | 'street' | 'bedroom' | 'garage' | 'clinic' | 'kitchen' | 'office' | 'bank' | 'supermarket' | 'restaurant';
-export const SET_NAMES: SetName[] = ['shop', 'street', 'bedroom', 'garage', 'clinic', 'kitchen', 'office', 'bank', 'supermarket', 'restaurant'];
+export type SetName = 'shop' | 'street' | 'bedroom' | 'garage' | 'clinic' | 'kitchen' | 'office' | 'bank' | 'supermarket' | 'restaurant' | 'studio';
+export const SET_NAMES: SetName[] = ['shop', 'street', 'bedroom', 'garage', 'clinic', 'kitchen', 'office', 'bank', 'supermarket', 'restaurant', 'studio'];
 
 const ink = '#14151a';
 const SW = 6;
@@ -346,6 +346,35 @@ const Restaurant: React.FC<{frame: number}> = ({frame}) => (
   </>
 );
 
+
+// ------------------------------------------------------------------ STUDIO (TV game show)
+const Studio: React.FC<{frame: number}> = ({frame}) => (
+  <>
+    <defs>
+      <linearGradient id="studio-bg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#1b1446" />
+        <stop offset="1" stopColor="#2b1d5e" />
+      </linearGradient>
+    </defs>
+    <rect width={1080} height={1920} fill="url(#studio-bg)" />
+    {/* moving spotlight beams */}
+    {[0, 1, 2, 3].map((i) => {
+      const a = Math.sin(frame / 30 + i * 1.7) * 18;
+      const x = 120 + i * 280;
+      return <path key={i} d={`M ${x} -20 L ${x - 160} 1380 L ${x + 160} 1380 Z`} fill={['#ffd23f', '#3ddc84', '#4d8dff', '#ff6fae'][i]} opacity={0.07} transform={`rotate(${a} ${x} -20)`} />;
+    })}
+    {/* big screen (top) */}
+    <rect x={230} y={430} width={620} height={250} rx={20} fill="#0d0a24" stroke="#ffd23f" strokeWidth={10} />
+    {Array.from({length: 24}).map((_, i) => (
+      <circle key={i} cx={250 + (i % 12) * 52} cy={i < 12 ? 418 : 692} r={8} fill="#ffd23f" opacity={0.5 + 0.5 * Math.sin(frame / 4 + i)} />
+    ))}
+    {/* stage floor */}
+    <rect y={FLOOR_Y} width={1080} height={1920 - FLOOR_Y} fill="#3a2a6e" />
+    {Array.from({length: 9}).map((_, i) => <line key={i} x1={0} y1={FLOOR_Y + 30 + i * 60} x2={1080} y2={FLOOR_Y + 30 + i * 60} stroke="#4a3a86" strokeWidth={4} />)}
+    <ellipse cx={540} cy={FLOOR_Y + 120} rx={500} ry={70} fill="#ffd23f" opacity={0.1} />
+  </>
+);
+
 const SETS: Record<SetName, React.FC<{frame: number}>> = {
   shop: Shop,
   street: Street,
@@ -357,7 +386,25 @@ const SETS: Record<SetName, React.FC<{frame: number}>> = {
   bank: Bank,
   supermarket: Supermarket,
   restaurant: Restaurant,
+  studio: Studio,
 };
+
+
+// ------------------------------------------------------------------ set parts drawn IN FRONT of the actors
+/** Game-show podiums (contestants left/right, host desk in the middle) — legs behind a podium is staging, not a bug. */
+const StudioFront: React.FC<{frame: number; who?: {x: number; color: string}[]}> = ({frame, who = []}) => (
+  <>
+    {who.map((w, i) => (
+      <g key={i}>
+        <path d={`M ${w.x - 120} 1190 L ${w.x + 120} 1190 L ${w.x + 105} 1460 L ${w.x - 105} 1460 Z`} fill="#241a52" stroke="#14151a" strokeWidth={6} />
+        <rect x={w.x - 120} y={1180} width={240} height={26} rx={8} fill={w.color} stroke="#14151a" strokeWidth={5} />
+        <rect x={w.x - 80} y={1250} width={160} height={70} rx={12} fill="#0d0a24" stroke={w.color} strokeWidth={5} />
+        <circle cx={w.x} cy={1172} r={18} fill="#ff4d4d" stroke="#14151a" strokeWidth={4} opacity={0.6 + 0.4 * Math.sin(frame / 6 + i)} />
+      </g>
+    ))}
+  </>
+);
+export const SET_FRONT: Partial<Record<SetName, React.FC<{frame: number; who?: {x: number; color: string}[]}>>> = {studio: StudioFront};
 
 /** A set behind the actors, with an optional colored spotlight on the floor (character identity). */
 export const SetView: React.FC<{name: SetName; frame: number; night?: boolean; spot?: string}> = ({name, frame, night, spot}) => {

@@ -58,11 +58,22 @@ if (QA.money) {
     console.log(`${c.ok ? 'OK ' : 'BAD'} ${c.label}`);
   }
 }
+// reading time: every text must stay on screen long enough to be read
+let shortTexts = 0;
+for (const t of QA.texts ?? []) {
+  const shown = t.to - t.from;
+  if (shown + 0.02 < t.need) {
+    shortTexts++;
+    console.log(`TEXT_TOO_SHORT    ${t.scene.padEnd(8)} ${t.kind.padEnd(12)} ${shown.toFixed(2)}s < ${t.need.toFixed(2)}s  «${t.text}»`);
+  }
+}
+if (QA.texts) console.log(`${shortTexts ? 'BAD' : 'OK '} reading time: ${QA.texts.length - shortTexts}/${QA.texts.length} texts readable`);
+bad += shortTexts;
 // series episodes must last more than 1 minute (TikTok Creator Rewards)
 if (m.EP.PLAN) {
   const ok = m.EP.PLAN.end >= 61;
   if (!ok) bad++;
   console.log(`${ok ? 'OK ' : 'BAD'} duration ${m.EP.PLAN.end.toFixed(1)} s (needs >= 61 s for monetization)`);
 }
-console.log(`\n${groups.length} visual issue group(s), ${bad} money error(s)`);
+console.log(`\n${groups.length} visual issue group(s), ${bad} other error(s) (money, reading time, duration)`);
 process.exit(groups.length || bad ? 1 : 0);

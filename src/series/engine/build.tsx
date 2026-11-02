@@ -1,6 +1,6 @@
 import {Face, Pose, PoseKey, POSES} from '../../components/poses';
 import {Rig} from '../../components/Stickman';
-import {Lang, tx, Txt} from '../../lib/i18n';
+import {Lang, LANGS, tx, Txt} from '../../lib/i18n';
 import {SfxCue, SfxName} from '../../lib/sfx';
 import {clamp} from '../../lib/timing';
 import {FPS} from '../../theme';
@@ -15,7 +15,7 @@ import type {Actorish, Hold, MusicStyle, PoseRef, Scene, SeriesSpec, Who} from '
 // =====================================================================================
 
 export const T = (s: number) => Math.round(s * FPS);
-export const HOOK_BEATS = 5;
+export const HOOK_BEATS = 8;
 export const TITLE_BEATS = 3;
 export const CTA_BEATS = 12;
 export const WHO: Who[] = ['jo', 'sam', 'max'];
@@ -40,6 +40,13 @@ export const SERIES_POSES: Record<string, Pose> = {
 };
 export const poseOf = (p: PoseRef): Pose | keyof typeof POSES => (typeof p === 'string' ? (SERIES_POSES[p] ?? (p as keyof typeof POSES)) : p);
 
+// ------------------------------------------------------------------ reading time
+/** Seconds a viewer needs to read a text (longest language), never less than 1.4 s. */
+export const readSeconds = (t: Txt) => {
+  const n = Math.max(...LANGS.map((l) => tx(t, l).length));
+  return Math.max(1.4, 0.6 + n / 16);
+};
+
 // ------------------------------------------------------------------ plan (absolute times)
 export type PlannedScene = {sc: Scene; i: number; from: number; to: number};
 export type Plan = {
@@ -56,7 +63,7 @@ export type Plan = {
 
 export const makePlan = (spec: SeriesSpec): Plan => {
   const beat = 60 / (spec.bpm ?? 112);
-  const hook: [number, number] = [0, HOOK_BEATS * beat];
+  const hook: [number, number] = [0, (spec.hook.beats ?? HOOK_BEATS) * beat];
   const title: [number, number] = [hook[1], hook[1] + TITLE_BEATS * beat];
   let t = title[1];
   const scenes: PlannedScene[] = spec.scenes.map((sc, i) => {
@@ -177,7 +184,7 @@ export const sceneRoles = (plan: Plan, p: PlannedScene, f: number): Role[] => {
         actions.push({type: e.act, from: f0, to: f0 + T(len * B), amount: e.amount});
       }
       if (e.say) {
-        const len = e.len ?? 2.5;
+        const len = Math.min(sc.beats - e.at, Math.max(e.len ?? 2.5, readSeconds(e.say) / B));
         lines.push({from: p.from + e.at * B, to: p.from + (e.at + len) * B, text: e.say});
         actions.push({type: 'talk', from: f0, to: f0 + T(len * B) - 3});
       }
@@ -210,36 +217,94 @@ export const sceneRoles = (plan: Plan, p: PlannedScene, f: number): Role[] => {
 };
 
 // ------------------------------------------------------------------ hook roles
+/** Opening slots: three = the flat layout, two = duo, one = big solo. */
+export const hookSlot = (cast: Who[], w: Who): {x: number; size: number; facing: 1 | -1} => {
+  const k = cast.indexOf(w);
+  if (cast.length >= 3) return {x: ROOM.x[w], size: ROOM.size, facing: w === 'sam' ? -1 : 1};
+  if (cast.length === 2) return {x: k === 0 ? 300 : 780, size: 600, facing: k === 0 ? 1 : -1};
+  return {x: 540, size: 740, facing: 1};
+};
+export const hookCast = (plan: Plan): Who[] => plan.spec.hook.cast ?? WHO;
+
 export const hookRoles = (plan: Plan): Role[] => {
   const {spec, final} = plan;
+  const cast = hookCast(plan);
   const score = (w: Who) => (spec.hook.tags ? -spec.hook.tags[w].amount : final[w]);
-  const order = [...WHO].sort((a, b) => score(a) - score(b));
-  const auto: Record<Who, {pose: PoseRef; face: Face; act: ActionType}> = {
-    [order[0]]: {pose: 'kneel', face: 'sad', act: 'tremble'},
-    [order[1]]: {pose: 'handsOnHead', face: 'shock', act: 'tremble'},
-    [order[2]]: {pose: 'crossArms', face: 'smug', act: 'nod'},
-  } as Record<Who, {pose: PoseRef; face: Face; act: ActionType}>;
-  return WHO.map((w) => {
-    const pose = spec.hook.poses?.[w] ?? auto[w].pose;
-    const face = spec.hook.faces?.[w] ?? auto[w].face;
+  const order = [...cast].sort((a, b) => score(a) - score(b));
+  const auto: Partial<Record<Who, {pose: PoseRef; face: Face; act: ActionType}>> = {};
+  if (cast.length >= 3) {
+    auto[order[0]] = {pose: 'kneel', face: 'sad', act: 'tremble'};
+    auto[order[1]] = {pose: 'handsOnHead', face: 'shock', act: 'tremble'};
+    auto[order[2]] = {pose: 'crossArms', face: 'smug', act: 'nod'};
+  }
+  const end = T(plan.hook[1]) + 10;
+  return cast.map((w) => {
+    const a = auto[w] ?? {pose: 'relaxed' as PoseRef, face: 'neutral' as Face, act: 'sway' as ActionType};
+    const pose = spec.hook.poses?.[w] ?? a.pose;
+    const face = spec.hook.faces?.[w] ?? a.face;
+    const slot = hookSlot(cast, w);
     return {
       who: w,
       lines: [],
       a: {
         cast: CAST[w],
-        x: ROOM.x[w],
+        x: slot.x,
         y: GROUND,
-        size: ROOM.size,
-        facing: w === 'sam' ? -1 : 1,
+        size: slot.size,
+        facing: slot.facing,
         seed: WHO.indexOf(w) + 1,
         keys: [{at: 0, pose: poseOf(pose), face}],
         actions: [
-          {type: auto[w].act, from: auto[w].act === 'nod' ? T(1.0) : 0, to: auto[w].act === 'nod' ? T(1.7) : T(3), amount: 0.6},
-          {type: 'sway', from: 0, to: T(3), amount: 0.6},
+          {type: a.act, from: a.act === 'nod' ? T(1.0) : 0, to: a.act === 'nod' ? T(1.7) : end, amount: 0.6},
+          {type: 'sway', from: 0, to: end, amount: 0.6},
         ],
       },
     };
   });
+};
+
+// ------------------------------------------------------------------ item layout + text timings (shared by the view and the QA)
+export const itemSide = (sc: Scene, k: number): 1 | -1 => {
+  const it = sc.items![k];
+  return it.side ?? (sc.jars ? (it.jar === 0 ? -1 : 1) : k % 2 ? -1 : 1);
+};
+/** frame where a quick item (and its price tag) disappears: next item on the same side, max 3 beats */
+export const quickUntil = (plan: Plan, p: PlannedScene, k: number) => {
+  const F = (b: number) => T(p.from + b * plan.beat);
+  const items = p.sc.items ?? [];
+  const cap = F(items[k].at + 3);
+  for (let i = k + 1; i < items.length; i++) if (itemSide(p.sc, i) === itemSide(p.sc, k)) return Math.min(cap, F(items[i].at) - 1);
+  return cap;
+};
+/** spree price tags stay at least the reading time */
+export const SPREE_TAG_FRAMES = 42;
+/** caption end in beats (reading time, clipped at the scene end) */
+export const captionEnd = (plan: Plan, sc: Scene, c: {at: number; len: number; text: Txt}) => c.at + Math.min(sc.beats - c.at, Math.max(c.len, readSeconds(c.text) / plan.beat));
+
+export type TextSpan = {kind: string; scene: string; text: string; from: number; to: number; need: number};
+/** Every text of the episode with its on-screen time (seconds), for the reading-time QA. */
+export const allTexts = (plan: Plan): TextSpan[] => {
+  const out: TextSpan[] = [];
+  const longest = (t: Txt) => LANGS.map((l) => tx(t, l)).sort((a, b) => b.length - a.length)[0];
+  const h = plan.spec.hook;
+  const hookEnd = plan.hook[1] - (h.rewind ? 0.45 : 0);
+  out.push({kind: 'hook question', scene: 'hook', text: longest(h.question), from: 1.0, to: hookEnd, need: readSeconds(h.question)});
+  for (const p of plan.scenes) {
+    const {sc} = p;
+    const B = plan.beat;
+    const at = (b: number) => p.from + b * B;
+    const name = `s${p.i + 1}`;
+    for (const e of sc.events ?? []) if (e.say) out.push({kind: 'bubble', scene: name, text: longest(e.say), from: at(e.at), to: at(e.at + Math.min(sc.beats - e.at, Math.max(e.len ?? 2.5, readSeconds(e.say) / B))), need: readSeconds(e.say)});
+    for (const c of sc.captions ?? []) out.push({kind: 'caption', scene: name, text: longest(c.text), from: at(c.at), to: at(captionEnd(plan, sc, c)), need: readSeconds(c.text)});
+    for (const st of sc.stamps ?? []) out.push({kind: 'stamp', scene: name, text: longest(st.text), from: at(st.at), to: at(Math.min(sc.beats, st.until ?? sc.beats)), need: 1.0});
+    if (sc.notif) out.push({kind: 'notification', scene: name, text: longest(sc.notif.title) + ' ' + longest(sc.notif.body), from: at(sc.notif.at), to: at(sc.notif.at + sc.notif.len), need: Math.max(readSeconds(sc.notif.title), readSeconds(sc.notif.body))});
+    (sc.items ?? []).forEach((it, k) => {
+      if (sc.itemStyle === 'leak') return;
+      const to = sc.itemStyle === 'quick' ? quickUntil(plan, p, k) / FPS : at(it.at) + SPREE_TAG_FRAMES / FPS;
+      out.push({kind: 'price tag', scene: name, text: longest(it.label), from: at(it.at), to, need: 1.15});
+    });
+  }
+  return out;
 };
 
 // ------------------------------------------------------------------ CTA roles
@@ -266,12 +331,13 @@ export const buildCues = (plan: Plan): SfxCue[] => {
   const q = (s: number, name: SfxName, gain?: number) => cues.push({frame: Math.max(0, T(s)), name, gain});
   const B = plan.beat;
   const tags = plan.spec.hook.tags;
-  const order = [...WHO].sort((a, b) => (tags ? tags[b].amount - tags[a].amount : plan.final[a] - plan.final[b]));
+  const cast = hookCast(plan);
+  const order = [...cast].sort((a, b) => (tags ? tags[b].amount - tags[a].amount : plan.final[a] - plan.final[b]));
   // hook + title
   q(0.05, 'impact', 0.55);
-  order.forEach((w, k) => q(0.3 + k * 0.3, k === 2 ? 'ding' : 'pop', k === 2 ? 0.7 : 1));
-  q(1.3, 'pop', 0.4);
-  q(plan.hook[1] - 0.45, 'rewind');
+  if (plan.spec.hook.style !== 'cold') order.forEach((w, k) => q(0.3 + k * 0.3, k === order.length - 1 && order.length > 1 ? 'ding' : 'pop', k === order.length - 1 ? 0.7 : 1));
+  q(1.0, 'pop', 0.4);
+  if (plan.spec.hook.rewind) q(plan.hook[1] - 0.45, 'rewind');
   q(plan.title[0], 'whoosh');
   [0.15, 0.25, 0.35].forEach((d) => q(plan.title[0] + d, 'pop', 0.6));
   q(plan.title[0] + 0.25, 'impact', 0.45);
@@ -362,7 +428,7 @@ export const autoStyle = (sc: Scene): MusicStyle => {
 export const buildSheet = (plan: Plan): MusicSheet => {
   const B = plan.beat;
   const sections: MusicSheet['sections'] = [
-    {style: 'tension', t0: 0, t1: plan.hook[1] - 0.45},
+    {style: 'tension', t0: 0, t1: plan.hook[1] - (plan.spec.hook.rewind ? 0.45 : 0.05)},
     {style: 'jingle', t0: plan.title[0], t1: plan.title[1]},
   ];
   const stops: [number, number][] = [];

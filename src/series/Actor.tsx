@@ -75,6 +75,8 @@ export const actorState = (a: ActorDef, frame: number): ActorState => {
         const ua1 = pose.ua1 + Math.sin(f / 3.1 + seed) * (raised ? 8 : 22) * k * env;
         let la1 = pose.la1 + (raised ? 0 : (Math.sin(f / 2.4 + 1 + seed) * 0.5 + 0.5) * 35 * k * env);
         if (raised && pose.ua1 + pose.la1 <= 175) la1 = Math.min(la1, 175 - ua1);
+        // a low arm may bend while talking, but the hand never swings up to the face
+        if (!raised) la1 = Math.min(la1, Math.max(pose.la1, 150 - ua1));
         pose = {
           ...pose,
           ua1,

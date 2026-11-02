@@ -11,6 +11,11 @@ Lis `docs/SERIE.md` (bible + backlog) et le modèle `src/episodes/ms01-payday.ts
    `src/episodes/msNN-*.ts` (3 si on demande « les épisodes du jour »).
 2. **Écrire** `src/episodes/msNN-slug.ts` : un `SeriesSpec`. Tout est en **temps de la musique** (1 temps = 0,536 s).
    - Hook : `label` (le jour J), `question`, `rewind`.
+   - **Varier la FORME** (voir `docs/SERIE.md`) : pas deux épisodes de suite avec la même structure
+     (trio, histoire d'un seul personnage, duel, jeu télé, journal…), ni la même ouverture
+     (`hook.set` / `hook.cast` / `hook.style`), ni la même question finale (`cta`).
+   - **Temps de lecture** : le moteur allonge les textes, mais il faut prévoir les scènes assez longues ;
+     `qa.mjs` refuse tout texte trop bref.
    - **Varier les lieux** : chaque solo se passe dans un décor lié à l'action (`shop`, `street`, `bedroom`,
      `garage`, `clinic`, `kitchen`, `office`, `bank`, `supermarket`, `restaurant`). Le `stage` coloré est
      réservé à la leçon. Deux épisodes de suite ne doivent pas réutiliser les mêmes décors aux mêmes moments.

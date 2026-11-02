@@ -39,8 +39,8 @@ import {
 } from '../fx';
 import {LivingRoom} from '../LivingRoom';
 import {balanceAt, Wallet} from '../Wallet';
-import {buildCues, ctaRoles, GROUND, hookRoles, isTrio, makePlan, Plan, PlannedScene, Role, ROOM, sceneRoles, slotOf, soloX, T, WHO} from './build';
-import {SetName, SetView} from '../Sets';
+import {allTexts, buildCues, captionEnd, ctaRoles, GROUND, hookCast, hookRoles, hookSlot, isTrio, itemSide, makePlan, Plan, PlannedScene, quickUntil, Role, ROOM, sceneRoles, slotOf, soloX, SPREE_TAG_FRAMES, T, WHO} from './build';
+import {SET_FRONT, SetName, SetView} from '../Sets';
 import type {Item, SeriesSpec, Who} from './types';
 
 ensureFonts();
@@ -90,34 +90,46 @@ const WalletOf: React.FC<{plan: Plan; f: number; lang: Lang; who: Who; x: number
 
 const dayLabel = L('DAY', 'JOUR', 'DÍA');
 
-// ------------------------------------------------------------------ HOOK
+// ------------------------------------------------------------------ HOOK (any place, any cast, optional rewind)
 const HookView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang}) => {
-  const rw = T(plan.hook[1] - 0.45);
+  const {hook} = plan.spec;
+  const rw = hook.rewind ? T(plan.hook[1] - 0.45) : 1e9;
   const lf = f < rw ? f : Math.max(0, rw - (f - rw) * 4);
   const roles = hookRoles(plan);
-  const tags = plan.spec.hook.tags;
-  const order = [...WHO].sort((a, b) => (tags ? tags[b].amount - tags[a].amount : plan.final[a] - plan.final[b]));
-  let z = 1 + 0.05 * prog(lf, 0, rw, EASE.inOut);
-  order.forEach((_, k) => (z *= kick(lf, T(0.3 + k * 0.3), k === 2 ? 0.04 : 0.025, 12)));
+  const cast = hookCast(plan);
+  const tags = hook.tags;
+  const style = hook.style ?? (tags ? 'tags' : 'wallets');
+  const order = [...cast].sort((a, b) => (tags ? tags[b].amount - tags[a].amount : plan.final[a] - plan.final[b]));
+  const trio = cast.length >= 3;
+  let z = 1 + 0.05 * prog(lf, 0, T(plan.hook[1]), EASE.inOut);
+  if (style !== 'cold') order.forEach((_, k) => (z *= kick(lf, T(0.3 + k * 0.3), k === order.length - 1 ? 0.04 : 0.025, 12)));
   const jit = f >= rw ? {x: Math.sin(f * 2.3) * 14, r: Math.sin(f * 1.7) * 0.5} : {x: 0, r: 0};
-  const {hook} = plan.spec;
+  const set = hook.set ?? 'roomNight';
+  const pos = (w: Who) => (trio ? {x: ROOM.x[w], y: ROOM.walletY[w]} : cast.length === 2 ? {x: hookSlot(cast, w).x, y: 420} : {x: 600, y: 390});
+  const lineY = trio ? 570 : 470;
   return (
     <>
-      <Camera cam={{z, x: jit.x, r: jit.r}}>
-        <LivingRoom night frame={lf} />
-        <Cast roles={roles} f={lf} />
-        {order.map((w, k) =>
-          tags ? (
-            <PriceTag key={w} frame={lf} at={T(0.3 + k * 0.3)} until={T(plan.hook[1]) + 10} x={ROOM.x[w]} y={ROOM.walletY[w] - 110} label={tx(tags[w].label, lang)} price={money(-tags[w].amount, lang)} color={k === 2 ? C.green : C.red} size={1.25} />
-          ) : (
-            <WalletOf key={w} plan={plan} f={lf} lang={lang} who={w} fixed={plan.final[w]} x={ROOM.x[w]} y={ROOM.walletY[w]} scale={1.1} appearAt={T(0.3 + k * 0.3)} />
-          ),
+      <Camera cam={{z, x: jit.x, r: jit.r, oy: 1150}}>
+        {set === 'room' || set === 'roomNight' ? (
+          <LivingRoom night={set === 'roomNight'} frame={lf} />
+        ) : set === 'stage' ? (
+          <SoloBackdrop frame={lf} cast={CAST[cast[0]]} pattern="rays" groundY={GROUND} />
+        ) : (
+          <SetView name={set} frame={lf} night={hook.night} spot={cast.length === 1 ? CAST[cast[0]].color : undefined} />
         )}
+        <Cast roles={roles} f={lf} />
+        {SET_FRONT[set as SetName] && <World>{React.createElement(SET_FRONT[set as SetName]!, {frame: lf, who: cast.map((w) => ({x: hookSlot(cast, w).x, color: CAST[w].color}))})}</World>}
+        {style === 'tags' &&
+          tags &&
+          order.map((w, k) => (
+            <PriceTag key={w} frame={lf} at={T(0.3 + k * 0.3)} until={T(plan.hook[1]) + 10} x={pos(w).x} y={pos(w).y - 110} label={tx(tags[w].label, lang)} price={money(-tags[w].amount, lang)} color={k === order.length - 1 && order.length > 1 ? C.green : C.red} size={1.25} />
+          ))}
+        {style === 'wallets' && order.map((w, k) => <WalletOf key={w} plan={plan} f={lf} lang={lang} who={w} fixed={plan.final[w]} x={pos(w).x} y={pos(w).y} scale={trio ? 1.1 : 1.2} appearAt={T(0.3 + k * 0.3)} />)}
       </Camera>
-      <BigLabel frame={lf} at={T(0.05)} text={tx(hook.line ?? L('SAME SALARY.', 'MÊME SALAIRE.', 'MISMO SUELDO.'), lang)} y={570} size={112} />
-      <BigLabel frame={lf} at={T(0.5)} text={tx(hook.label, lang)} y={690} size={64} color={C.gold} />
-      <Caption frame={lf} from={T(1.3)} to={rw + 8} text={tx(hook.question, lang)} />
-      <VHSRewind frame={f} at={rw} dur={T(plan.hook[1]) - rw} label={tx(hook.rewind, lang)} />
+      <BigLabel frame={lf} at={T(0.05)} text={tx(hook.line ?? L('SAME SALARY.', 'MÊME SALAIRE.', 'MISMO SUELDO.'), lang)} y={lineY} size={112} />
+      <BigLabel frame={lf} at={T(0.5)} text={tx(hook.label, lang)} y={lineY + 120} size={64} color={C.gold} />
+      <Caption frame={lf} from={T(1.0)} to={Math.min(rw + 8, T(plan.hook[1]))} text={tx(hook.question, lang)} />
+      {hook.rewind && <VHSRewind frame={f} at={rw} dur={T(plan.hook[1]) - rw} label={tx(hook.rewind, lang)} />}
     </>
   );
 };
@@ -264,7 +276,7 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
   const glowOn = sc.endDay && fz >= F(sc.endDay.at) ? 0.6 + 0.4 * Math.sin((fz - F(sc.endDay.at)) / 6) : 0;
 
   // ---- item positions
-  const side = (it: Item, k: number): 1 | -1 => it.side ?? (sc.jars ? (it.jar === 0 ? -1 : 1) : k % 2 ? -1 : 1);
+  const side = (_it: Item, k: number): 1 | -1 => itemSide(sc, k);
   const posOf = (it: Item, k: number): Pt => {
     const s = side(it, k);
     return style === 'quick' ? {x: s === 1 ? 830 : 240, y: 1040} : {x: s === 1 ? 830 : 240, y: 900};
@@ -275,11 +287,7 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
     return SPREE_PILE[s === 1 ? 'R' : 'L'][n % 4];
   };
   // a quick item (and its tag) stays until the next item on the same side, but never more than 3 beats
-  const nextSameSide = (k: number) => {
-    const cap = F(items[k].at + 3);
-    for (let i = k + 1; i < items.length; i++) if (side(items[i], i) === side(items[k], k)) return Math.min(cap, F(items[i].at) - 1);
-    return cap;
-  };
+  const nextSameSide = (k: number) => quickUntil(plan, p, k);
   const spree = style === 'spree' ? items.map((it, k) => ({it, k, at: F(it.at), pileAt: F(it.at) + 26})) : [];
   const spreeItem = (s: (typeof spree)[number]) => <BoughtItem key={s.k} frame={fz} at={s.at} icon={s.it.icon} pos={posOf(s.it, s.k)} pile={pileOf(s.k)} pileAt={s.pileAt} />;
 
@@ -344,6 +352,11 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
           </>
         )}
         <Cast roles={roles} f={fz} />
+        {isLocation && SET_FRONT[sc.set as SetName] && (
+          <World>
+            {React.createElement(SET_FRONT[sc.set as SetName]!, {frame: fz, who: sc.cast.map((w) => ({x: slotOf(sc, w).x, color: CAST[w].color}))})}
+          </World>
+        )}
         <World>
           {spree.filter((s) => fz < s.pileAt + 12).map(spreeItem)}
           {spree.map((s) => (
@@ -366,7 +379,7 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
           {sc.reveal && <CoinRain frame={fz} from={F(sc.reveal.at) + 6} to={F(sc.reveal.at) + 45} x0={120} x1={930} n={24} />}
         </World>
         {spree.map((s) => (
-          <PriceTag key={`p${s.k}`} frame={fz} at={s.at} until={s.at + 30} x={side(s.it, s.k) === 1 ? 790 : 240} y={975} label={tx(s.it.label, lang)} price={money(-s.it.price, lang)} />
+          <PriceTag key={`p${s.k}`} frame={fz} at={s.at} until={s.at + SPREE_TAG_FRAMES} x={side(s.it, s.k) === 1 ? 790 : 240} y={975} label={tx(s.it.label, lang)} price={money(-s.it.price, lang)} />
         ))}
         {style === 'quick' &&
           items.map((it, k) => <PriceTag key={`qp${k}`} frame={fz} at={F(it.at)} until={nextSameSide(k)} x={side(it, k) === 1 ? 790 : 240} y={1110} label={tx(it.label, lang)} price={money(-it.price, lang)} />)}
@@ -408,7 +421,7 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
       {sc.title && <BigLabel frame={fz} at={F(0) + 4} text={tx(sc.title, lang)} y={250} size={92} />}
       {sc.subtitle && <BigLabel frame={fz} at={F(0) + 14} until={sc.reveal ? F(sc.reveal.at) : 1e9} text={tx(sc.subtitle, lang)} y={365} size={56} color={C.gold} />}
       {(sc.cards ?? []).map((c, k) => (
-        <EqCard key={k} f={fz} at={F(c.at)} until={sc.notif ? F(sc.notif.at) - 2 : sc.reveal ? F(sc.reveal.at) - 2 : end} y={(sc.subtitle ? 420 : 290) + k * (sc.subtitle ? 150 : 170)} who={CAST[c.who]} text={tx(c.text, lang)} result={tx(c.result, lang)} good={c.good} fromLeft={c.who === sc.split || k === 0} />
+        <EqCard key={k} f={fz} at={F(c.at)} until={sc.notif ? F(sc.notif.at) - 2 : sc.reveal ? F(sc.reveal.at) - 2 : end} y={(sc.subtitle ? 410 : 290) + k * (sc.subtitle ? 140 : 170)} who={CAST[c.who]} text={tx(c.text, lang)} result={tx(c.result, lang)} good={c.good} fromLeft={c.who === sc.split || k === 0} />
       ))}
       {sc.notif && <Notification frame={fz} at={F(sc.notif.at)} until={F(sc.notif.at + sc.notif.len)} app={tx(sc.notif.app, lang)} title={tx(sc.notif.title, lang)} body={tx(sc.notif.body, lang)} accent={C.green} />}
       {sc.reveal && fz >= F(sc.reveal.at) && (
@@ -438,7 +451,7 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
         <Stamp key={k} frame={fz} at={F(st.at)} until={st.until !== undefined ? F(st.until) : end} text={tx(st.text, lang)} x={st.x ?? 520} y={st.y ?? 600} size={st.size ?? 90} rot={st.rot ?? -8} color={st.color ?? C.red} fill={st.fill ?? true} />
       ))}
       {(sc.captions ?? []).map((c, k) => (
-        <Caption key={k} frame={fz} from={F(c.at)} to={F(c.at + c.len)} hl={c.hl} text={tx(c.text, lang)} />
+        <Caption key={k} frame={fz} from={F(c.at)} to={F(captionEnd(plan, sc, c))} hl={c.hl} text={tx(c.text, lang)} />
       ))}
       {sc.freeze && frozen && (
         <>
@@ -473,8 +486,8 @@ const CtaView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang})
           </div>
         );
       })}
-      <BigLabel frame={f} at={F(0.1)} text={tx(L('Which one are you?', 'Tu es lequel ?', '¿Cuál eres tú?'), lang)} y={330} size={104} />
-      <BigLabel frame={f} at={F(1.4)} text={tx(L('Comment your color!', 'Commente ta couleur !', '¡Comenta tu color!'), lang)} y={1340} size={72} color={C.gold} />
+      <BigLabel frame={f} at={F(0.1)} text={tx(plan.spec.cta?.question ?? L('Which one are you?', 'Tu es lequel ?', '¿Cuál eres tú?'), lang)} y={330} size={104} />
+      <BigLabel frame={f} at={F(1.4)} text={tx(plan.spec.cta?.prompt ?? L('Comment your color!', 'Commente ta couleur !', '¡Comenta tu color!'), lang)} y={1340} size={72} color={C.gold} />
       {f >= F(1.6) && (
         <svg width={120} height={70} viewBox="0 0 120 70" style={{position: 'absolute', left: 440, top: 1395 + bounce}}>
           <path d="M 10 10 L 60 55 L 110 10" fill="none" stroke={C.ink} strokeWidth={26} strokeLinecap="round" strokeLinejoin="round" />
@@ -550,4 +563,5 @@ export const seriesQA = (plan: Plan) => ({
     {name: 'cta', from: T(plan.cta[0]), to: T(plan.end) - 1, roles: () => ctaRoles(plan)},
   ],
   money: {FINAL: plan.final, expect: plan.spec.expect},
+  texts: allTexts(plan),
 });

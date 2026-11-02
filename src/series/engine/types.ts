@@ -134,7 +134,17 @@ export type SeriesSpec = {
     label: Txt;
     line?: Txt;
     question: Txt;
-    rewind: Txt;
+    /** VHS rewind label; omit for a hard cut (cold open that just continues) */
+    rewind?: Txt;
+    /** where the opening happens (default: the flat at night) */
+    set?: 'room' | 'roomNight' | 'stage' | SetName;
+    night?: boolean;
+    /** who is in the opening (default: the three of them) */
+    cast?: Who[];
+    /** hook length in beats (default 8 ≈ 4.3 s: room to read the question) */
+    beats?: number;
+    /** 'cold' = no wallets/tags, just the situation */
+    style?: 'wallets' | 'tags' | 'cold';
     poses?: Partial<Record<Who, PoseRef>>;
     faces?: Partial<Record<Who, Face>>;
     /** show a red cost tag over each head instead of the wallets (e.g. the real cost of the same bill) */
@@ -143,6 +153,8 @@ export type SeriesSpec = {
   scenes: Scene[];
   /** next episode title (freeze + CTA) */
   next: Txt;
+  /** final question (default "Which one are you?") and the comment prompt */
+  cta?: {question?: Txt; prompt?: Txt};
   disclaimer: Txt;
   post: PostMeta;
 };

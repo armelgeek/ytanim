@@ -33,6 +33,29 @@ rechute, puis il réussit en fin de saison). Jo reste Jo, ses dettes servent de 
 - Production : 3 épisodes par jour × FR + EN. Un compte TikTok par langue. Publier via TikTok Studio,
   programmé jusqu'à 10 jours à l'avance.
 
+## Varier la forme (obligatoire)
+Deux épisodes de suite ne doivent jamais avoir la même structure, ni la même ouverture, ni le même lieu
+d'ouverture. Formes disponibles (tourner) :
+1. **Trio comparatif** : les trois face au même événement, un solo chacun (ép. 1 à 3).
+2. **Histoire d'un seul personnage** sur un mois, ouverture par la fin puis retour en arrière (ép. 4).
+3. **Duel** à deux, scène par scène, puis « 1 an plus tard » face à face (ép. 5).
+4. **Jeu télévisé** (plateau `studio`) : manches, preuves en flashback, finale (ép. 6).
+5. Autres formes à venir :
+   - journal intime (jours qui défilent) ;
+   - mauvais conseil puis bon conseil ;
+   - « 3 erreurs » ;
+   - « avant/après » ;
+   - interview ;
+   - contre-la-montre.
+
+L'ouverture se règle avec `hook.set`, `hook.cast` et `hook.style` (`cold` = pas de portefeuilles, `tags`,
+`wallets`), plus `rewind` qui reste optionnel. La question finale du CTA se règle avec `cta.question` et `cta.prompt`.
+
+## Temps de lecture (obligatoire)
+Chaque texte reste à l'écran au moins `0,6 s + 1 s par 16 caractères`, avec un minimum de 1,4 s, calculé
+sur la langue la plus longue. Le moteur allonge automatiquement les bulles et les sous-titres. `qa.mjs`
+refuse un épisode dont un texte (bulle, sous-titre, tampon, notification, étiquette) reste trop peu de temps.
+
 ## Backlog saison 1
 | # | Titre | Situation | Jo / Sam / Max | Leçon (chiffres) | Gag final |
 |---|---|---|---|---|---|
