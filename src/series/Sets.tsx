@@ -8,8 +8,8 @@ import {FLOOR_Y} from './LivingRoom';
 // The middle band (x 140-940, y 650-1460) stays calm: characters, items and price tags live there.
 // =====================================================================================
 
-export type SetName = 'shop' | 'street' | 'bedroom' | 'garage' | 'clinic' | 'kitchen' | 'office' | 'bank' | 'supermarket' | 'restaurant' | 'studio';
-export const SET_NAMES: SetName[] = ['shop', 'street', 'bedroom', 'garage', 'clinic', 'kitchen', 'office', 'bank', 'supermarket', 'restaurant', 'studio'];
+export type SetName = 'shop' | 'street' | 'bedroom' | 'garage' | 'clinic' | 'kitchen' | 'office' | 'bank' | 'supermarket' | 'restaurant' | 'studio' | 'cafe';
+export const SET_NAMES: SetName[] = ['shop', 'street', 'bedroom', 'garage', 'clinic', 'kitchen', 'office', 'bank', 'supermarket', 'restaurant', 'studio', 'cafe'];
 
 const ink = '#14151a';
 const SW = 6;
@@ -375,6 +375,43 @@ const Studio: React.FC<{frame: number}> = ({frame}) => (
   </>
 );
 
+// ------------------------------------------------------------------ CAFE (morning coffee counter)
+const Cafe: React.FC<{frame: number}> = ({frame}) => (
+  <>
+    <Wall top="#f1e6d6" bottom="#e6d6c0" floor="#a07b5a" floorLine="#8c6a4c" />
+    {/* menu board */}
+    <rect x={120} y={360} width={360} height={260} rx={12} fill="#2f3a34" stroke="#8a6b4a" strokeWidth={12} />
+    {[0, 1, 2, 3].map((k) => (
+      <g key={k}>
+        <line x1={150} y1={420 + k * 52} x2={340 - rand(k, 9) * 60} y2={420 + k * 52} stroke="#e8e4d8" strokeWidth={8} strokeLinecap="round" opacity={0.8} />
+        <circle cx={440} cy={420 + k * 52} r={9} fill="#ffd23f" opacity={0.85} />
+      </g>
+    ))}
+    {/* hanging lamps */}
+    {[640, 860].map((x, i) => (
+      <g key={x}>
+        <line x1={x} y1={0} x2={x} y2={300} stroke="#555" strokeWidth={4} />
+        <path d={`M ${x - 50} 340 L ${x + 50} 340 L ${x + 30} 296 L ${x - 30} 296 Z`} fill="#c96b3b" stroke={ink} strokeWidth={5} />
+        <ellipse cx={x} cy={380} rx={90} ry={40} fill="#ffe2a8" opacity={0.25 + 0.05 * Math.sin(frame / 9 + i)} />
+      </g>
+    ))}
+    {/* counter + espresso machine (right) */}
+    <rect x={600} y={1110} width={500} height={270} fill="#8a5a35" stroke={ink} strokeWidth={SW} />
+    <rect x={580} y={1090} width={520} height={28} rx={6} fill="#5e3a20" stroke={ink} strokeWidth={SW} />
+    <rect x={780} y={930} width={190} height={160} rx={14} fill="#b6bac4" stroke={ink} strokeWidth={SW} />
+    <rect x={800} y={950} width={150} height={44} rx={6} fill="#3a3d48" />
+    <circle cx={835} cy={972} r={10} fill="#ff4d4d" />
+    <circle cx={875} cy={972} r={10} fill="#3ddc84" />
+    <rect x={820} y={1040} width={30} height={30} rx={4} fill="#f4f1ec" stroke={ink} strokeWidth={3} />
+    {[0, 1, 2].map((k) => (
+      <path key={k} d={`M ${835 + Math.sin(frame / 8 + k) * 6} ${1030 - k * 22} q 8 -10 0 -20`} fill="none" stroke="#fff" strokeWidth={4} opacity={0.5} />
+    ))}
+    {/* small round table (left) */}
+    <ellipse cx={180} cy={1150} rx={120} ry={28} fill="#c9a77c" stroke={ink} strokeWidth={SW} />
+    <rect x={170} y={1170} width={20} height={210} fill="#3a2e28" />
+  </>
+);
+
 const SETS: Record<SetName, React.FC<{frame: number}>> = {
   shop: Shop,
   street: Street,
@@ -387,6 +424,7 @@ const SETS: Record<SetName, React.FC<{frame: number}>> = {
   supermarket: Supermarket,
   restaurant: Restaurant,
   studio: Studio,
+  cafe: Cafe,
 };
 
 

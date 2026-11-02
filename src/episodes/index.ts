@@ -16,7 +16,11 @@ import {ms03} from './ms03-surprise-bill';
 import {ms04} from './ms04-pay-in-4';
 import {ms05} from './ms05-the-raise';
 import {ms06} from './ms06-subscriptions';
+import {ms07} from './ms07-coffee';
+import {ms08} from './ms08-i-deserve-it';
+import {ms09} from './ms09-the-bill';
+import {ms10} from './ms10-rent-third';
 
-export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06];
+export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06, ms07, ms08, ms09, ms10];
 
 export type {Episode};
