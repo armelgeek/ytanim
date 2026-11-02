@@ -16,6 +16,7 @@ npm run list             # liste des compositions (epXX-en / -fr / -es)
 node scripts/still.mjs ep03-fr 1s,4s,8s,12s --sheet   # VÉRIFIER avant de rendre (planche contact)
 npm run render -- ep03 --lang fr,en                   # rendu final -> out/ep03-fr/{mp4,jpg,txt}
 npm run audio            # régénère les SFX/musiques procéduraux (déjà commités)
+npm run fetch3d          # télécharge le mannequin 3D (Mixamo X Bot) pour les scènes 3D
 npm run typecheck
 ```
 
@@ -44,7 +45,7 @@ src/
   episodes/                un fichier par épisode + index.ts (registre) -> compositions epXX-<lang>
 ```
 
-## Deux façons de créer un épisode
+## Trois façons de créer un épisode
 
 ### A. Template `Compare` (90 % des cas, rapide)
 Créer `src/episodes/epNN-slug.ts`, exporter un `Episode` `{kind: 'compare', script}` et l'ajouter à
@@ -72,6 +73,14 @@ Le script (voir `templates/compare-types.ts`) :
 Compose librement Stickman + props + UI ; utilise `poseAt()` pour animer les poses, `prog/pop/kick` pour le
 timing, `SfxTrack` avec une liste de cues explicite, `MusicTrack`. Tout doit être **déterministe**
 (pas de `Math.random`, utiliser `rand(seed…)`).
+
+### C. Scène 3D réaliste (mannequin + motion capture)
+Voir `docs/3D.md` et le modèle `ep06` (4 plans caméra, marche/course/hochement, studio sombre, plan héroïque
+avec contour doré). Modules : `src/three/Mannequin.tsx` (`useMannequinAsset`, `Mannequin`, `span`, `SPEED`,
+`SKINS`) et `src/three/Studio.tsx` (`Studio` thème `light`/`dark`, `CameraShot`, `lerpShot`). Les assets
+(`npm run fetch3d`) et les clips Mixamo (`public/3d/anims/*.fbx`) ne sont pas commités.
+Règles 3D : 1 plan = 2,5–3,5 s, coupe franche + flash + whoosh, corps entier à environ 6–7 m (fov 30),
+déplacement = `SPEED` × temps (pas de glissement), sous-titre court en bas (y ≈ 1555).
 
 ## Règles de la niche (non négociables)
 

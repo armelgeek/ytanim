@@ -12,8 +12,9 @@ Lis d'abord `CLAUDE.md` (architecture + règles de la niche).
    identifiable). Pas besoin d'attendre une validation sauf si l'utilisateur l'a demandé.
 2. **Chiffres** — calcule tout avec `src/lib/finance.ts` (ou une fonction locale exacte) ; note les
    hypothèses dans `disclaimer`.
-3. **Format** — template `Compare` (`rows` pour 3 profils 90/9/1, `columns` pour un duel) ou scène custom
-   si l'idée a besoin d'une mise en scène propre (voir `ep05`). 8 à 10 étapes, 12–20 s.
+3. **Format** — template `Compare` (`rows` pour 3 profils 90/9/1, `columns` pour un duel), scène custom
+   si l'idée a besoin d'une mise en scène propre (voir `ep05`), ou **3D mocap** (voir `ep06` + `docs/3D.md`)
+   pour les sujets mouvement / discipline / sport. 8 à 10 étapes ou 4 plans, 12–20 s.
 4. **Écriture** — `src/episodes/epNN-slug.ts(x)` + ajout dans `src/episodes/index.ts`. Textes `{en, fr, es}`.
    Remplis `post` (titre, légende avec question, hashtags par langue, `coverAt`).
 5. **Vérification visuelle** — `npm run typecheck` puis

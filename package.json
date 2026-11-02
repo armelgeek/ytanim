@@ -7,19 +7,23 @@
   "scripts": {
     "studio": "remotion studio",
     "audio": "python3 scripts/gen_audio.py",
+    "fetch3d": "node scripts/fetch-3d.mjs",
     "render": "node scripts/render.mjs",
     "still": "node scripts/still.mjs",
     "list": "node scripts/render.mjs --list",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@react-three/fiber": "9.1.2",
     "@remotion/bundler": "4.0.539",
     "@remotion/cli": "4.0.539",
     "@remotion/fonts": "4.0.539",
     "@remotion/renderer": "4.0.539",
+    "@remotion/three": "4.0.539",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "remotion": "4.0.539"
+    "remotion": "4.0.539",
+    "three": "0.170.0"
   },
   "devDependencies": {
     "@fontsource/dm-serif-display": "5.2.6",
@@ -27,6 +31,7 @@
     "@fontsource/lilita-one": "5.2.6",
     "@types/react": "19.1.8",
     "@types/react-dom": "19.1.6",
+    "@types/three": "0.170.0",
     "typescript": "5.8.3"
   }
 }

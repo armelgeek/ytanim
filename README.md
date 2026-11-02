@@ -11,6 +11,9 @@ prête à poster sur TikTok, Reels et Shorts. Il cible la niche **argent / minds
 - 🎛️ **Template `Compare`** : layout en voies (90/9/1) ou en duel (A vs B). Compteurs, particules, poses,
   bulles, caméra et **sound design automatiques** à partir des chiffres.
 - 🎨 **Scènes custom** pour une liberté totale (exemple : `ep05`).
+- 🧊 **3D réaliste** : mannequin animé en **motion capture** (marche, course, hochement de tête… et les
+  environ 2 500 animations Mixamo : boxe, pompes, danse), studio photo virtuel clair ou sombre, caméra
+  cinématique (exemple : `ep06`). Voir [`docs/3D.md`](docs/3D.md).
 - 🔊 **Audio 100 % procédural** (16 SFX + 3 musiques, aucun droit d'auteur), normalisé à **-14 LUFS**.
 - 🌍 **FR / EN / ES** depuis le même script (devise et format de nombres automatiques).
 - 🧮 **Chiffres exacts** : intérêts composés et amortissement de dette sont calculés, pas inventés.
@@ -20,6 +23,7 @@ prête à poster sur TikTok, Reels et Shorts. Il cible la niche **argent / minds
 
 ```bash
 npm install
+npm run fetch3d                      # uniquement pour les scènes 3D (ep06)
 npm run studio                       # prévisualiser et éditer dans le navigateur
 npm run list                         # voir les épisodes
 npm run render -- ep01 --lang fr     # rendu -> out/ep01-fr/ep01-fr.mp4 (+ .jpg + .txt)
@@ -38,6 +42,7 @@ Prérequis : Node 18+, ffmpeg, Python 3 + numpy (uniquement pour régénérer l'
 | `ep03` | duel | 5 €/jour de café vs 5 €/jour investis (30 ans) |
 | `ep04` | duel + boulet | Crédit 5 000 € : paiement minimum (≈ 20 ans) vs 250 €/mois (26 mois) |
 | `ep05` | scène custom | Investir de 25 à 35 ans vs de 35 à 65 ans |
+| `ep06` | **3D mocap** | Discipline : jour 1 → jour 365 (marche, course, plan héroïque) |
 
 ## Créer une nouvelle vidéo avec Claude
 

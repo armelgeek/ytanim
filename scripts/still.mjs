@@ -7,7 +7,7 @@ import {renderStill, selectComposition} from '@remotion/renderer';
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {browserExecutable, ROOT} from './common.mjs';
+import {browserExecutable, chromiumOptions, ROOT} from './common.mjs';
 
 const args = process.argv.slice(2);
 const sheet = args.includes('--sheet');
@@ -17,14 +17,14 @@ if (!id) {
   process.exit(1);
 }
 const serveUrl = await bundle({entryPoint: path.join(ROOT, 'src/index.ts'), publicDir: path.join(ROOT, 'public')});
-const composition = await selectComposition({serveUrl, id, browserExecutable});
+const composition = await selectComposition({serveUrl, id, browserExecutable, chromiumOptions});
 const outDir = path.join(ROOT, 'out', 'stills');
 fs.mkdirSync(outDir, {recursive: true});
 const files = [];
 for (const t of at.split(',')) {
   const frame = Math.min(composition.durationInFrames - 1, t.endsWith('s') ? Math.round(parseFloat(t) * composition.fps) : parseInt(t, 10));
   const output = path.join(outDir, `${id}-${String(frame).padStart(4, '0')}.png`);
-  await renderStill({serveUrl, composition, frame, output, browserExecutable});
+  await renderStill({serveUrl, composition, frame, output, browserExecutable, chromiumOptions});
   files.push(output);
   console.log(output);
 }

@@ -15,7 +15,7 @@ import {getCompositions, renderMedia, renderStill} from '@remotion/renderer';
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {browserExecutable, ROOT} from './common.mjs';
+import {browserExecutable, chromiumOptions, ROOT} from './common.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -27,7 +27,7 @@ const targets = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--
 const quick = args.includes('--quick');
 
 const serveUrl = await bundle({entryPoint: path.join(ROOT, 'src/index.ts'), publicDir: path.join(ROOT, 'public')});
-const comps = (await getCompositions(serveUrl, {browserExecutable})).filter((c) => /^ep/.test(c.id));
+const comps = (await getCompositions(serveUrl, {browserExecutable, chromiumOptions})).filter((c) => /^ep/.test(c.id));
 
 if (args.includes('--list') || targets.length === 0) {
   for (const c of comps) console.log(`${c.id.padEnd(14)} ${(c.durationInFrames / c.fps).toFixed(1)}s  ${c.props.post?.title ?? ''}`);
@@ -62,6 +62,7 @@ for (const composition of selected) {
     pixelFormat: 'yuv420p',
     outputLocation: raw,
     browserExecutable,
+    chromiumOptions,
     concurrency: 4,
     scale: quick ? 0.5 : 1,
     onProgress: ({progress}) => {
@@ -77,7 +78,7 @@ for (const composition of selected) {
   fs.rmSync(raw);
   const post = composition.props.post ?? {};
   const coverFrame = Math.min(composition.durationInFrames - 1, Math.round((post.coverAt ?? (composition.durationInFrames / composition.fps) * 0.7) * composition.fps));
-  await renderStill({serveUrl, composition, frame: coverFrame, output: path.join(dir, `${composition.id}.jpg`), imageFormat: 'jpeg', jpegQuality: 90, browserExecutable, scale: quick ? 0.5 : 1});
+  await renderStill({serveUrl, composition, frame: coverFrame, output: path.join(dir, `${composition.id}.jpg`), imageFormat: 'jpeg', jpegQuality: 90, browserExecutable, chromiumOptions, scale: quick ? 0.5 : 1});
   fs.writeFileSync(path.join(dir, `${composition.id}.txt`), `${post.title ?? ''}\n\n${post.caption ?? ''}\n\n${post.hashtags ?? ''}\n`);
   console.log(`\r${composition.id} done in ${((Date.now() - t0) / 1000).toFixed(0)}s -> ${path.relative(ROOT, final)}`);
 }
