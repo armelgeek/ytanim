@@ -46,6 +46,21 @@
 - Lire la **rétention à 3 s** : sous 60 %, c'est le hook qu'il faut retravailler. Une chute au milieu signifie
   qu'il manque un rebondissement.
 
+## Musique de fond
+
+Trois options, selon l'objectif :
+1. **Notre bande originale** (par défaut). Elle est générée par le code : aucun droit d'auteur, aucun risque de
+   son coupé. Les mini-films ont une **musique composée sur leur montage** (`python3 scripts/score.py ep07`) : thème
+   naïf → musique qui « se vide » pendant les dépenses → piano triste → tension sur la dette → silence au
+   moment du « 0 € » → thème d'espoir qui monte → climax sur la récompense. Sur TikTok, publie-la comme
+   **« son original »** : si d'autres la réutilisent, ça te ramène des vues.
+2. **Son tendance TikTok** (meilleure portée) : `npm run render -- ep07 --no-music` exporte la vidéo avec
+   seulement les bruitages. Ajoute ensuite un son tendance dans l'éditeur TikTok, à faible volume (10–20 %).
+   Pour un compte monétisé, prends-le dans la **Commercial Music Library**.
+3. **Ta propre musique sous licence** (Epidemic Sound, Artlist, YouTube Audio Library…) :
+   `npm run render -- ep07 --music chemin/vers/morceau.mp3`. Elle remplace la nôtre et boucle si besoin.
+   ⚠️ Jamais de musique commerciale sans licence : le son serait coupé, ou la vidéo démonétisée.
+
 ## Monétisation
 
 ### TikTok — Creator Rewards Program (le programme qui paie aux vues)

@@ -130,10 +130,11 @@ def normalize(x: np.ndarray, peak: float = 0.89) -> np.ndarray:
 def fade(x: np.ndarray, fin: float = 0.002, fout: float = 0.01) -> np.ndarray:
     x = x.copy()
     a, b = int(fin * SR), int(fout * SR)
+    shape = (-1, 1) if x.ndim == 2 else (-1,)
     if a:
-        x[:a] *= np.linspace(0, 1, a)
+        x[:a] *= np.linspace(0, 1, a).reshape(shape)
     if b:
-        x[-b:] *= np.linspace(1, 0, b)
+        x[-b:] *= np.linspace(1, 0, b).reshape(shape)
     return x
 
 

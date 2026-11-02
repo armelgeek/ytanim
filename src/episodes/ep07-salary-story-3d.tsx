@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Html5Audio, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
-import {SfxTrack} from '../components/AudioTrack';
+import {MusicTrack, SfxTrack} from '../components/AudioTrack';
 import {BalanceHud, Notification, SpendChips, Subtitle} from '../components/Hud';
 import {Outro} from '../components/UI';
 import {fvMonthly} from '../lib/finance';
@@ -459,19 +459,8 @@ export const SalaryStory3D: React.FC<{lang: Lang}> = ({lang}) => {
           lang,
         )}
       />
-      {/* music: sad piano, silence on the reveal, then hope */}
-      <Sequence from={0} durationInFrames={sec(46.6)} layout="none">
-        <Html5Audio
-          src={staticFile('music/piano_sad.mp3')}
-          volume={(f) => 0.55 * interpolate(f, [0, 10, sec(41.5), sec(43.6), sec(46.4)], [0, 1, 1, 0.12, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
-        />
-      </Sequence>
-      <Sequence from={sec(46.5)} durationInFrames={sec(END - 46.5)} layout="none">
-        <Html5Audio
-          src={staticFile('music/piano_hope.mp3')}
-          volume={(f) => 0.55 * interpolate(f, [0, 25, sec(END - 46.5) - 30, sec(END - 46.5)], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
-        />
-      </Sequence>
+      {/* original score composed on this timeline (scripts/score.py ep07), or the --music / --no-music override */}
+      <MusicTrack name="score_ep07" duration={sec(END)} volume={0.62} />
       {RAIN_RANGES.map(([a, b, g]) => (
         <Sequence key={a} from={sec(a)} durationInFrames={sec(b - a)} layout="none">
           <Html5Audio src={staticFile('sfx/rain.wav')} loop volume={(f) => 0.4 * g * interpolate(f, [0, 8, sec(b - a) - 8, sec(b - a)], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />

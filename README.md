@@ -35,6 +35,9 @@ npm run render -- all --lang fr,en   # tout rendre
 node scripts/still.mjs ep03-fr 2s,6s,10s --sheet   # planche d'images pour vérifier sans rendre
 ```
 
+Musique : `--no-music` (pour ajouter un son tendance TikTok) ou `--music mon-morceau.mp3` (ta musique sous licence).
+Les mini-films ont une bande originale composée sur leur montage (`python3 scripts/score.py ep07`).
+
 Prérequis : Node 18+, ffmpeg, Python 3 + numpy (uniquement pour régénérer l'audio : `npm run audio`).
 
 ## Épisodes inclus

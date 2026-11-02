@@ -23,11 +23,25 @@ const flag = (name) => {
   return i >= 0 ? args[i + 1] : undefined;
 };
 const langs = flag('--lang')?.split(',');
-const targets = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--lang');
+const targets = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--lang' && args[i - 1] !== '--music');
 const quick = args.includes('--quick');
+// background music override: --no-music  |  --music path/to/track.mp3 (copied into public/music/user/)
+let inputProps = {};
+let suffix = '';
+if (args.includes('--no-music')) {
+  inputProps = {music: 'none'};
+  suffix = '.nomusic';
+} else if (flag('--music')) {
+  const src = path.resolve(flag('--music'));
+  const dest = path.join(ROOT, 'public', 'music', 'user', path.basename(src));
+  fs.mkdirSync(path.dirname(dest), {recursive: true});
+  fs.copyFileSync(src, dest);
+  inputProps = {music: `music/user/${path.basename(src)}`};
+  suffix = `.${path.basename(src).replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-')}`;
+}
 
 const serveUrl = await bundle({entryPoint: path.join(ROOT, 'src/index.ts'), publicDir: path.join(ROOT, 'public')});
-const comps = (await getCompositions(serveUrl, {browserExecutable, chromiumOptions})).filter((c) => /^ep/.test(c.id));
+const comps = (await getCompositions(serveUrl, {browserExecutable, chromiumOptions, inputProps})).filter((c) => /^ep/.test(c.id));
 
 if (args.includes('--list') || targets.length === 0) {
   for (const c of comps) console.log(`${c.id.padEnd(14)} ${(c.durationInFrames / c.fps).toFixed(1)}s  ${c.props.post?.title ?? ''}`);
@@ -48,13 +62,14 @@ if (!selected.length) {
 for (const composition of selected) {
   const dir = path.join(ROOT, 'out', composition.id);
   fs.mkdirSync(dir, {recursive: true});
-  const raw = path.join(dir, `${composition.id}.raw.mp4`);
-  const final = path.join(dir, `${composition.id}.mp4`);
+  const raw = path.join(dir, `${composition.id}${suffix}.raw.mp4`);
+  const final = path.join(dir, `${composition.id}${suffix}.mp4`);
   const t0 = Date.now();
   let last = -1;
   await renderMedia({
     serveUrl,
-    composition,
+    composition: {...composition, props: {...composition.props, ...inputProps}},
+    inputProps,
     codec: 'h264',
     crf: quick ? 28 : 17,
     audioCodec: 'aac',

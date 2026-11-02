@@ -89,6 +89,9 @@ Arc narratif obligatoire : accroche en 3 s, situation qu'on reconnaît, dégring
 (silence), déclic, montage de progression, récompense, punchline et question. Durée 60–90 s (le minimum TikTok
 est d'une minute). Plans larges en 9:16 : fov 46–54, caméra à 2–3 m dans l'appartement, à 4–6 m dans la rue.
 Toujours vérifier une planche de 8–10 images avant de rendre (le rendu prend environ 20–40 min sans GPU).
+Musique d'un mini-film : ajouter une fonction `score_epNN` dans `scripts/score.py` (sections calées sur les
+timecodes des scènes, coups sur les révélations), lancer `python3 scripts/score.py epNN`, puis
+`<MusicTrack name="score_epNN" …/>`. Options de rendu : `--no-music` et `--music fichier.mp3`.
 
 ## Règles de la niche (non négociables)
 
