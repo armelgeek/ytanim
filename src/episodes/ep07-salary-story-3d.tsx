@@ -459,23 +459,31 @@ export const SalaryStory3D: React.FC<{lang: Lang}> = ({lang}) => {
           lang,
         )}
       />
-      {/* original score composed on this timeline (scripts/score.py ep07), or the --music / --no-music override */}
-      <MusicTrack name="score_ep07" duration={sec(END)} volume={0.62} />
-      {RAIN_RANGES.map(([a, b, g]) => (
-        <Sequence key={a} from={sec(a)} durationInFrames={sec(b - a)} layout="none">
-          <Html5Audio src={staticFile('sfx/rain.wav')} loop volume={(f) => 0.4 * g * interpolate(f, [0, 8, sec(b - a) - 8, sec(b - a)], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
-        </Sequence>
-      ))}
-      <SfxTrack cues={cues} />
+      <SalaryStoryAudio lang={lang} />
     </AbsoluteFill>
   );
 };
+
+/** Audio layer only: original score (or --music / --no-music override), rain, SFX. */
+export const SalaryStoryAudio: React.FC<{lang: Lang}> = () => (
+  <>
+    {/* original score composed on this timeline (scripts/score.py ep07) */}
+    <MusicTrack name="score_ep07" duration={sec(END)} volume={0.62} />
+    {RAIN_RANGES.map(([a, b, g]) => (
+      <Sequence key={a} from={sec(a)} durationInFrames={sec(b - a)} layout="none">
+        <Html5Audio src={staticFile('sfx/rain.wav')} loop volume={(f) => 0.4 * g * interpolate(f, [0, 8, sec(b - a) - 8, sec(b - a)], [0, 1, 1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})} />
+      </Sequence>
+    ))}
+    <SfxTrack cues={cues} />
+  </>
+);
 
 export const ep07: Episode = {
   id: 'ep07',
   name: 'He earned 2,000/month (3D story, 77 s — TikTok 1 min+)',
   kind: 'custom',
   component: SalaryStory3D,
+  audio: SalaryStoryAudio,
   durationInFrames: sec(END),
   post: {
     title: L('He earned $2,000 a month… and never had anything', 'Il gagnait 2 000 € par mois… et n’avait jamais rien', 'Ganaba 2.000 € al mes… y nunca tenía nada'),

@@ -10,6 +10,11 @@
 //   <id>.mp4      1080x1920 H.264, audio normalized to -14 LUFS (TikTok/Reels/Shorts target)
 //   <id>.jpg      cover frame
 //   <id>.txt      title + caption + hashtags ready to paste
+//
+// Long videos (> 30 s, e.g. the 3D films) render in 10 s chunks kept in out/<id>/chunks/ — if the machine
+// restarts, run the same command again and it resumes. The audio is rendered from the `<id>-audio`
+// composition (fast, no 3D), then everything is concatenated and loudness-normalized.
+// --fresh deletes the cached chunks (do it after changing the episode).
 import {bundle} from '@remotion/bundler';
 import {getCompositions, renderMedia, renderStill} from '@remotion/renderer';
 import {execFileSync} from 'node:child_process';
@@ -50,6 +55,7 @@ if (args.includes('--list') || targets.length === 0) {
 }
 
 const selected = comps.filter((c) => {
+  if (c.id.endsWith('-audio')) return false;
   const [ep, lang] = c.id.split('-');
   const hit = targets.includes('all') || targets.includes(c.id) || targets.includes(ep);
   return hit && (!langs || langs.includes(lang));
@@ -66,32 +72,67 @@ for (const composition of selected) {
   const final = path.join(dir, `${composition.id}${suffix}.mp4`);
   const t0 = Date.now();
   let last = -1;
-  await renderMedia({
+  const progress = (label) => ({progress}) => {
+    const p = Math.floor(progress * 10);
+    if (p !== last) {
+      last = p;
+      process.stdout.write(`\r${label} ${p * 10}%`);
+    }
+  };
+  const common = {
     serveUrl,
     composition: {...composition, props: {...composition.props, ...inputProps}},
     inputProps,
-    codec: 'h264',
-    crf: quick ? 28 : 17,
-    audioCodec: 'aac',
-    audioBitrate: '192k',
-    pixelFormat: 'yuv420p',
-    outputLocation: raw,
     browserExecutable,
     chromiumOptions,
     timeoutInMilliseconds: 240000,
     concurrency: 4,
-    scale: quick ? 0.5 : 1,
-    onProgress: ({progress}) => {
-      const p = Math.floor(progress * 10);
-      if (p !== last) {
-        last = p;
-        process.stdout.write(`\r${composition.id} ${p * 10}%`);
+  };
+  const CHUNK = 300;
+  const audioComp = comps.find((c) => c.id === `${composition.id}-audio`) ?? null;
+  if (composition.durationInFrames > 900 && audioComp && !quick) {
+    // ---- chunked, resumable video + separate audio
+    const cdir = path.join(dir, 'chunks');
+    if (args.includes('--fresh')) fs.rmSync(cdir, {recursive: true, force: true});
+    fs.mkdirSync(cdir, {recursive: true});
+    const n = Math.ceil(composition.durationInFrames / CHUNK);
+    const files = [];
+    for (let i = 0; i < n; i++) {
+      const start = i * CHUNK;
+      const end = Math.min(composition.durationInFrames - 1, start + CHUNK - 1);
+      const file = path.join(cdir, `chunk-${String(i).padStart(2, '0')}.mp4`);
+      files.push(file);
+      if (fs.existsSync(file)) {
+        console.log(`${composition.id} chunk ${i + 1}/${n} cached`);
+        continue;
       }
-    },
-  });
+      last = -1;
+      const tmp = file.replace('.mp4', '.tmp.mp4');
+      await renderMedia({...common, codec: 'h264', crf: 17, pixelFormat: 'yuv420p', muted: true, frameRange: [start, end], outputLocation: tmp, onProgress: progress(`${composition.id} chunk ${i + 1}/${n}`)});
+      fs.renameSync(tmp, file);
+      console.log(`\r${composition.id} chunk ${i + 1}/${n} done (${((Date.now() - t0) / 60000).toFixed(1)} min)`);
+    }
+    const audio = path.join(dir, `audio${suffix}.wav`);
+    await renderMedia({...common, composition: {...audioComp, props: {...audioComp.props, ...inputProps}}, codec: 'wav', outputLocation: audio});
+    const list = path.join(cdir, 'list.txt');
+    fs.writeFileSync(list, files.map((f) => `file '${f}'`).join('\n'));
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-shortest', '-movflags', '+faststart', final]);
+  } else {
+    await renderMedia({
+      ...common,
+      codec: 'h264',
+      crf: quick ? 28 : 17,
+      audioCodec: 'aac',
+      audioBitrate: '192k',
+      pixelFormat: 'yuv420p',
+      outputLocation: raw,
+      scale: quick ? 0.5 : 1,
+      onProgress: progress(composition.id),
+    });
   // loudness normalization (-14 LUFS integrated, -1.5 dBTP), video stream copied untouched
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-movflags', '+faststart', final]);
-  fs.rmSync(raw);
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', raw, '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-c:a', 'aac', '-b:a', '192k', '-ar', '44100', '-movflags', '+faststart', final]);
+    fs.rmSync(raw);
+  }
   const post = composition.props.post ?? {};
   const coverFrame = Math.min(composition.durationInFrames - 1, Math.round((post.coverAt ?? (composition.durationInFrames / composition.fps) * 0.7) * composition.fps));
   await renderStill({serveUrl, composition, frame: coverFrame, output: path.join(dir, `${composition.id}.jpg`), imageFormat: 'jpeg', jpegQuality: 90, browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000, scale: quick ? 0.5 : 1});

@@ -22,6 +22,13 @@ const EpisodeView: React.FC<Props> = ({episode, lang}) => {
   return <C lang={lang} />;
 };
 
+const AudioView: React.FC<Props> = ({episode, lang}) => {
+  const ep = EPISODES.find((e) => e.id === episode);
+  if (!ep || ep.kind !== 'custom' || !ep.audio) return null;
+  const A = ep.audio;
+  return <A lang={lang} />;
+};
+
 export const RemotionRoot: React.FC = () => {
   return (
     <>
@@ -52,6 +59,24 @@ export const RemotionRoot: React.FC = () => {
           ))}
         </Folder>
       ))}
+      <Folder name="Audio">
+        {EPISODES.flatMap((ep) =>
+          ep.kind === 'custom' && ep.audio
+            ? (ep.langs ?? LANGS).map((lang) => (
+                <Composition
+                  key={`${ep.id}-${lang}-audio`}
+                  id={`${ep.id}-${lang}-audio`}
+                  component={AudioView}
+                  durationInFrames={ep.durationInFrames}
+                  fps={FPS}
+                  width={W}
+                  height={H}
+                  defaultProps={{episode: ep.id, lang} as Props}
+                />
+              ))
+            : [],
+        )}
+      </Folder>
       <Folder name="Lab">
         <Composition id="PoseSheet" component={PoseSheet} durationInFrames={60} fps={FPS} width={W} height={H} />
         <Composition id="Lab3D-light" component={Lab3D} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{theme: 'light' as const, clip: 'walk'}} />

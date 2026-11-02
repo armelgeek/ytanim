@@ -24,4 +24,10 @@ type Base = {
 
 export type Episode =
   | (Base & {kind: 'compare'; script: CompareScript})
-  | (Base & {kind: 'custom'; component: React.FC<{lang: Lang}>; durationInFrames: number});
+  | (Base & {
+      kind: 'custom';
+      component: React.FC<{lang: Lang}>;
+      durationInFrames: number;
+      /** audio-only layer (music + SFX). Lets long 3D films render video in resumable chunks + audio separately. */
+      audio?: React.FC<{lang: Lang}>;
+    });
