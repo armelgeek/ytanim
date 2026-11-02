@@ -29,6 +29,7 @@ import {
   QuestionMarks,
   Receipt,
   RingArc,
+  SeriesBadge,
   SoloBackdrop,
   SpeechBubble,
   textWidth,
@@ -537,6 +538,17 @@ export const makeSeries = (spec: SeriesSpec): {episode: Episode; plan: Plan} => 
         {t < plan.title[0] && <HookView plan={plan} f={f} lang={lang} />}
         {t >= plan.title[0] && t < plan.title[1] && <TitleView plan={plan} f={f} lang={lang} />}
         {cur && <SceneView plan={plan} p={cur} f={f} lang={lang} />}
+        {plan.scenes[0] && (
+          <SeriesBadge
+            frame={f}
+            at={T(plan.scenes[0].from) + 4}
+            until={T(plan.scenes[0].from + 4.5)}
+            series={tx(SERIES_TITLE, lang)}
+            episode={`${tx(L('EP.', 'ÉP.', 'EP.'), lang)} ${spec.n}`}
+            title={tx(spec.title, lang)}
+            cast={[CAST.jo, CAST.max, CAST.sam]}
+          />
+        )}
         {t >= plan.cta[0] && <CtaView plan={plan} f={f} lang={lang} />}
         <CutFlash frame={f} at={cuts} />
         {(getInputProps() as {perf?: string}).perf === 'flat' && <style>{'*{box-shadow:none!important;text-shadow:none!important;filter:none!important}'}</style>}

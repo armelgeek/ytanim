@@ -16,7 +16,8 @@ import type {Actorish, Hold, MusicStyle, PoseRef, Scene, SeriesSpec, Who} from '
 
 export const T = (s: number) => Math.round(s * FPS);
 export const HOOK_BEATS = 8;
-export const TITLE_BEATS = 3;
+/** no big title card any more: the story starts right after the hook (a small series badge is shown instead) */
+export const TITLE_BEATS = 0;
 export const CTA_BEATS = 12;
 export const WHO: Who[] = ['jo', 'sam', 'max'];
 
@@ -339,9 +340,11 @@ export const buildCues = (plan: Plan): SfxCue[] => {
   if (plan.spec.hook.style !== 'cold') order.forEach((w, k) => q(0.3 + k * 0.3, k === order.length - 1 && order.length > 1 ? 'ding' : 'pop', k === order.length - 1 ? 0.7 : 1));
   q(1.0, 'pop', 0.4);
   if (plan.spec.hook.rewind) q(plan.hook[1] - 0.45, 'rewind');
-  q(plan.title[0], 'whoosh');
-  [0.15, 0.25, 0.35].forEach((d) => q(plan.title[0] + d, 'pop', 0.6));
-  q(plan.title[0] + 0.25, 'impact', 0.45);
+  if (TITLE_BEATS > 0) {
+    q(plan.title[0], 'whoosh');
+    [0.15, 0.25, 0.35].forEach((d) => q(plan.title[0] + d, 'pop', 0.6));
+    q(plan.title[0] + 0.25, 'impact', 0.45);
+  }
   for (const p of plan.scenes) {
     const {sc} = p;
     const at = (b: number) => p.from + b * B;

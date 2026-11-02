@@ -874,3 +874,39 @@ export const DiaryNote: React.FC<{frame: number; from: number; to: number; heade
     </div>
   );
 };
+
+// ------------------------------------------------------------------ small series badge (replaces the big title card)
+export const SeriesBadge: React.FC<{frame: number; at: number; until: number; series: string; episode: string; title: string; cast: CastMember[]}> = ({frame, at, until, series, episode, title, cast}) => {
+  if (frame < at || frame > until) return null;
+  const s = Math.min(1, pop(frame, at, 260, 15));
+  const out = 1 - prog(frame, until - 8, 8, EASE.in);
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        right: 150,
+        top: 160,
+        transform: `translateX(${(1 - s) * 260}px)`,
+        opacity: out,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        background: 'rgba(13,15,26,0.88)',
+        border: '3px solid #ffffff33',
+        borderRadius: 999,
+        padding: '6px 18px 6px 10px',
+        whiteSpace: 'nowrap',
+        boxShadow: '0 8px 20px #0008',
+      }}
+    >
+      <div style={{display: 'flex', gap: 4}}>
+        {cast.map((c) => (
+          <div key={c.id} style={{width: 18, height: 18, borderRadius: 9, background: c.color, border: `3px solid ${ink}`}} />
+        ))}
+      </div>
+      <div style={{fontFamily: FONT.display, fontSize: 26, color: '#fff'}}>{series}</div>
+      <div style={{fontFamily: FONT.ui, fontWeight: 900, fontSize: 20, color: C.gold}}>{episode}</div>
+      <div style={{fontFamily: FONT.ui, fontWeight: 800, fontSize: 20, color: '#c9ccd6'}}>· {title}</div>
+    </div>
+  );
+};

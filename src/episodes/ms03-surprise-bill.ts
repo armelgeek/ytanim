@@ -100,7 +100,7 @@ export const spec: SeriesSpec = {
       ],
       events: [
         {at: 3.6, who: 'max', say: L('So I built an emergency fund.', 'Alors j’ai créé un fonds d’urgence.', 'Así que creé un fondo de emergencia.')},
-        {at: 4.0, who: 'max', pose: 'pointUp', face: 'smug'},
+        {at: 4.0, who: 'max', pose: 'thumbsUp', face: 'smug'},
         {at: 11.6, who: 'max', pose: 'fist', face: 'happy', act: 'dance', actLen: 2},
         {at: 15.0, who: 'max', pose: 'crossArms', face: 'smug', act: 'nod'},
       ],

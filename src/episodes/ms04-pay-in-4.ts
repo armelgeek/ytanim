@@ -78,7 +78,7 @@ export const spec: SeriesSpec = {
       events: [
         {at: 0.4, who: 'max', pose: 'handUp', say: L('You know pay-in-4 is a loan?', 'Le 4x, c’est un crédit, tu sais ?', '¿Sabes que los plazos son un crédito?')},
         {at: 5.6, who: 'jo', pose: 'shrug', face: 'smug', say: L('But it’s NO FEES!', 'Mais c’est SANS FRAIS !', '¡Pero es SIN INTERESES!')},
-        {at: 9.6, who: 'max', pose: 'pointUp', face: 'neutral', say: L(`Every 5th: -$${JO_MONTH}.`, `Le 5 de chaque mois : -${JO_MONTH} €.`, `Cada día 5: -${JO_MONTH} €.`)},
+        {at: 9.6, who: 'max', pose: 'pointLow', face: 'neutral', say: L(`Every 5th: -$${JO_MONTH}.`, `Le 5 de chaque mois : -${JO_MONTH} €.`, `Cada día 5: -${JO_MONTH} €.`)},
         {at: 11.0, who: 'jo', pose: 'shock', face: 'shock', act: 'pop'},
         {at: 15.2, who: 'jo', pose: 'crossArms', face: 'smug', say: L(`Pff… it’s only $${JO_MONTH}.`, `Pfff… c’est que ${JO_MONTH} €.`, `Bah… son solo ${JO_MONTH} €.`)},
         {at: 19.2, who: 'max', pose: 'facepalm', face: 'tired', act: 'nod'},
