@@ -130,7 +130,7 @@ export const spec: SeriesSpec = {
     },
     // ---------------------------------------------------------------- the final: wasted per year
     {
-      beats: 29,
+      beats: 31,
       set: 'studio',
       cast: ['jo', 'max', 'sam'],
       title: L('FINAL', 'FINALE', 'FINAL'),
@@ -152,8 +152,8 @@ export const spec: SeriesSpec = {
         {at: 18.6, who: 'max', act: 'nod'},
       ],
       captions: [
-        {at: 18.8, len: 4.6, text: L('Once a year: {list your direct debits}.', '1 fois par an : {liste tes prélèvements}.', '1 vez al año: {revisa tus cargos}.')},
-        {at: 23.6, len: 5.4, text: L('Didn’t use it this month? {Cancel}.', 'Pas utilisé ce mois-ci ? {Résilie}.', '¿No lo usaste este mes? {Cancela}.')},
+        {at: 18.7, len: 4.6, text: L('Once a year: {list your direct debits}.', '1 fois par an : {liste tes prélèvements}.', '1 vez al año: {revisa tus cargos}.')},
+        {at: 24.8, len: 6.2, text: L('Didn’t use it this month? {Cancel}.', 'Pas utilisé ce mois-ci ? {Résilie}.', '¿No lo usaste este mes? {Cancela}.')},
       ],
     },
     // ---------------------------------------------------------------- the last question

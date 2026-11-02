@@ -69,6 +69,18 @@ for (const t of QA.texts ?? []) {
 }
 if (QA.texts) console.log(`${shortTexts ? 'BAD' : 'OK '} reading time: ${QA.texts.length - shortTexts}/${QA.texts.length} texts readable`);
 bad += shortTexts;
+// two bottom texts (caption / diary) on screen at the same time = unreadable mix
+let overlaps = 0;
+const bottoms = (QA.texts ?? []).filter((t) => t.kind === 'caption' || t.kind === 'diary' || t.kind === 'hook question').sort((a, b) => a.from - b.from);
+for (let i = 1; i < bottoms.length; i++) {
+  const a = bottoms[i - 1];
+  const b = bottoms[i];
+  if (b.from < a.to - 0.05) {
+    overlaps++;
+    console.log(`TEXTS_OVERLAP     ${b.scene.padEnd(8)} ${(a.to - b.from).toFixed(2)}s  «${a.text}» / «${b.text}»`);
+  }
+}
+bad += overlaps;
 // series episodes must last more than 1 minute (TikTok Creator Rewards)
 if (m.EP.PLAN) {
   const ok = m.EP.PLAN.end >= 61;

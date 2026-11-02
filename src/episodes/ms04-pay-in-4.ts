@@ -113,7 +113,7 @@ export const spec: SeriesSpec = {
     },
     // ---------------------------------------------------------------- the lesson (Max)
     {
-      beats: 22,
+      beats: 23,
       set: 'stage',
       cast: ['max'],
       pattern: 'grid',
@@ -129,11 +129,11 @@ export const spec: SeriesSpec = {
       events: [
         {at: 1, who: 'max', pose: 'pointUp', face: 'smug'},
         {at: 4.6, who: 'max', pose: 'thumbsUp', face: 'happy'},
-        {at: 14.2, who: 'max', pose: 'fist', act: 'jump', amount: 0.35},
+        {at: 14.8, who: 'max', pose: 'fist', act: 'jump', amount: 0.35},
       ],
       captions: [
         {at: 8.2, len: 5.4, text: L('Pay-in-4 commits your {next paychecks}.', 'Le 4x engage tes {prochains salaires}.', 'Los plazos comprometen {tus próximos sueldos}.')},
-        {at: 14.0, len: 6.4, text: L('Simple rule: {can’t pay cash? can’t afford it}.', 'Règle simple : {pas le cash ? pas l’achat}.', 'Regla simple: {¿no hay efectivo? no hay compra}.')},
+        {at: 14.8, len: 7.6, text: L('Simple rule: {can’t pay cash? can’t afford it}.', 'Règle simple : {pas le cash ? pas l’achat}.', 'Regla simple: {¿no hay efectivo? no hay compra}.')},
       ],
     },
     // ---------------------------------------------------------------- back to the restaurant (the 28th)

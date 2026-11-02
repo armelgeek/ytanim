@@ -280,7 +280,12 @@ export const quickUntil = (plan: Plan, p: PlannedScene, k: number) => {
 /** spree price tags stay at least the reading time */
 export const SPREE_TAG_FRAMES = 42;
 /** caption end in beats (reading time, clipped at the scene end) */
-export const captionEnd = (plan: Plan, sc: Scene, c: {at: number; len: number; text: Txt}) => c.at + Math.min(sc.beats - c.at, Math.max(c.len, readSeconds(c.text) / plan.beat));
+export const captionEnd = (plan: Plan, sc: Scene, c: {at: number; len: number; text: Txt}) => {
+  const want = c.at + Math.min(sc.beats - c.at, Math.max(c.len, readSeconds(c.text) / plan.beat));
+  // never on screen together with the next bottom text (caption or diary page) of the scene
+  const next = [...(sc.captions ?? []), ...(sc.diary ?? [])].map((x) => x.at).filter((a) => a > c.at).sort((a, b) => a - b)[0];
+  return next !== undefined ? Math.min(want, next - 0.15) : want;
+};
 
 export type TextSpan = {kind: string; scene: string; text: string; from: number; to: number; need: number};
 /** Every text of the episode with its on-screen time (seconds), for the reading-time QA. */

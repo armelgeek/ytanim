@@ -131,7 +131,7 @@ export const spec: SeriesSpec = {
     },
     // ---------------------------------------------------------------- the lesson
     {
-      beats: 20,
+      beats: 21,
       set: 'stage',
       cast: ['max'],
       pattern: 'rings',
@@ -147,11 +147,11 @@ export const spec: SeriesSpec = {
       events: [
         {at: 1, who: 'max', pose: 'pointUp', face: 'smug'},
         {at: 4.2, who: 'max', pose: 'thumbsUp', face: 'happy'},
-        {at: 13.2, who: 'max', pose: 'fist', act: 'jump', amount: 0.35},
+        {at: 14.0, who: 'max', pose: 'fist', act: 'jump', amount: 0.35},
       ],
       captions: [
         {at: 7.6, len: 5.4, text: L('Goal: {3 months} of needs set aside.', 'Objectif : {3 mois} de besoins de côté.', 'Meta: {3 meses} de gastos básicos ahorrados.')},
-        {at: 13.2, len: 6.8, text: L('Start small: {even $50 a month}.', 'Commence petit : {même 50 € par mois}.', 'Empieza poco a poco: {aunque sean 50 € al mes}.')},
+        {at: 14.0, len: 7, text: L('Start small: {even $50 a month}.', 'Commence petit : {même 50 € par mois}.', 'Empieza poco a poco: {aunque sean 50 € al mes}.')},
       ],
     },
     // ---------------------------------------------------------------- back to the garage

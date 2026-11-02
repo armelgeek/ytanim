@@ -180,7 +180,7 @@ export const spec: SeriesSpec = {
     },
     // ---------------------------------------------------------------- the lesson: 50/30/20
     {
-      beats: 14,
+      beats: 20,
       set: 'stage',
       cast: ['max'],
       poses: {max: 'handUp'},
@@ -192,20 +192,20 @@ export const spec: SeriesSpec = {
         total: 2000,
         segments: [
           {at: 1, pct: 50, label: L('NEEDS', 'BESOINS', 'NECESIDADES'), amount: 1000, color: NEEDS, caption: L('', '', '')},
-          {at: 4.6, pct: 30, label: L('WANTS', 'ENVIES', 'CAPRICHOS'), amount: 600, color: WANTS, caption: L('', '', '')},
-          {at: 8.2, pct: 20, label: L('SAVINGS', 'ÉPARGNE', 'AHORRO'), amount: 400, color: SAVE, caption: L('', '', '')},
+          {at: 6.8, pct: 30, label: L('WANTS', 'ENVIES', 'CAPRICHOS'), amount: 600, color: WANTS, caption: L('', '', '')},
+          {at: 12.6, pct: 20, label: L('SAVINGS', 'ÉPARGNE', 'AHORRO'), amount: 400, color: SAVE, caption: L('', '', '')},
         ],
       },
       events: [
         {at: 1, who: 'max', pose: 'pointUp', face: 'smug'},
-        {at: 4.6, who: 'max', pose: 'pointLow', facing: 1},
-        {at: 8.2, who: 'max', pose: 'pointLow', facing: -1, face: 'happy'},
-        {at: 11.4, who: 'max', pose: 'fist', facing: 1, act: 'jump', amount: 0.6, sfx: 'ding'},
+        {at: 6.8, who: 'max', pose: 'pointLow', facing: 1},
+        {at: 12.6, who: 'max', pose: 'pointLow', facing: -1, face: 'happy'},
+        {at: 17.6, who: 'max', pose: 'fist', facing: 1, act: 'jump', amount: 0.6, sfx: 'ding'},
       ],
       captions: [
-        {at: 1.2, len: 3.4, text: L('Rent, groceries, transport, bills.', 'Loyer, courses, transport, factures.', 'Alquiler, compra, transporte, facturas.')},
-        {at: 4.8, len: 3.4, text: L('Going out, food, shopping, fun.', 'Sorties, resto, shopping, loisirs.', 'Salidas, restaurantes, compras, ocio.')},
-        {at: 8.4, len: 5.6, text: L('Savings, investing, emergencies.', 'Épargne, placements, urgences.', 'Ahorro, inversión, emergencias.')},
+        {at: 1.2, len: 5.6, text: L('Rent, groceries, transport, bills.', 'Loyer, courses, transport, factures.', 'Alquiler, compra, transporte, facturas.')},
+        {at: 7.0, len: 5.6, text: L('Going out, food, shopping, fun.', 'Sorties, resto, shopping, loisirs.', 'Salidas, restaurantes, compras, ocio.')},
+        {at: 12.8, len: 7.2, text: L('Savings, investing, emergencies.', 'Épargne, placements, urgences.', 'Ahorro, inversión, emergencias.')},
       ],
     },
     // ---------------------------------------------------------------- pay yourself first

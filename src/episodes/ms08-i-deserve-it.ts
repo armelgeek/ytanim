@@ -123,7 +123,7 @@ export const spec: SeriesSpec = {
     },
     // ---------------------------------------------------------------- the lesson
     {
-      beats: 21,
+      beats: 21.6,
       set: 'stage',
       cast: ['max'],
       pattern: 'grid',
@@ -139,11 +139,11 @@ export const spec: SeriesSpec = {
       events: [
         {at: 1, who: 'max', pose: 'pointUp', face: 'smug'},
         {at: 4.2, who: 'max', pose: 'thumbsUp', face: 'happy'},
-        {at: 13.6, who: 'max', pose: 'fist', act: 'jump', amount: 0.35},
+        {at: 14.1, who: 'max', pose: 'fist', act: 'jump', amount: 0.35},
       ],
       captions: [
         {at: 7.6, len: 6, text: L('Buying doesn’t fix {a bad day}.', 'Acheter ne répare pas {une mauvaise journée}.', 'Comprar no arregla {un mal día}.')},
-        {at: 13.6, len: 7.4, text: L('Bad day? {Wait until tomorrow} to buy.', 'Mauvaise journée ? {Attends demain} pour acheter.', '¿Mal día? {Espera a mañana} para comprar.')},
+        {at: 14.1, len: 7.5, text: L('Bad day? {Wait until tomorrow} to buy.', 'Mauvaise journée ? {Attends demain} pour acheter.', '¿Mal día? {Espera a mañana} para comprar.')},
       ],
     },
     // ---------------------------------------------------------------- the next morning (kitchen)
