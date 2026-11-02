@@ -262,7 +262,8 @@ export const Street: React.FC<{tex: TexSet; mood: StreetMood; rain?: boolean; t?
             </mesh>
             <Box size={[0.08, 0.08, 0.9]} position={[0, 5.15, -0.4]} material={mats.metal} />
             <Box size={[0.35, 0.12, 0.5]} position={[0, 5.08, -0.85]} material={mats.lampHead} cast={false} />
-            {M.lamps > 0 && Math.abs(x - focusX) < 22 && (
+            {/* perf: only the 2-3 lamps near the action are real lights (each light costs on every pixel) */}
+            {M.lamps > 0 && Math.abs(x - focusX) < 13 && (
               <spotLight position={[0, 5.0, -0.85]} angle={0.85} penumbra={0.7} intensity={M.lamps} distance={14} decay={1.6} color="#ffcf8a">
                 <object3D attach="target" position={[0, 0, -0.85]} />
               </spotLight>
