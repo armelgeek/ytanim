@@ -28,16 +28,21 @@ export type Pose3D = {
   footR?: V3;
 };
 
+// Calibrated on the X Bot (measured with the DebugSit composition): hips joint 0.56 m from the floor,
+// buttocks ~0.38 m (sits ON a 0.40 m seat, 2 cm cushion compression), thighs horizontal, shins vertical,
+// shins angled ~28° forward, feet flat on the floor. Seat your character on a surface whose top is ~0.40 m.
 const SIT_LEGS: Pose3D = {
-  hipsDrop: 0.5,
+  hipsDrop: 0.47,
   hipsShift: -0.04,
-  upLegL: [0.1, -0.12, 1],
-  legL: [0.04, -1, 0.1],
-  footL: [0, -0.35, 1],
-  upLegR: [-0.1, -0.12, 1],
-  legR: [-0.04, -1, 0.1],
-  footR: [0, -0.35, 1],
+  upLegL: [0.1, -0.02, 1],
+  legL: [0.03, -0.886, 0.46],
+  footL: [0, -0.22, 1],
+  upLegR: [-0.1, -0.02, 1],
+  legR: [-0.03, -0.886, 0.46],
+  footR: [0, -0.22, 1],
 };
+/** Height of the seat surface the sitting poses are calibrated for (meters). */
+export const SEAT_HEIGHT = 0.4;
 
 export const POSES3D = {
   sit: {...SIT_LEGS, spine: [0, 1, -0.1], head: [0, 1, 0.05], armL: [0.25, -0.85, 0.35], foreArmL: [0.05, -0.3, 1], armR: [-0.25, -0.85, 0.35], foreArmR: [-0.05, -0.3, 1]},

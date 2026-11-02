@@ -88,7 +88,7 @@ for (const composition of selected) {
     timeoutInMilliseconds: 240000,
     concurrency: 4,
   };
-  const CHUNK = 900;
+  const CHUNK = 1350;
   const audioComp = comps.find((c) => c.id === `${composition.id}-audio`) ?? null;
   if (composition.durationInFrames > 900 && audioComp && !quick) {
     // ---- chunked, resumable video + separate audio

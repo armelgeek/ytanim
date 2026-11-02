@@ -307,8 +307,8 @@ export const GrowthChart: React.FC<{
   const d = pts.map((q, i) => `${i ? 'L' : 'M'} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ');
   return (
     <div style={{position: 'absolute', left: (W - w) / 2, top: 560}}>
-      <div style={{position: 'absolute', top: -260, left: 0, width: w, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6}}>
-        <div style={{fontFamily: FONT.ui, fontWeight: 900, fontSize: 34, color: '#9aa0ad', letterSpacing: 4}}>{labelOf(Math.min(n, Math.ceil(yearF - 0.001)))}</div>
+      <div style={{position: 'absolute', top: -330, left: 0, width: w, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0}}>
+        <div style={{fontFamily: FONT.display, fontSize: 92, color: '#fff', WebkitTextStroke: `11px ${C.ink}`, paintOrder: 'stroke fill', letterSpacing: 2}}>{labelOf(Math.min(n, Math.ceil(yearF - 0.001)))}</div>
         <Odometer value={cur} text={valueText(Math.round(cur))} size={130} color={C.green} strokePx={12} glow="#3ddc8466" />
       </div>
       <svg width={w} height={h + 70} style={{overflow: 'visible'}}>

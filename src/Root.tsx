@@ -5,6 +5,7 @@ import {LANGS, Lang, tx} from './lib/i18n';
 import {Compare, compareDuration} from './templates/Compare';
 import {PoseSheet} from './PoseSheet';
 import {Lab3D, LabApartment, LabClay, LabOutfits, LabPoses3D, LabStreet} from './three/Lab3D';
+import {DebugSit} from './three/DebugSit';
 import {FPS, H, W} from './theme';
 
 type Props = {
@@ -93,6 +94,7 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="LabStreet-atm" component={LabStreet} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{mood: 'night' as const, rain: true, atm: true}} />
         <Composition id="LabClay-apt" component={LabClay} durationInFrames={300} fps={FPS} width={W} height={H} defaultProps={{env: 'apt' as const}} />
         <Composition id="LabClay-street" component={LabClay} durationInFrames={300} fps={FPS} width={W} height={H} defaultProps={{env: 'street' as const}} />
+        <Composition id="DebugSit" component={DebugSit} durationInFrames={1} fps={FPS} width={W} height={H} />
         <Composition id="Lab3D-fbx" component={Lab3D} durationInFrames={300} fps={FPS} width={W} height={H} defaultProps={{theme: 'light' as const, clip: 'samba', extra: ['samba']}} />
       </Folder>
     </>

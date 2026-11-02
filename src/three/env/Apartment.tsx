@@ -190,14 +190,15 @@ export const Apartment: React.FC<{
       </mesh>
       {/* sofa (faces +z) */}
       <group position={[-0.2, 0, -1.6]}>
-        <RBox size={[2.3, 0.3, 0.95]} position={[0, 0.17, 0]} material={mats.sofa} radius={0.05} />
-        <RBox size={[1.0, 0.17, 0.72]} position={[-0.52, 0.405, 0.08]} material={mats.sofa} radius={0.07} />
-        <RBox size={[1.0, 0.17, 0.72]} position={[0.52, 0.405, 0.08]} material={mats.sofa} radius={0.07} />
-        <RBox size={[1.02, 0.5, 0.22]} position={[-0.52, 0.72, -0.36]} rotation={[-0.12, 0, 0]} material={mats.sofa} radius={0.08} />
-        <RBox size={[1.02, 0.5, 0.22]} position={[0.52, 0.72, -0.36]} rotation={[-0.12, 0, 0]} material={mats.sofa} radius={0.08} />
-        <RBox size={[0.2, 0.62, 0.95]} position={[-1.16, 0.33, 0]} material={mats.sofa} radius={0.07} />
-        <RBox size={[0.2, 0.62, 0.95]} position={[1.16, 0.33, 0]} material={mats.sofa} radius={0.07} />
-        <RBox size={[0.42, 0.38, 0.14]} position={[0.86, 0.63, -0.22]} rotation={[-0.25, -0.3, 0.1]} material={mats.cushion} radius={0.06} />
+        {/* seat top at 0.40 m = SEAT_HEIGHT the sitting poses are calibrated for */}
+        <RBox size={[2.3, 0.24, 0.95]} position={[0, 0.14, 0]} material={mats.sofa} radius={0.05} />
+        <RBox size={[1.0, 0.15, 0.72]} position={[-0.52, 0.325, 0.08]} material={mats.sofa} radius={0.06} />
+        <RBox size={[1.0, 0.15, 0.72]} position={[0.52, 0.325, 0.08]} material={mats.sofa} radius={0.06} />
+        <RBox size={[1.02, 0.5, 0.22]} position={[-0.52, 0.64, -0.36]} rotation={[-0.12, 0, 0]} material={mats.sofa} radius={0.08} />
+        <RBox size={[1.02, 0.5, 0.22]} position={[0.52, 0.64, -0.36]} rotation={[-0.12, 0, 0]} material={mats.sofa} radius={0.08} />
+        <RBox size={[0.2, 0.55, 0.95]} position={[-1.16, 0.295, 0]} material={mats.sofa} radius={0.07} />
+        <RBox size={[0.2, 0.55, 0.95]} position={[1.16, 0.295, 0]} material={mats.sofa} radius={0.07} />
+        <RBox size={[0.42, 0.38, 0.14]} position={[0.86, 0.56, -0.22]} rotation={[-0.25, -0.3, 0.1]} material={mats.cushion} radius={0.06} />
         {[-1, 1].map((sx) =>
           [-1, 1].map((sz) => <Box key={`${sx}${sz}`} size={[0.05, 0.06, 0.05]} position={[sx * 1.15, 0.03, sz * 0.42]} material={mats.metal} />),
         )}

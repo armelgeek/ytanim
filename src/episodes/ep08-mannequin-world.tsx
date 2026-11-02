@@ -62,7 +62,7 @@ const SHOTS: Shot3D[] = [
         {at: 3.6, pose: 'sitCheer'},
         {at: 5.4, pose: 'sitBack'},
       ],
-      phone: lt < 4.2 ? {glow: 0.5} : null,
+      phone: lt < 3.55 ? {glow: 0.5} : null, // put away before the arms go up
     }),
     camera: (lt) => ({position: lerpV([-1.1, 1.3, 2.5], [-0.75, 1.18, 1.75], ease(lt / 10)), target: [-0.2, 0.75, -1.42], fov: 48}),
   },
@@ -214,31 +214,38 @@ const RAIN: [number, number, number][] = [
 ];
 
 // ------------------------------------------------------------------ 3D layer (black & white)
-const World3D: React.FC<{shot: Shot3D; t: number}> = ({shot, t}) => {
+// ONE persistent canvas for the whole film (hidden during motion-design inserts): shaders compile once per
+// render tab instead of once per shot — a big win in software rendering.
+const IDLE_SHOT: CameraShot = {position: [0, 1.5, 3], target: [0, 1, 0], fov: 45};
+const World3D: React.FC<{shot: Shot3D | undefined; t: number}> = ({shot, t}) => {
   const asset = useMannequinAsset();
   const tex = useTextures();
-  const lt = t - shot.from;
-  const a = shot.actor(lt);
-  const poses = poseTrack3D(lt, a.poses, 0.8);
-  const night = shot.mood === 'night';
+  const lt = shot ? t - shot.from : 0;
+  const a = shot ? shot.actor(lt) : null;
+  const poses = a && shot ? poseTrack3D(lt, a.poses, 0.8) : [];
+  const night = shot?.mood === 'night';
   return (
-    <AbsoluteFill style={{filter: `grayscale(1) contrast(${night ? 1.12 : 1.05}) brightness(${night ? 1.0 : 1.04})`}}>
+    <AbsoluteFill style={{filter: `grayscale(1) contrast(${night ? 1.12 : 1.05}) brightness(${night ? 1.0 : 1.04})`, opacity: shot ? 1 : 0}}>
       {asset && tex && (
         <Scene3D
           fast
-          shot={shot.camera(lt)}
-          background={shot.env === 'street' ? '#a9b4c2' : '#000'}
-          fog={shot.env === 'street' ? ['#b9c2cc', 22, 70] : undefined}
+          shot={shot ? shot.camera(lt) : IDLE_SHOT}
+          background={shot?.env === 'street' ? '#a9b4c2' : '#000'}
+          fog={shot?.env === 'street' ? ['#b9c2cc', 22, 70] : undefined}
           envIntensity={night ? 0.06 : 0.3}
         >
-          <Clay>
-            {shot.env === 'apt' ? (
-              <Apartment tex={tex} mood={shot.mood as ApartmentMood} fast tableAt={TABLE} />
-            ) : (
-              <Street tex={tex} mood="day" t={t} focusX={a.position[0]} fast />
-            )}
-          </Clay>
-          <Mannequin asset={asset} fast position={[a.position[0], a.position[1] + 0.005, a.position[2]]} rotationY={a.rotationY} layers={a.layers} poses={poses} phone={a.phone ?? null} />
+          {shot && (
+            <Clay>
+              {shot.env === 'apt' ? (
+                <Apartment tex={tex} mood={shot.mood as ApartmentMood} fast tableAt={TABLE} />
+              ) : (
+                <Street tex={tex} mood="day" t={t} focusX={a!.position[0]} fast />
+              )}
+            </Clay>
+          )}
+          {a && (
+            <Mannequin asset={asset} fast position={[a.position[0], a.position[1] + 0.005, a.position[2]]} rotationY={a.rotationY} layers={a.layers} poses={poses} phone={a.phone ?? null} />
+          )}
         </Scene3D>
       )}
     </AbsoluteFill>
@@ -279,9 +286,8 @@ export const MannequinWorld: React.FC<{lang: Lang}> = ({lang}) => {
 
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      {shot ? (
-        <World3D shot={shot} t={t} />
-      ) : t < 5 ? (
+      <World3D shot={shot} t={t} />
+      {shot ? null : t < 5 ? (
         // ---------------- HOOK: rolling salary + kinetic slam
         <MDBackdrop frame={frame} glow={C.gold}>
           <div style={{position: 'absolute', left: 0, right: 0, top: 620, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10}}>
@@ -436,7 +442,7 @@ export const MannequinWorld: React.FC<{lang: Lang}> = ({lang}) => {
       )}
       {t >= 76 && t < 83 && (
         <>
-          <TopCounter frame={frame} at={f(76.8)} label={`${YEAR} 10`} value={worth(10) * prog(frame, f(76.8), 24, EASE.out)} text={money(Math.round(worth(10) * prog(frame, f(76.8), 24, EASE.out)))} color={C.green} />
+          <TopCounter frame={frame} at={f(76.8)} labelColor={C.gold} label={`${YEAR} 10`} value={worth(10) * prog(frame, f(76.8), 24, EASE.out)} text={money(Math.round(worth(10) * prog(frame, f(76.8), 24, EASE.out)))} color={C.green} />
           <Subtitle frame={frame} from={f(76.4)} to={f(78.8)} text={tx(L('10 years later.', '10 ans plus tard.', '10 años después.'), lang)} />
           <Subtitle frame={frame} from={f(79)} to={f(82.8)} text={tx(L('Same salary. Different life.', 'Même salaire. Autre vie.', 'Mismo sueldo. Otra vida.'), lang)} big color={C.gold} />
         </>
@@ -460,14 +466,40 @@ export const MannequinWorld: React.FC<{lang: Lang}> = ({lang}) => {
   );
 };
 
-/** Small top widget: label + rolling amount. */
-const TopCounter: React.FC<{frame: number; at: number; label: string; value: number; text: string; color: string}> = ({frame, at, label, value, text, color}) => {
+/** Top widget: BIG time label (the key info: DAY 18, YEAR 10…) + rolling amount. */
+const TopCounter: React.FC<{frame: number; at: number; label: string; value: number; text: string; color: string; labelColor?: string}> = ({
+  frame,
+  at,
+  label,
+  value,
+  text,
+  color,
+  labelColor = '#ffffff',
+}) => {
   if (frame < at) return null;
-  const s = Math.min(1, pop(frame, at, 240, 15));
+  const s = Math.min(1.08, pop(frame, at, 260, 13));
+  const s2 = Math.min(1, pop(frame, at + 6, 240, 15));
   return (
-    <div style={{position: 'absolute', top: 170, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, opacity: s, transform: `translateY(${(1 - s) * -40}px)`}}>
-      <div style={{fontFamily: FONT.ui, fontWeight: 900, fontSize: 30, color: '#fff', background: '#ffffff22', border: '1px solid #ffffff44', padding: '6px 20px', borderRadius: 999, letterSpacing: 4}}>{label}</div>
-      <Odometer value={value} text={text} size={118} color={color} strokePx={12} />
+    <div style={{position: 'absolute', top: 150, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4}}>
+      <div
+        style={{
+          fontFamily: FONT.display,
+          fontSize: 120,
+          lineHeight: 1,
+          color: labelColor,
+          WebkitTextStroke: `14px ${C.ink}`,
+          paintOrder: 'stroke fill',
+          textShadow: `0 8px 0 ${C.ink}aa, 0 16px 40px #000c`,
+          transform: `scale(${s})`,
+          opacity: Math.min(1, s * 1.5),
+          letterSpacing: 2,
+        }}
+      >
+        {label}
+      </div>
+      <div style={{transform: `scale(${s2})`, opacity: s2}}>
+        <Odometer value={value} text={text} size={100} color={color} strokePx={11} />
+      </div>
     </div>
   );
 };

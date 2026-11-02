@@ -136,14 +136,22 @@ const CameraRig: React.FC<{shot: CameraShot}> = ({shot}) => {
   return null;
 };
 
-const Env: React.FC<{intensity: number; background: THREE.Color | THREE.Texture; fog?: [string, number, number]; exposure: number}> = ({intensity, background, fog, exposure}) => {
+const Env: React.FC<{intensity: number; background: THREE.Color | THREE.Texture; fog?: [string, number, number]; exposure: number; ibl: boolean}> = ({
+  intensity,
+  background,
+  fog,
+  exposure,
+  ibl,
+}) => {
   const {gl, scene} = useThree();
+  // image-based lighting: a PMREM bake per canvas mount (expensive in software rendering -> skipped in fast mode)
   const env = useMemo(() => {
+    if (!ibl) return null;
     const pmrem = new THREE.PMREMGenerator(gl);
     const t = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     pmrem.dispose();
     return t;
-  }, [gl]);
+  }, [gl, ibl]);
   useLayoutEffect(() => {
     scene.environment = env;
     scene.environmentIntensity = intensity;
@@ -180,7 +188,10 @@ export const Scene3D: React.FC<{
         gl.outputColorSpace = THREE.SRGBColorSpace;
       }}
     >
-      <Env intensity={envIntensity} background={bg} fog={fog} exposure={exposure} />
+      <Env intensity={envIntensity} background={bg} fog={fog} exposure={exposure} ibl={!fast} />
+      {fast && <ambientLight intensity={envIntensity * 0.45} />}
+      {/* fast mode replaces image-based light with a soft fill from the camera (no shadow, cheap) */}
+      {fast && <directionalLight position={shot.position} intensity={0.25 + envIntensity * 3} color="#ffffff" />}
       <CameraRig shot={shot} />
       {children}
     </ThreeCanvas>
