@@ -50,7 +50,8 @@ Prérequis : Node 18+, ffmpeg, Python 3 + numpy (uniquement pour régénérer l'
 | `ep04` | duel + boulet | Crédit 5 000 € : paiement minimum (≈ 20 ans) vs 250 €/mois (26 mois) |
 | `ep05` | scène custom | Investir de 25 à 35 ans vs de 35 à 65 ans |
 | `ep06` | **3D mocap** | Discipline : jour 1 → jour 365 (marche, course, plan héroïque) |
-| `ep07` | **mini-film 3D, 77 s** | « Il gagnait 2 000 € par mois… » : appartement + rue, mannequin habillé, pluie, distributeur, notifications bancaires, 10 % investis → 10 ans plus tard (format TikTok 1 min+, monétisable) |
+| `ep08` | **film 90 s, monde mannequin N&B + motion design couleur** (format recommandé, rendu ≈ 10 min sans GPU) | Même histoire : compteurs qui roulent, app bancaire qui se vide, carte de crédit, équation, courbe de croissance |
+| `ep07` | **mini-film 3D, 77 s** (variante couleur habillée, rendu lent) | « Il gagnait 2 000 € par mois… » : appartement + rue, mannequin habillé, pluie, distributeur, notifications bancaires, 10 % investis → 10 ans plus tard (format TikTok 1 min+, monétisable) |
 
 ## Créer une nouvelle vidéo avec Claude
 

@@ -68,7 +68,13 @@ const cityTexture = (mode: string) =>
     }
   });
 
-export const Apartment: React.FC<{tex: TexSet; mood: ApartmentMood}> = ({tex, mood}) => {
+export const Apartment: React.FC<{
+  tex: TexSet;
+  mood: ApartmentMood;
+  fast?: boolean;
+  /** coffee table position [x, z] — move it aside so the feet of a seated character stay visible */
+  tableAt?: [number, number];
+}> = ({tex, mood, fast = false, tableAt = [-0.2, -0.45]}) => {
   const M = MOOD[mood];
   const mats = useMemo(() => {
     const plaster = canvasTex(512, 512, (g) => noiseFill(g, 512, 512, '#e9e3d9', 0.05, 3, 2), [3, 2]);
@@ -145,7 +151,7 @@ export const Apartment: React.FC<{tex: TexSet; mood: ApartmentMood}> = ({tex, mo
   return (
     <group>
       <hemisphereLight args={['#fff5e8', '#6b5a48', M.hemi]} />
-      <Sun position={M.sunPos} target={[0.3, 0, 0.5]} color={M.sun} intensity={M.sunI} size={6} far={30} />
+      <Sun mapSize={fast ? 1024 : 2048} position={M.sunPos} target={[0.3, 0, 0.5]} color={M.sun} intensity={M.sunI} size={6} far={30} />
       {M.lamp > 0 && <pointLight position={[-1.75, 1.55, -1.95]} color="#ffb766" intensity={M.lamp} distance={7} decay={2} />}
       {/* floor, ceiling, walls */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={mats.wood}>
@@ -197,7 +203,7 @@ export const Apartment: React.FC<{tex: TexSet; mood: ApartmentMood}> = ({tex, mo
         )}
       </group>
       {/* coffee table */}
-      <group position={[-0.2, 0, -0.45]}>
+      <group position={[tableAt[0], 0, tableAt[1]]}>
         <RBox size={[1.1, 0.045, 0.6]} position={[0, 0.4, 0]} material={mats.tableWood} radius={0.015} />
         {[-1, 1].map((sx) => [-1, 1].map((sz) => <Box key={`${sx}${sz}`} size={[0.035, 0.38, 0.035]} position={[sx * 0.5, 0.19, sz * 0.25]} material={mats.metal} />))}
         <RBox size={[0.22, 0.04, 0.3]} position={[0.3, 0.44, 0.05]} material={mats.books[1]} radius={0.005} />

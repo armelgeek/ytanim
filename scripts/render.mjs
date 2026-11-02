@@ -11,7 +11,7 @@
 //   <id>.jpg      cover frame
 //   <id>.txt      title + caption + hashtags ready to paste
 //
-// Long videos (> 30 s, e.g. the 3D films) render in 10 s chunks kept in out/<id>/chunks/ — if the machine
+// Long videos (> 30 s, e.g. the 3D films) render in 30 s chunks kept in out/<id>/chunks/ — if the machine
 // restarts, run the same command again and it resumes. The audio is rendered from the `<id>-audio`
 // composition (fast, no 3D), then everything is concatenated and loudness-normalized.
 // --fresh deletes the cached chunks (do it after changing the episode).
@@ -88,7 +88,7 @@ for (const composition of selected) {
     timeoutInMilliseconds: 240000,
     concurrency: 4,
   };
-  const CHUNK = 300;
+  const CHUNK = 900;
   const audioComp = comps.find((c) => c.id === `${composition.id}-audio`) ?? null;
   if (composition.durationInFrames > 900 && audioComp && !quick) {
     // ---- chunked, resumable video + separate audio
@@ -108,7 +108,8 @@ for (const composition of selected) {
       }
       last = -1;
       const tmp = file.replace('.mp4', '.tmp.mp4');
-      await renderMedia({...common, codec: 'h264', crf: 17, pixelFormat: 'yuv420p', muted: true, frameRange: [start, end], outputLocation: tmp, onProgress: progress(`${composition.id} chunk ${i + 1}/${n}`)});
+      // 3D films: 2 tabs are faster than 4 (software WebGL already uses every core); crf 20 keeps 90 s under ~60 MB
+      await renderMedia({...common, concurrency: 2, codec: 'h264', crf: 20, pixelFormat: 'yuv420p', muted: true, frameRange: [start, end], outputLocation: tmp, onProgress: progress(`${composition.id} chunk ${i + 1}/${n}`)});
       fs.renameSync(tmp, file);
       console.log(`\r${composition.id} chunk ${i + 1}/${n} done (${((Date.now() - t0) / 60000).toFixed(1)} min)`);
     }

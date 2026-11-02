@@ -93,6 +93,14 @@ Musique d'un mini-film : ajouter une fonction `score_epNN` dans `scripts/score.p
 timecodes des scènes, coups sur les révélations), lancer `python3 scripts/score.py epNN`, puis
 `<MusicTrack name="score_epNN" …/>`. Options de rendu : `--no-music` et `--music fichier.mp3`.
 
+### E. Film « monde mannequin » N&B + motion design couleur (FORMAT PAR DÉFAUT des films de 60 s et plus)
+Modèle `ep08` (90 s, rendu d'environ 10 min sans GPU). Mannequin sans vêtements, décors aux vraies formes en
+noir et blanc (`<Clay>`, `fast` partout), motion design en couleur (`src/components/md/Motion.tsx`). Alterner
+plans 3D lents et inserts motion design plein écran. Rythme **lent et lisible** : chaque texte reste au moins
+1,5–2 s, mouvements de caméra doux, `poseTrack3D(..., 0.8)` pour des transitions de pose calmes. Mise en scène
+sans collision : pieds visibles (table déplacée, `tableAt`), personnage jamais dans un meuble (vérifier avec
+`scripts/segment.mjs`). Musique : `score_epNN` dans `scripts/score.py`, calée sur les beats.
+
 ## Règles de la niche (non négociables)
 
 1. **Hook < 1,5 s** : 2–3 mots qui posent un contraste (« MÊME SALAIRE / 3 CHOIX », « 1 REVENU vs 5 »).

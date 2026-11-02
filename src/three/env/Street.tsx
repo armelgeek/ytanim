@@ -97,7 +97,7 @@ const Rain: React.FC<{t: number; center: [number, number, number]}> = ({t, cente
   return <instancedMesh ref={ref} args={[geo, mat, count]} frustumCulled={false} />;
 };
 
-export const Street: React.FC<{tex: TexSet; mood: StreetMood; rain?: boolean; t?: number; focusX?: number; atmLines?: string[]; atmBad?: boolean}> = ({
+export const Street: React.FC<{tex: TexSet; mood: StreetMood; rain?: boolean; t?: number; focusX?: number; atmLines?: string[]; atmBad?: boolean; fast?: boolean}> = ({
   tex,
   mood,
   rain = false,
@@ -105,6 +105,7 @@ export const Street: React.FC<{tex: TexSet; mood: StreetMood; rain?: boolean; t?
   focusX = 0,
   atmLines = ['BANQUE', 'Insérez votre carte'],
   atmBad = false,
+  fast = false,
 }) => {
   const M = MOOD[mood];
   const mats = useMemo(() => {
@@ -185,7 +186,7 @@ export const Street: React.FC<{tex: TexSet; mood: StreetMood; rain?: boolean; t?
   return (
     <group>
       <hemisphereLight args={[mood === 'day' ? '#dbe9ff' : '#7a86b8', '#3a342e', M.hemi]} />
-      <Sun position={[focusX - 12, 18, 14]} target={[focusX, 0, -1]} color={M.sun} intensity={M.sunI} size={9} far={60} />
+      <Sun mapSize={fast ? 1024 : 2048} position={[focusX - 12, 18, 14]} target={[focusX, 0, -1]} color={M.sun} intensity={M.sunI} size={9} far={60} />
       {/* ground */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.0, -0.3]} receiveShadow material={mats.sidewalk}>
         <planeGeometry args={[120, 3.8]} />
@@ -263,7 +264,7 @@ export const Street: React.FC<{tex: TexSet; mood: StreetMood; rain?: boolean; t?
             <Box size={[0.08, 0.08, 0.9]} position={[0, 5.15, -0.4]} material={mats.metal} />
             <Box size={[0.35, 0.12, 0.5]} position={[0, 5.08, -0.85]} material={mats.lampHead} cast={false} />
             {/* perf: only the 2-3 lamps near the action are real lights (each light costs on every pixel) */}
-            {M.lamps > 0 && Math.abs(x - focusX) < 13 && (
+            {M.lamps > 0 && Math.abs(x - focusX) < (fast ? 9 : 13) && (
               <spotLight position={[0, 5.0, -0.85]} angle={0.85} penumbra={0.7} intensity={M.lamps} distance={14} decay={1.6} color="#ffcf8a">
                 <object3D attach="target" position={[0, 0, -0.85]} />
               </spotLight>

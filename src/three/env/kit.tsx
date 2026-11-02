@@ -161,15 +161,19 @@ export const Scene3D: React.FC<{
   background: string | THREE.Texture;
   fog?: [string, number, number];
   exposure?: number;
+  /** fast mode: plain PCF shadows (no soft filtering) — much cheaper in software rendering */
+  fast?: boolean;
+  /** internal 3D resolution factor (HTML overlays stay sharp). 0.6 = 648x1152 3D, upscaled. */
+  dpr?: number;
   children: React.ReactNode;
-}> = ({shot, envIntensity = 0.4, background, fog, exposure = 1, children}) => {
+}> = ({shot, envIntensity = 0.4, background, fog, exposure = 1, fast = false, dpr, children}) => {
   const bg = useMemo(() => (typeof background === 'string' ? new THREE.Color(background) : background), [background]);
   return (
     <ThreeCanvas
       width={W}
       height={H}
-      dpr={1}
-      shadows={{type: THREE.PCFSoftShadowMap}}
+      dpr={dpr ?? (fast ? 0.62 : 1)}
+      shadows={{type: fast ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap}}
       gl={{antialias: true, preserveDrawingBuffer: true}}
       onCreated={({gl}) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -184,21 +188,22 @@ export const Scene3D: React.FC<{
 };
 
 /** Directional light with a well-sized shadow frustum. */
-export const Sun: React.FC<{position: [number, number, number]; target: [number, number, number]; color: string; intensity: number; size?: number; far?: number}> = ({
+export const Sun: React.FC<{position: [number, number, number]; target: [number, number, number]; color: string; intensity: number; size?: number; far?: number; mapSize?: number}> = ({
   position,
   target,
   color,
   intensity,
   size = 6,
   far = 40,
+  mapSize = 2048,
 }) => (
   <directionalLight
     position={position}
     color={color}
     intensity={intensity}
     castShadow
-    shadow-mapSize-width={2048}
-    shadow-mapSize-height={2048}
+    shadow-mapSize-width={mapSize}
+    shadow-mapSize-height={mapSize}
     shadow-camera-left={-size}
     shadow-camera-right={size}
     shadow-camera-top={size}
@@ -211,3 +216,53 @@ export const Sun: React.FC<{position: [number, number, number]; target: [number,
     <object3D attach="target" position={target} />
   </directionalLight>
 );
+
+// ------------------------------------------------------------------ "mannequin world": black & white clay
+const clayCache = new WeakMap<THREE.Material, THREE.Material>();
+/** Matte grey version of a material (cheap Lambert shading, keeps texture detail + emissive light). */
+export const toClay = (m: THREE.Material): THREE.Material => {
+  if (clayCache.has(m)) return clayCache.get(m)!;
+  const src = m as THREE.MeshStandardMaterial;
+  if (m.type === 'MeshBasicMaterial') {
+    clayCache.set(m, m); // unlit (city backdrop, screens, signs): keep, the grayscale filter does the rest
+    return m;
+  }
+  const c = src.color ?? new THREE.Color('#cccccc');
+  const lum = src.map ? 0.78 : 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  // lift and compress greys: a clean, bright maquette look (no pure black objects)
+  const g = 0.28 + 0.68 * Math.pow(Math.min(1, lum), 0.55);
+  const out = new THREE.MeshLambertMaterial({
+    color: new THREE.Color().setRGB(g, g, g),
+    side: m.side,
+    transparent: m.transparent,
+    opacity: m.opacity,
+    depthWrite: m.depthWrite,
+    blending: m.blending,
+  });
+  if (src.map) out.map = src.map;
+  if (src.bumpMap) {
+    out.bumpMap = src.bumpMap;
+    out.bumpScale = src.bumpScale ?? 1;
+  }
+  if (src.emissive && (src.emissiveIntensity ?? 0) > 0) {
+    out.emissive = src.emissive.clone();
+    out.emissiveIntensity = src.emissiveIntensity;
+    if (src.emissiveMap) out.emissiveMap = src.emissiveMap;
+  }
+  clayCache.set(m, out);
+  return out;
+};
+
+/** Wrap an environment: every lit material becomes matte clay (applied after mount and on every update). */
+export const Clay: React.FC<{enabled?: boolean; children: React.ReactNode}> = ({enabled = true, children}) => {
+  const ref = React.useRef<THREE.Group>(null);
+  useLayoutEffect(() => {
+    if (!enabled || !ref.current) return;
+    ref.current.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(toClay) : toClay(mesh.material);
+    });
+  });
+  return <group ref={ref}>{children}</group>;
+};

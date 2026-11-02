@@ -317,7 +317,146 @@ def score_ep07() -> np.ndarray:
     return normalize(out, 0.9)
 
 
-SCORES = {"ep07": score_ep07}
+def score_ep08() -> np.ndarray:
+    """Mannequin-world film (90 s): hook 0-5, payday 5-15, spending 15-31, day 18 31-39, debt 39-47,
+    math 47-55 (silence after the 0 at 52.6), turning point 55-60, decision 60-66, growth 66-76,
+    payoff 76-83, outro 83-90."""
+    END = 90.0
+    m = Mix(END)
+
+    def piano_chord(t0, root, q, vel=0.55, arp=0.0, octave=0, pan=0.0):
+        for k, f in enumerate(chord(root, q, octave)):
+            m.add(felt_piano(f, 4.0, vel * (0.9 + 0.2 * rng.random())), t0 + k * arp + rng.uniform(0, 0.01), 0.5, pan + (k - 1) * 0.15)
+
+    def arpeggio(t0, t1, prog, step, vel=0.5, octave=1, pattern=(0, 1, 2, 1)):
+        t = t0
+        i = 0
+        while t < t1 - 0.05:
+            root, q = prog[int((t - t0) // BAR) % len(prog)]
+            c = chord(root, q, octave)
+            m.add(felt_piano(c[pattern[i % len(pattern)] % len(c)], 2.5, vel * (0.85 + 0.3 * rng.random())), t, 0.42, -0.25 + 0.5 * (i % 2))
+            t += step
+            i += 1
+
+    # HOOK 0-5
+    m.add(drone(midi(33), 5.4), 0.0, 0.45)
+    m.add(strings(chord(A, "m", -1), 5.2, attack=1.0, cutoff=700), 0.0, 0.3)
+    for k, n_ in enumerate([69, 72, 76]):
+        m.add(felt_piano(midi(n_), 2.5, 0.45), 0.3 + k * 0.45, 0.4, -0.2 + 0.2 * k)
+    m.add(taiko(), 3.6, 0.8)
+    m.add(swell(1.2), 3.8, 0.1)
+    # NAIVE 5-15
+    prog_naive = [(C, "M"), (G, "M"), (A, "m"), (F, "M")]
+    arpeggio(5.0, 15.0, prog_naive, BEAT / 2, 0.5, 1, (0, 2, 1, 2))
+    for k in range(4):
+        root, q = prog_naive[k % 4]
+        m.add(strings(chord(root, q), BAR + 0.2, attack=0.6, cutoff=2200), 5.0 + k * BAR, 0.16)
+    # SPENDING 15-31: playful, then the music drains
+    spend = Mix(16.0)
+    prog_sp = [(C, "M"), (A, "m"), (F, "M"), (G, "M")]
+    t = 0.0
+    i = 0
+    while t < 16.0:
+        root, q = prog_sp[int(t // BAR) % 4]
+        c = chord(root, q, 1)
+        drift = 1 - 0.04 * max(0, (t - 8) / 8)
+        spend.add(ks_pluck(c[(0, 2, 1, 2, 0, 1, 2, 1)[i % 8]] * drift, 0.5), t, 0.5, -0.4 + 0.8 * (i % 2))
+        if i % 2 == 0:
+            spend.add(kick(), t, 0.42 if i % 4 == 0 else 0.0)
+        if i % 4 == 2:
+            spend.add(clap(), t, 0.22)
+        spend.add(shaker(), t + BEAT / 4, 0.1)
+        t += BEAT / 2
+        i += 1
+    for k in range(6):
+        root, q = prog_sp[k % 4]
+        spend.add(sine(midi(root - 12), BAR) * np.minimum(1, t_axis(BAR) / 0.02) * np.exp(-t_axis(BAR) * 0.6), k * BAR, 0.32)
+    sl, sr = spend.L[: int(16 * SR)], spend.R[: int(16 * SR)]
+    cut = np.geomspace(9000, 650, len(sl))
+    m.add((onepole_lp(sl, cut), onepole_lp(sr, cut)), 15.0, 1.0)
+    # DAY 18 31-39
+    for k, (root, q) in enumerate([(A, "m"), (F, "M"), (C, "M"), (E, "M")]):
+        t0 = 31.2 + k * 1.95
+        piano_chord(t0, root, q, 0.45, arp=0.09)
+        m.add(felt_piano(midi(root - 12), 3.5, 0.5), t0, 0.45)
+    for k, n_ in enumerate([76, 72, 71, 69]):
+        m.add(felt_piano(midi(n_), 2.5, 0.42), 32.1 + k * 1.95, 0.4, 0.2)
+    m.add(strings(chord(A, "m"), 8.2, attack=2.0, cutoff=900), 31.0, 0.2)
+    # DEBT 39-47
+    m.add(drone(midi(33), 8.2), 39.0, 0.55)
+    t = 39.0
+    i = 0
+    while t < 46.9:
+        p = (t - 39) / 8
+        note = [57, 57, 60, 57, 64, 57, 60, 59][i % 8] + (12 if p > 0.6 and i % 4 == 0 else 0)
+        sw = onepole_lp(saw(midi(note), BEAT / 4 * 0.9), 600 + 3500 * p) * np.exp(-t_axis(BEAT / 4 * 0.9) * 6)
+        m.add(sw, t, 0.12 + 0.18 * p, -0.3 + 0.6 * (i % 2))
+        t += BEAT / 4
+        i += 1
+    for th in [39.6, 41.6, 43.4, 45.2]:
+        m.add(taiko(), th, 0.7)
+    m.add(swell(1.4), 45.6, 0.13)
+    # MATH 47-55, silence after the 0
+    for n_, tt in [(69, 47.6), (64, 48.6), (60, 49.6), (57, 50.8)]:
+        m.add(felt_piano(midi(n_), 4.0, 0.45), tt, 0.5)
+    m.add(strings([midi(45), midi(52)], 5.6, attack=2.0, cutoff=600), 47.0, 0.15)
+    m.add(taiko(2.0), 52.6, 0.65)
+    # TURNING POINT 55-60
+    m.add(felt_piano(midi(76), 4.0, 0.32), 55.3, 0.35, 0.3)
+    m.add(strings(chord(C, "add9"), 3.2, attack=2.0, cutoff=1200), 56.6, 0.2)
+    piano_chord(57.6, C, "add9", 0.55, arp=0.08)
+    m.add(sine(midi(36), 2.4) * np.exp(-t_axis(2.4) * 0.7), 57.6, 0.4)
+    # DECISION 60-66
+    prog_h = [(C, "add9"), (G, "M"), (A, "m7"), (F, "M7")]
+    arpeggio(60.0, 66.0, prog_h, BEAT / 2, 0.45, 1, (0, 1, 2, 3))
+    for k in range(3):
+        root, q = prog_h[k]
+        m.add(strings(chord(root, q), BAR + 0.4, attack=1.0, cutoff=1800), 60.0 + k * BAR, 0.22)
+    # GROWTH 66-76: build + riser
+    prog_b = [(F, "M"), (G, "M"), (A, "m"), (C, "M")]
+    t = 66.0
+    i = 0
+    while t < 75.95:
+        p = (t - 66) / 10
+        root, q = prog_b[int((t - 66) // BAR) % 4]
+        c = chord(root, q, 1)
+        m.add(ks_pluck(c[i % 3], 0.4, 0.994), t, 0.22 + 0.15 * p, -0.5 + (i % 2))
+        if i % 2 == 0:
+            m.add(kick(), t, 0.5 if (i % 4 == 0 or p > 0.45) else 0.0)
+        if i % 4 == 2 and p > 0.2:
+            m.add(clap(), t, 0.3)
+        if p > 0.3:
+            m.add(hat(), t + BEAT / 4, 0.12)
+        if i % 8 == 0:
+            m.add(strings(chord(root, q), BAR, attack=0.3, cutoff=1500 + 2500 * p), t, 0.16 + 0.14 * p)
+            m.add(sine(midi(root - 12), BAR) * np.exp(-t_axis(BAR) * 0.5), t, 0.4)
+        t += BEAT / 2
+        i += 1
+    m.add(swell(1.9), 74.1, 0.16)
+    # PAYOFF 76-83
+    m.add(crash(), 76.0, 0.14)
+    m.add(taiko(), 76.0, 0.55)
+    for k, (root, q) in enumerate([(C, "add9"), (F, "M7"), (G, "M"), (C, "M")]):
+        t0 = 76.0 + k * 1.75
+        piano_chord(t0, root, q, 0.6, arp=0.06)
+        m.add(strings(chord(root, q), 2.2, attack=0.4, cutoff=2600), t0, 0.26)
+        m.add(sine(midi(root - 12), 2.0) * np.exp(-t_axis(2.0) * 0.8), t0, 0.45)
+    for k, n_ in enumerate([79, 77, 76, 72]):
+        m.add(felt_piano(midi(n_), 3.0, 0.55), 76.7 + k * 1.6, 0.4, 0.15)
+    # OUTRO 83-90
+    piano_chord(83.0, C, "add9", 0.5, arp=0.12)
+    m.add(strings(chord(C, "add9"), 7.0, attack=1.5, cutoff=1400), 83.0, 0.22)
+    for k, n_ in enumerate([76, 74, 72]):
+        m.add(felt_piano(midi(n_), 3.5, 0.45), 84.5 + k * 1.4, 0.4)
+    m.add(felt_piano(midi(60), 4.0, 0.5), 87.8, 0.4)
+
+    L_, R_ = stereo_reverb(m.L, m.R, 3.0, 0.38)
+    out = np.stack([(L_ + m.dry_L)[: m.n], (R_ + m.dry_R)[: m.n]], axis=1)
+    out = np.tanh(out / (np.max(np.abs(out)) + 1e-9) * 1.25) / np.tanh(1.25)
+    return normalize(out, 0.9)
+
+
+SCORES = {"ep07": score_ep07, "ep08": score_ep08}
 
 if __name__ == "__main__":
     name = sys.argv[1] if len(sys.argv) > 1 else "ep07"

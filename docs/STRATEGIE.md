@@ -61,6 +61,19 @@ Trois options, selon l'objectif :
    `npm run render -- ep07 --music chemin/vers/morceau.mp3`. Elle remplace la nôtre et boucle si besoin.
    ⚠️ Jamais de musique commerciale sans licence : le son serait coupé, ou la vidéo démonétisée.
 
+## Voix off (ElevenLabs) : oui, mais en dernier
+
+Pour les formats de plus d'une minute, une voix off augmente nettement la rétention : on suit une histoire qu'on
+*écoute*, même sans regarder l'écran. L'ordre conseillé :
+1. Valider l'image et le rythme (version sans voix, sous-titres = futur texte de la voix).
+2. Générer la voix avec ElevenLabs (une voix posée, grave, style « storytelling »), une phrase par beat.
+3. Caler le montage sur la voix : on ajuste les durées des plans aux phrases, pas l'inverse.
+4. Baisser la musique sous la voix (ducking) et garder les sous-titres (80 % des vues sont sans le son).
+
+Côté technique : il faut une clé API ElevenLabs (à mettre en secret d'environnement, jamais dans le code ni
+dans le chat). Ce conteneur cloud ne peut pas joindre api.elevenlabs.io (réseau restreint) : la génération
+se lance sur ta machine, ou dans un environnement dont la politique réseau autorise ce domaine.
+
 ## Monétisation
 
 ### TikTok — Creator Rewards Program (le programme qui paie aux vues)

@@ -5,7 +5,7 @@ import {Mannequin, SPEED, useMannequinAsset} from './Mannequin';
 import {OutfitName} from './Outfit';
 import {POSES3D, Pose3DName} from './Pose3D';
 import {Apartment, APARTMENT, ApartmentMood} from './env/Apartment';
-import {Scene3D, useTextures} from './env/kit';
+import {Clay, Scene3D, useTextures} from './env/kit';
 import {Street, STREET, STREET_MOOD, StreetMood} from './env/Street';
 import {Studio, StudioTheme} from './Studio';
 
@@ -130,6 +130,39 @@ export const LabStreet: React.FC<{mood: StreetMood; rain: boolean; atm: boolean}
             rotationY={atm ? Math.PI : Math.PI / 2}
             layers={atm ? [{clip: 'idle', time: t, weight: 1}] : [{clip: 'walk', time: t, weight: 1}, {clip: 'sad_pose', time: 0, weight: rain ? 0.8 : 0}]}
             poses={atm ? [{pose: POSES3D.atm, weight: 1}] : []}
+          />
+        </Scene3D>
+      )}
+    </AbsoluteFill>
+  );
+};
+
+/** Benchmark / look check of the fast black & white "mannequin world". */
+export const LabClay: React.FC<{env: 'apt' | 'street'}> = ({env}) => {
+  const frame = useCurrentFrame();
+  const t = frame / FPS;
+  const asset = useMannequinAsset();
+  const tex = useTextures();
+  const x = -10 + SPEED.walk * 0.8 * t;
+  return (
+    <AbsoluteFill style={{filter: 'grayscale(1) contrast(1.08)'}}>
+      {asset && tex && (
+        <Scene3D
+          fast
+          shot={env === 'apt' ? {position: [1.1, 1.3, 2.4], target: [-0.25, 0.8, -1.4], fov: 50} : {position: [x + 4.6, 1.6, 2.6], target: [x - 0.2, 1.1, -0.8], fov: 48}}
+          background={env === 'apt' ? '#000' : '#0b0d14'}
+          fog={env === 'street' ? ['#0b0d14', 18, 60] : undefined}
+          envIntensity={0.15}
+        >
+          <Clay>{env === 'apt' ? <Apartment tex={tex} mood="night" fast /> : <Street tex={tex} mood="night" rain t={t} focusX={x} fast />}</Clay>
+          <Mannequin
+            asset={asset}
+            fast
+            position={env === 'apt' ? APARTMENT.sofaSeat : [x, 0, STREET.walkZ]}
+            rotationY={env === 'apt' ? 0 : Math.PI / 2}
+            layers={env === 'apt' ? [{clip: 'idle', time: t, weight: 1}] : [{clip: 'walk', time: t * 0.8, weight: 1}]}
+            poses={env === 'apt' ? [{pose: POSES3D.sitPhone, weight: 1}] : []}
+            phone={env === 'apt' ? {glow: 1.2} : null}
           />
         </Scene3D>
       )}

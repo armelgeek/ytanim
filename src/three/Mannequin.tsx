@@ -85,7 +85,9 @@ export const Mannequin: React.FC<{
   poses?: {pose: Pose3D; weight: number}[];
   /** phone held between the hands (screen glow lights the face) */
   phone?: {glow: number; screen?: string} | null;
-}> = ({asset, layers, position = [0, 0, 0], rotationY = 0, skin = 'studio', scale = 1, outfit, poses = [], phone = null}) => {
+  /** cheaper material (no clearcoat) for fast renders */
+  fast?: boolean;
+}> = ({asset, layers, position = [0, 0, 0], rotationY = 0, skin = 'studio', scale = 1, outfit, poses = [], phone = null, fast = false}) => {
   const outfitDef: Outfit | undefined = typeof outfit === 'string' ? OUTFITS[outfit] : outfit;
   const outfitKey = JSON.stringify(outfitDef ?? null);
   const rig = useMemo(() => {
@@ -105,7 +107,11 @@ export const Mannequin: React.FC<{
         clearcoat: s.clearcoat,
         clearcoatRoughness: 0.45,
       });
-      m.material = outfitDef ? dressMaterial(mat, outfitDef) : mat;
+      m.material = outfitDef
+        ? dressMaterial(mat, outfitDef)
+        : fast
+          ? new THREE.MeshStandardMaterial({color: mat.color, roughness: s.roughness + (joints ? 0.08 : 0), metalness: s.metalness})
+          : mat;
     });
     if (outfitDef) {
       const bodies: THREE.SkinnedMesh[] = [];
@@ -148,7 +154,7 @@ export const Mannequin: React.FC<{
     const snapshot = Object.values(bones).map((b) => ({b, p: b.position.clone(), q: b.quaternion.clone(), s: b.scale.clone()}));
     return {root, mixer, actions, bones, snapshot, phoneObj, glow, screenMat};
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [asset, skin, outfitKey]);
+  }, [asset, skin, outfitKey, fast]);
 
   // Evaluate the pose for THIS frame before the canvas draws it (layout effect < passive render effect).
   useLayoutEffect(() => {
