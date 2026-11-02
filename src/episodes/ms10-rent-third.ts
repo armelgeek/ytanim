@@ -158,7 +158,7 @@ export const spec: SeriesSpec = {
       freeze: {at: 13.6, stamp: L('TO BE CONTINUED…', 'À SUIVRE…', 'CONTINUARÁ…')},
     },
   ],
-  next: L('The new car', 'La voiture neuve', 'El coche nuevo'),
+  next: L('Gambling', 'Les jeux d’argent', 'Los juegos de azar'),
   cta: {
     question: L('Your rent: what % of your pay?', 'Ton loyer, c’est combien % de ton salaire ?', 'Tu alquiler: ¿qué % de tu sueldo?'),
     prompt: L('Drop your % in the comments!', 'Donne ton % en commentaire !', '¡Deja tu % en los comentarios!'),
