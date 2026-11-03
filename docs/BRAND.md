@@ -7,11 +7,10 @@ dans `out/brand/`.
 
 ## Nom et pseudos
 
-| Compte | Nom affiché | Pseudo conseillé (disponibilité à vérifier dans l'appli) | Variantes si pris |
-|---|---|---|---|
-| EN | **Budget Battle** | `@budgetbattle` | `@budgetbattle.tv`, `@thebudgetbattle`, `@budgetbattleshow` |
-| FR | **Budget Battle** | `@budgetbattle.fr` | `@budgetbattlefr`, `@budgetbattle_fr` |
-| ES (plus tard) | **Budget Battle** | `@budgetbattle.es` | `@budgetbattlees` |
+Pseudo : **`@budgetbattle`** (pas de suffixe de langue), affiché sur l'écran de fin de chaque épisode
+(`CHANNEL` dans `src/series/cast.ts`). Variantes si pris : `@thebudgetbattle`, `@budgetbattle.tv`, `@budgetbattleshow`.
+Deux comptes ne peuvent pas avoir le même pseudo : si on ouvre un deuxième compte (une langue par compte),
+il faudra un autre pseudo pour celui-là et le mettre dans `CHANNEL.handle` pour sa langue.
 
 Prendre le même pseudo sur TikTok, YouTube et Instagram. Hashtag de marque : `#budgetbattle` (déjà dans les
 légendes de tous les épisodes).
