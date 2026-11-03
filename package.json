@@ -10,6 +10,7 @@
     "fetch3d": "node scripts/fetch-3d.mjs",
     "render": "node scripts/render.mjs",
     "still": "node scripts/still.mjs",
+    "brand": "node scripts/brand.mjs",
     "list": "node scripts/render.mjs --list",
     "typecheck": "tsc --noEmit"
   },

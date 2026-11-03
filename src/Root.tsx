@@ -7,6 +7,7 @@ import {PoseSheet} from './PoseSheet';
 import {Lab3D, LabApartment, LabClay, LabOutfits, LabPoses3D, LabStreet} from './three/Lab3D';
 import {DebugSit} from './three/DebugSit';
 import {LabSets} from './series/LabSets';
+import {BrandAvatar, BrandAvatarCoin, BrandBanner, BrandBoard, BrandWordmark} from './brand/Brand';
 import {FPS, H, W} from './theme';
 
 type Props = {
@@ -88,6 +89,15 @@ export const RemotionRoot: React.FC = () => {
       </Folder>
       <Folder name="Lab">
         <Composition id="PoseSheet" component={PoseSheet} durationInFrames={60} fps={FPS} width={W} height={H} />
+        <Composition id="BrandAvatar" component={BrandAvatar} durationInFrames={1} fps={FPS} width={1024} height={1024} />
+        <Composition id="BrandAvatarCoin" component={BrandAvatarCoin} durationInFrames={1} fps={FPS} width={1024} height={1024} />
+        <Composition id="BrandWordmark-fr" component={BrandWordmark} durationInFrames={1} fps={FPS} width={2200} height={700} defaultProps={{lang: 'fr' as const}} />
+        <Composition id="BrandWordmark-en" component={BrandWordmark} durationInFrames={1} fps={FPS} width={2200} height={700} defaultProps={{lang: 'en' as const}} />
+        <Composition id="BrandLogo-fr" component={BrandWordmark} durationInFrames={1} fps={FPS} width={2200} height={700} defaultProps={{lang: 'fr' as const, transparent: true}} />
+        <Composition id="BrandLogo-en" component={BrandWordmark} durationInFrames={1} fps={FPS} width={2200} height={700} defaultProps={{lang: 'en' as const, transparent: true}} />
+        <Composition id="BrandBanner-fr" component={BrandBanner} durationInFrames={1} fps={FPS} width={2560} height={1440} defaultProps={{lang: 'fr' as const}} />
+        <Composition id="BrandBanner-en" component={BrandBanner} durationInFrames={1} fps={FPS} width={2560} height={1440} defaultProps={{lang: 'en' as const}} />
+        <Composition id="BrandBoard" component={BrandBoard} durationInFrames={1} fps={FPS} width={1080} height={1920} />
         <Composition id="LabSets" component={LabSets} durationInFrames={12} fps={FPS} width={W} height={H} />
         <Composition id="Lab3D-light" component={Lab3D} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{theme: 'light' as const, clip: 'walk'}} />
         <Composition id="Lab3D-dark" component={Lab3D} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{theme: 'dark' as const, clip: 'run'}} />
