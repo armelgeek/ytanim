@@ -58,6 +58,19 @@ Chaque texte reste à l'écran au moins `0,6 s + 1 s par 16 caractères`, avec u
 sur la langue la plus longue. Le moteur allonge automatiquement les bulles et les sous-titres. `qa.mjs`
 refuse un épisode dont un texte (bulle, sous-titre, tampon, notification, étiquette) reste trop peu de temps.
 
+## Production automatique (chaque nuit à 01:00, heure de Madagascar)
+Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN** :
+1. `bash scripts/setup.sh` (conteneur neuf : modules npm, numpy, ffmpeg).
+2. Prendre les 3 prochains sujets **non cochés** du backlog ci-dessous, dans l'ordre. Le fichier suivant est
+   `msNN` avec NN = dernier numéro de `src/episodes/ms*.ts` + 1. Quand le backlog est vide, ajouter 10 nouveaux
+   sujets (situations du quotidien, leçon chiffrée, gag) avant d'écrire.
+3. Pour chacun, skill `/serie` : forme, ouverture, décors et CTA différents de l'épisode précédent ; QA à 0 ;
+   planche regardée.
+4. `bash scripts/nightly-render.sh msA msB msC`, puis regarder chaque `out/<id>-<lang>/sheet.png`
+   (durée ≥ 61 s, loudness ≈ -14 LUFS).
+5. Livrer avec SendUserFile (mp4 + jpg + txt de chaque langue), cocher le backlog (✅ + forme entre
+   parenthèses), commiter et pousser.
+
 ## Backlog saison 1
 | # | Titre | Situation | Jo / Sam / Max | Leçon (chiffres) | Gag final |
 |---|---|---|---|---|---|
@@ -83,7 +96,7 @@ refuse un épisode dont un texte (bulle, sous-titre, tampon, notification, étiq
 | 20 | Prêter de l'argent | un pote demande 300 € | prête et oublie / prête sans écrit / règle claire | prêter ce qu'on peut perdre | le pote… c'est Jo |
 | 21 | La prime de 1 000 € | prime de fin d'année | flambe / laisse dormir / 3 parts | règle 50 (dettes) / 30 (épargne) / 20 (plaisir) | Jo dépense la prime avant de la recevoir |
 | 22 | Les courses | supermarché | faim + promos / « je prends des petits trucs » / liste + menus | -30 % avec liste ; coût des promos inutiles | Jo achète 6 ananas « en promo » |
-| 23 | Les paris sportifs | match | parie / « juste 5 € » / regarde le match | espérance négative (marge de l'opérateur) | Jo « est sûr » |
+| 23 | Les paris sportifs ✅ (fait en ms11 « jeux d'argent », match commenté) | match | parie / « juste 5 € » / regarde le match | espérance négative (marge de l'opérateur) | Jo « est sûr » |
 | 24 | Le salaire en retard | paie décalée de 5 jours | panique / emprunte à Max / matelas d'un mois | décaler son budget d'un mois | Max prête… avec un contrat |
 | 25 | Les frais bancaires | comparer les banques | carte premium inutile / frais cachés / banque en ligne | X €/an économisés | la carte métal de Jo sert de dessous de verre |
 | 26 | Le budget en 10 min | dimanche soir | « pas le temps » / 3 h sur Excel / 3 chiffres | méthode simple : fixes / variables / épargne | Sam fait un tableur de son tableur |

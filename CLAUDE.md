@@ -19,6 +19,8 @@ npm run list             # liste des compositions (epXX-en / -fr / -es)
 node scripts/still.mjs ep03-fr 1s,4s,8s,12s --sheet   # VÉRIFIER avant de rendre (planche contact)
 npm run render -- ep03 --lang fr,en                   # rendu final -> out/ep03-fr/{mp4,jpg,txt}
 npm run brand            # exporte le logo, l'avatar, la bannière et la planche de marque -> out/brand/ (voir docs/BRAND.md)
+bash scripts/setup.sh    # conteneur neuf : modules npm, numpy, ffmpeg
+bash scripts/nightly-render.sh ms12 ms13 ms14   # rend FR+EN à la suite + durée, loudness, planche
 npm run audio            # régénère les SFX/musiques procéduraux (déjà commités)
 npm run fetch3d          # télécharge le mannequin 3D (Mixamo X Bot) pour les scènes 3D
 npm run typecheck
