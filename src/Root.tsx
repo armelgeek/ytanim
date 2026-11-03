@@ -8,6 +8,7 @@ import {Lab3D, LabApartment, LabClay, LabOutfits, LabPoses3D, LabStreet} from '.
 import {DebugSit} from './three/DebugSit';
 import {LabSets} from './series/LabSets';
 import {BrandAvatar, BrandAvatarCoin, BrandBanner, BrandBoard, BrandWordmark} from './brand/Brand';
+import {LinkedInReel, REEL_FPS, REEL_FRAMES} from './brand/Reel';
 import {FPS, H, W} from './theme';
 
 type Props = {
@@ -97,6 +98,8 @@ export const RemotionRoot: React.FC = () => {
         <Composition id="BrandLogo-en" component={BrandWordmark} durationInFrames={1} fps={FPS} width={2200} height={700} defaultProps={{lang: 'en' as const, transparent: true}} />
         <Composition id="BrandBanner-fr" component={BrandBanner} durationInFrames={1} fps={FPS} width={2560} height={1440} defaultProps={{lang: 'fr' as const}} />
         <Composition id="BrandBanner-en" component={BrandBanner} durationInFrames={1} fps={FPS} width={2560} height={1440} defaultProps={{lang: 'en' as const}} />
+        <Composition id="LinkedInReel-fr" component={LinkedInReel} durationInFrames={REEL_FRAMES} fps={REEL_FPS} width={1080} height={1350} defaultProps={{lang: 'fr' as const}} />
+        <Composition id="LinkedInReel-en" component={LinkedInReel} durationInFrames={REEL_FRAMES} fps={REEL_FPS} width={1080} height={1350} defaultProps={{lang: 'en' as const}} />
         <Composition id="BrandBoard" component={BrandBoard} durationInFrames={1} fps={FPS} width={1080} height={1920} />
         <Composition id="LabSets" component={LabSets} durationInFrames={12} fps={FPS} width={W} height={H} />
         <Composition id="Lab3D-light" component={Lab3D} durationInFrames={90} fps={FPS} width={W} height={H} defaultProps={{theme: 'light' as const, clip: 'walk'}} />

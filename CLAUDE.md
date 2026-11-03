@@ -23,6 +23,7 @@ bash scripts/setup.sh    # conteneur neuf : modules npm, numpy, ffmpeg
 bash scripts/nightly-render.sh ms12 ms13 ms14   # rend FR+EN à la suite + durée, loudness, planche
 node scripts/covers.mjs ms01 ms02 --lang fr,en   # couvertures uniformes « ÉP. N + titre » (le rendu les fait déjà)
 node scripts/calendar.mjs --start 2026-11-03    # calendrier de publication -> out/calendrier/
+node scripts/reel.mjs fr,en                       # vidéo vitrine LinkedIn 4:5 (vrais extraits + marque) -> out/linkedin/
 npm run audio            # régénère les SFX/musiques procéduraux (déjà commités)
 npm run fetch3d          # télécharge le mannequin 3D (Mixamo X Bot) pour les scènes 3D
 npm run typecheck

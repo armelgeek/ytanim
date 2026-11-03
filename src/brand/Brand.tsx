@@ -56,7 +56,7 @@ export const Wordmark: React.FC<{lang: Lang; size: number; tagline?: boolean; al
   </div>
 );
 
-const Backdrop: React.FC<{bands?: boolean}> = ({bands = false}) => (
+export const Backdrop: React.FC<{bands?: boolean}> = ({bands = false}) => (
   <AbsoluteFill style={{background: `radial-gradient(70% 70% at 50% 40%, ${BRAND.navy2} 0%, ${BRAND.navy} 75%)`, overflow: 'hidden'}}>
     {bands &&
       [CAST.jo, CAST.max, CAST.sam].map((c, i) => (
@@ -66,11 +66,11 @@ const Backdrop: React.FC<{bands?: boolean}> = ({bands = false}) => (
 );
 
 /** A character drawn with the series rig. (x, y) = feet. */
-const Char: React.FC<{c: CastMember; x: number; y: number; size: number; facing?: 1 | -1; pose: Pose; face: React.ComponentProps<typeof Stickman>['face']; seed: number}> = ({c, x, y, size, facing = 1, pose, face, seed}) => (
+export const Char: React.FC<{c: CastMember; x: number; y: number; size: number; facing?: 1 | -1; pose: Pose; face: React.ComponentProps<typeof Stickman>['face']; seed: number}> = ({c, x, y, size, facing = 1, pose, face, seed}) => (
   <Stickman x={x} y={y} size={size} facing={facing} pose={pose} face={face} look={lookOf(c)} seed={seed} idle={false} shadow={false} />
 );
 
-const P = {
+export const P = {
   jo: {...POSES.stand, torso: -4, head: -8, ua1: 80, la1: 20, ua2: -62, la2: -18} as Pose, // arms wide: "I deserve it!"
   max: {...POSES.proud, head: -6} as Pose, // hands on hips, calm
   sam: {...POSES.shock} as Pose,
