@@ -22,5 +22,5 @@ export const SERIES_TITLE = {en: 'SAME SALARY', fr: 'MÊME SALAIRE', es: 'MISMO 
  *  change it here once the accounts are created, then re-render. */
 export const CHANNEL = {
   name: 'BUDGET BATTLE',
-  handle: {en: '@budgetbattle', fr: '@budgetbattle', es: '@budgetbattle'},
+  handle: {en: '@budgetbattle', fr: '@budgetbattle_fr', es: '@budgetbattle_es'},
 };

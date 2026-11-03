@@ -4,10 +4,10 @@ Objectif des 30 premiers jours : que chaque personne qui arrive sur le profil vo
 isolée), enchaîne plusieurs épisodes et s'abonne. Heures données en heure de Madagascar (UTC+3) :
 la France est à **-2 h** (heure d'hiver), New York à **-8 h**.
 
-## 0. Une décision : un pseudo = un compte
-`@budgetbattle` ne peut exister qu'une fois par plateforme. Proposition : `@budgetbattle` pour le compte
-**français** (ton marché principal), `@thebudgetbattle` pour le compte **anglais**. Le pseudo de chaque langue se
-règle dans `CHANNEL.handle` (`src/series/cast.ts`), il apparaît sur l'écran de fin.
+## 0. Les comptes
+Un pseudo par compte : **`@budgetbattle`** (anglais) et **`@budgetbattle_fr`** (français), nom affiché « Budget
+Battle » partout. Chaque épisode affiche le pseudo de sa langue sur l'écran de fin (`CHANNEL.handle` dans
+`src/series/cast.ts`).
 
 ## 1. Jour 0 : préparer les comptes (avant la première vidéo)
 - Créer TikTok, YouTube, Instagram (et Facebook) avec le même pseudo. Sur TikTok : **compte personnel**
