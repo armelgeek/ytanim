@@ -17,3 +17,10 @@ export type CastId = keyof typeof CAST;
 export const lookOf = (c: CastMember): Look => ({body: c.color, shade: c.shade, head: c.color, outline: '#14151a'});
 
 export const SERIES_TITLE = {en: 'SAME SALARY', fr: 'MÊME SALAIRE', es: 'MISMO SUELDO'};
+
+/** The channel that publishes the series (docs/BRAND.md). The handle is shown on the end screen of every episode:
+ *  change it here once the accounts are created, then re-render. */
+export const CHANNEL = {
+  name: 'BUDGET BATTLE',
+  handle: {en: '@budgetbattle', fr: '@budgetbattle.fr', es: '@budgetbattle.es'},
+};

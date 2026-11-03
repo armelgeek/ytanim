@@ -10,7 +10,7 @@ import {EASE, kick, pop, prog, shake} from '../../lib/timing';
 import {C, FONT} from '../../theme';
 import type {Episode} from '../../episodes/types';
 import {Actor, actorState} from '../Actor';
-import {CAST, CastMember, SERIES_TITLE} from '../cast';
+import {CAST, CastMember, CHANNEL, SERIES_TITLE} from '../cast';
 import {
   BigLabel,
   BillBurst,
@@ -473,6 +473,24 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
 };
 
 // ------------------------------------------------------------------ CTA
+/** End screen: the channel handle in a pill above the question (3 cast dots + @handle), inside the safe zone. */
+const ChannelPill: React.FC<{f: number; at: number; handle: string}> = ({f, at, handle}) => {
+  if (f < at) return null;
+  const s = pop(f, at, 300, 12);
+  return (
+    <div style={{position: 'absolute', left: 60, right: 140, top: 168, display: 'flex', justifyContent: 'center', opacity: Math.min(1, s * 2)}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 18, padding: '8px 30px 10px 24px', background: '#1b2040', border: `5px solid ${C.gold}`, borderRadius: 999, boxShadow: `0 6px 0 ${C.ink}`, transform: `scale(${Math.min(1.08, s)})`}}>
+        <div style={{display: 'flex', gap: 7}}>
+          {[CAST.jo, CAST.max, CAST.sam].map((c) => (
+            <div key={c.id} style={{width: 22, height: 22, borderRadius: 22, background: c.color, border: `4px solid ${C.ink}`}} />
+          ))}
+        </div>
+        <div style={{fontFamily: FONT.display, fontSize: 52, lineHeight: 1.1, color: '#fff', whiteSpace: 'nowrap'}}>{handle}</div>
+      </div>
+    </div>
+  );
+};
+
 const CtaView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang}) => {
   const F = (x: number) => T(plan.cta[0] + x);
   const roles = ctaRoles(plan);
@@ -495,6 +513,7 @@ const CtaView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang})
           </div>
         );
       })}
+      <ChannelPill f={f} at={F(0.1)} handle={tx(CHANNEL.handle, lang)} />
       <BigLabel frame={f} at={F(0.1)} text={tx(plan.spec.cta?.question ?? L('Which one are you?', 'Tu es lequel ?', '¿Cuál eres tú?'), lang)} y={330} size={104} />
       <BigLabel frame={f} at={F(1.4)} text={tx(plan.spec.cta?.prompt ?? L('Comment your color!', 'Commente ta couleur !', '¡Comenta tu color!'), lang)} y={1340} size={72} color={C.gold} />
       {f >= F(1.6) && (
