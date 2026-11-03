@@ -87,9 +87,9 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
 | 8 | « Je le mérite » ✅ (24 h de Jo) | journée pourrie | achat émotionnel / dessert + appli / budget plaisir prévu | dépense émotionnelle vs ligne « envies » | Jo se « mérite » 3 fois par jour |
 | 9 | L'addition ✅ (mauvais/bon conseil) | resto entre amis | paie pour tout le monde / paie sa part + le vin des autres / Lydia exacte | partager au réel ; dire non | l'addition arrive : Jo est aux toilettes |
 | 10 | Le loyer à 33 % ✅ (contre-la-montre) | chercher un appart | coup de cœur à 45 % / hésite / règle du tiers | loyer ≤ 1/3 du revenu ; ce qui reste à vivre | le proprio reconnaît Jo |
-| 11 | La voiture neuve | changer de voiture | LOA 389 €/mois / occasion à crédit / occasion comptant | coût total sur 4 ans | Jo garée… sur la place de Max |
-| 12 | Crédit « 0 % » | électroménager | 0 % + assurance + frais / ok / lit les lignes | TAEG réel | « 0 % de bon sens » |
-| 13 | Le fonds d'urgence | perte de job | panique / découvert / 3 mois de côté | 3 mois de dépenses ; où le placer | Jo crée un fonds d'urgence… dans un jeu vidéo |
+| 11 | La voiture neuve ✅ (ms12, micro-trottoir) | changer de voiture | LOA 389 €/mois / occasion à crédit / occasion comptant | coût total sur 4 ans | Jo garée… sur la place de Max |
+| 12 | Crédit « 0 % » ✅ (ms13, téléachat) | électroménager | 0 % + assurance + frais / ok / lit les lignes | TAEG réel | « 0 % de bon sens » |
+| 13 | Le fonds d'urgence ✅ (ms14, lettre au moi du futur) | perte de job | panique / découvert / 3 mois de côté | 3 mois de dépenses ; où le placer | Jo crée un fonds d'urgence… dans un jeu vidéo |
 | 14 | Les intérêts composés | Max a commencé à 25 ans | commence à 40 / « plus tard » / 200 €/mois depuis 25 | `fvMonthly` 25→65 vs 35→65 | Jo veut commencer… lundi |
 | 15 | Le découvert | fin de mois | agios / frais d'incident / alerte de solde | coût du découvert sur 1 an | la banque envoie des fleurs à Jo |
 | 16 | Noël | cadeaux | carte de crédit / dernière minute / budget en novembre | budget cadeaux = X ; épargne mensuelle dédiée | Jo offre à tout le monde… un abonnement |
