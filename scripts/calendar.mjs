@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {ROOT} from './common.mjs';
 
-const LAUNCH = '2026-11-07';
+const LAUNCH = '2026-11-03';
 const HOME_TZ = 'Indian/Antananarivo';
 const args = process.argv.slice(2);
 const si = args.indexOf('--start');
