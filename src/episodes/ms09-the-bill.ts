@@ -160,9 +160,9 @@ export const spec: SeriesSpec = {
       `${TOTAL} € para 3. Jo pidió 60 €, Sam 21 €, Max 15 €. «A partes iguales» = Sam paga 11 € de más… ${SAM_YEAR} € al año para los cócteles de Jo. ¿Cómo pagas tú? Escribe «3» o «CADA UNO» 👇`,
     ),
     hashtags: L(
-      '#splitthebill #money #friends #budget #personalfinance #animation #samesalary',
-      '#addition #argent #amis #budget #financespersonnelles #animation #mêmesalaire',
-      '#lacuenta #dinero #amigos #presupuesto #finanzaspersonales #animacion #mismosueldo',
+      '#splitthebill #money #friends #budget #personalfinance #animation #budgetbattle',
+      '#addition #argent #amis #budget #financespersonnelles #animation #budgetbattle',
+      '#lacuenta #dinero #amigos #presupuesto #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

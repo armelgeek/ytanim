@@ -9,8 +9,8 @@ import {C, FONT} from '../theme';
 ensureFonts();
 
 // =====================================================================================
-// Brand kit of the channel « MÊME SALAIRE » / « SAME SALARY » (avatar, wordmark, banner, brand board).
-// Same characters, colors and fonts as the episodes: the channel IS the series.
+// Brand kit of the channel « BUDGET BATTLE » (same name in every language; the series inside is « MÊME SALAIRE »):
+// avatar, wordmark, banner, brand board. Same characters, colors and fonts as the episodes.
 // =====================================================================================
 
 export const BRAND = {
@@ -26,7 +26,8 @@ export const BRAND = {
 };
 
 type Lang = 'fr' | 'en' | 'es';
-const NAME: Record<Lang, string> = {fr: 'MÊME SALAIRE', en: 'SAME SALARY', es: 'MISMO SUELDO'};
+/** Channel name, two words: the second one is drawn in gold. */
+const NAME: [string, string] = ['BUDGET', 'BATTLE'];
 const TAGLINE: Record<Lang, string> = {
   fr: 'Même salaire. Pas la même fin de mois.',
   en: 'Same salary. Not the same end of the month.',
@@ -47,7 +48,9 @@ export const Wordmark: React.FC<{lang: Lang; size: number; tagline?: boolean; al
   <div style={{display: 'flex', flexDirection: 'column', alignItems: align === 'center' ? 'center' : 'flex-start', gap: size * 0.18}}>
     <div style={{display: 'flex', alignItems: 'center', gap: size * 0.28}}>
       <Dots size={size * 0.42} />
-      <div style={{fontFamily: FONT.display, fontSize: size, lineHeight: 1, color: BRAND.white, whiteSpace: 'nowrap', ...stroke(size * 0.12), textShadow: `0 ${size * 0.08}px 0 ${BRAND.ink}, 0 ${size * 0.18}px ${size * 0.4}px #000a`}}>{NAME[lang]}</div>
+      <div style={{fontFamily: FONT.display, fontSize: size, lineHeight: 1, color: BRAND.white, whiteSpace: 'nowrap', ...stroke(size * 0.12), textShadow: `0 ${size * 0.08}px 0 ${BRAND.ink}, 0 ${size * 0.18}px ${size * 0.4}px #000a`}}>
+        {NAME[0]} <span style={{color: BRAND.gold}}>{NAME[1]}</span>
+      </div>
     </div>
     {tagline && <div style={{fontFamily: FONT.ui, fontWeight: 900, fontSize: size * 0.3, color: BRAND.gold, whiteSpace: 'nowrap', letterSpacing: 1}}>{TAGLINE[lang]}</div>}
   </div>
@@ -101,10 +104,11 @@ export const BrandAvatarCoin: React.FC = () => (
       <circle cx={512} cy={500} r={360} fill="#c98a0a" stroke={BRAND.ink} strokeWidth={22} />
       <circle cx={512} cy={480} r={340} fill={BRAND.gold} />
       <circle cx={512} cy={480} r={278} fill="none" stroke="#ffe48a" strokeWidth={18} />
-      <rect x={330} y={360} width={364} height={70} rx={35} fill={BRAND.ink} />
-      <rect x={330} y={500} width={364} height={70} rx={35} fill={BRAND.ink} />
+      <text x={512} y={590} textAnchor="middle" fontFamily={FONT.display} fontSize={330} fill={BRAND.white} stroke={BRAND.ink} strokeWidth={26} paintOrder="stroke" letterSpacing={-6}>
+        BB
+      </text>
       {[BRAND.jo, BRAND.max, BRAND.sam].map((col, i) => (
-        <circle key={col} cx={412 + i * 100} cy={650} r={36} fill={col} stroke={BRAND.ink} strokeWidth={10} />
+        <circle key={col} cx={412 + i * 100} cy={680} r={36} fill={col} stroke={BRAND.ink} strokeWidth={10} />
       ))}
       <path d="M 300 300 A 260 260 0 0 1 470 240" fill="none" stroke="#fff8" strokeWidth={22} strokeLinecap="round" />
     </svg>
@@ -162,8 +166,8 @@ export const BrandBoard: React.FC = () => (
     <Backdrop />
     <div style={{position: 'absolute', left: 70, right: 70, top: 90, display: 'flex', flexDirection: 'column', gap: 46}}>
       <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 24}}>
-        <Wordmark lang="fr" size={104} />
-        <Wordmark lang="en" size={58} tagline={false} />
+        <Wordmark lang="fr" size={110} />
+        <div style={{fontFamily: FONT.ui, fontWeight: 800, fontSize: 28, color: '#9aa0ad', marginTop: -10}}>{TAGLINE.en}</div>
       </div>
       <svg width={940} height={420} viewBox="0 0 940 420">
         <Char c={CAST.jo} x={190} y={410} size={380} pose={P.jo} face="happy" seed={1} />

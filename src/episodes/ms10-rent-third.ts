@@ -176,9 +176,9 @@ export const spec: SeriesSpec = {
       `Mismo sueldo de 2.000 €. Jo: alquiler de ${RENT.jo} € (${pct(RENT.jo)} %). Sam: ${RENT.sam} € bajo presión. Max: ${RENT.max} € (${pct(RENT.max)} %). Diferencia Jo/Max: ${(DIFF * 12).toLocaleString('es-ES')} € al año. Tu alquiler: ¿qué % de tu sueldo? 👇`,
     ),
     hashtags: L(
-      '#rent #apartment #money #budget #personalfinance #animation #samesalary',
-      '#loyer #appartement #argent #budget #financespersonnelles #animation #mêmesalaire',
-      '#alquiler #piso #dinero #presupuesto #finanzaspersonales #animacion #mismosueldo',
+      '#rent #apartment #money #budget #personalfinance #animation #budgetbattle',
+      '#loyer #appartement #argent #budget #financespersonnelles #animation #budgetbattle',
+      '#alquiler #piso #dinero #presupuesto #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

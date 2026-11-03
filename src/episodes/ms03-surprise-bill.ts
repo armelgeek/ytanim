@@ -191,9 +191,9 @@ export const spec: SeriesSpec = {
       `Misma factura de 600 €. A crédito al 21 %: ${TOTAL} € en ${MONTHS} meses. Con un fondo de emergencia: 600 €, cero estrés. Max lo aprendió por las malas. ¿Cuántos meses aguantarías? 👇`,
     ),
     hashtags: L(
-      '#emergencyfund #money #credit #budget #personalfinance #animation #samesalary',
-      '#fondsdurgence #argent #crédit #budget #financespersonnelles #animation #mêmesalaire',
-      '#fondodeemergencia #dinero #credito #presupuesto #finanzaspersonales #animacion #mismosueldo',
+      '#emergencyfund #money #credit #budget #personalfinance #animation #budgetbattle',
+      '#fondsdurgence #argent #crédit #budget #financespersonnelles #animation #budgetbattle',
+      '#fondodeemergencia #dinero #credito #presupuesto #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

@@ -176,9 +176,9 @@ export const spec: SeriesSpec = {
       `Jo compró ${JO_TOTAL.toLocaleString('es-ES')} € «en 4 plazos sin intereses»: ${JO_MONTH} € al mes, ${JO_OWED.toLocaleString('es-ES')} € por pagar… y nada el día 28. ¿Has pagado a plazos? Responde SÍ o NO 👇`,
     ),
     hashtags: L(
-      '#buynowpaylater #money #budget #debt #personalfinance #animation #samesalary',
-      '#paiementen4x #argent #budget #crédit #financespersonnelles #animation #mêmesalaire',
-      '#pagoaplazos #dinero #presupuesto #deuda #finanzaspersonales #animacion #mismosueldo',
+      '#buynowpaylater #money #budget #debt #personalfinance #animation #budgetbattle',
+      '#paiementen4x #argent #budget #crédit #financespersonnelles #animation #budgetbattle',
+      '#pagoaplazos #dinero #presupuesto #deuda #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

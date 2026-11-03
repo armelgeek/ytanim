@@ -121,7 +121,7 @@ sans collision : pieds visibles (table déplacée, `tableAt`), personnage jamais
 - chaque scène se passe **là où l'action a lieu** ; le fond de couleur (`stage`) est réservé aux leçons de motion design ;
 - pour vérifier les décors : composition `LabSets`.
 
-Bible et backlog des 30 épisodes de la saison : `docs/SERIE.md`. Procédure complète : skill `/serie`.
+Bible et backlog des 30 épisodes de la saison : `docs/SERIE.md`. Chaîne : **Budget Battle** (identité dans `docs/BRAND.md`). Procédure complète : skill `/serie`.
 Objectif : 3 épisodes par jour, en FR + EN. L'ancienne version écrite à la main `s1e1` (81 s) sert de référence.
 Rappel historique :  Trois colocataires, même silhouette, **seule la couleur
 de peau change** : Jo jaune (dépense tout), Sam bleu (« fait attention », petites fuites), Max vert (méthode).

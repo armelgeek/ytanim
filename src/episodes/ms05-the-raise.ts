@@ -167,9 +167,9 @@ export const spec: SeriesSpec = {
       `Jo convirtió +200 € en -120 € al mes (-1.440 € al año). Max invirtió la mitad: ${MAX_YEAR.toLocaleString('es-ES')} € en 1 año, ${FIVE_YEARS.toLocaleString('es-ES')} € en 5 (hipótesis 5 %/año). ¿Jo o Max? 👇`,
     ),
     hashtags: L(
-      '#raise #lifestyleinflation #money #investing #personalfinance #animation #samesalary',
-      '#augmentation #argent #épargne #investir #financespersonnelles #animation #mêmesalaire',
-      '#aumento #dinero #ahorro #invertir #finanzaspersonales #animacion #mismosueldo',
+      '#raise #lifestyleinflation #money #investing #personalfinance #animation #budgetbattle',
+      '#augmentation #argent #épargne #investir #financespersonnelles #animation #budgetbattle',
+      '#aumento #dinero #ahorro #invertir #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

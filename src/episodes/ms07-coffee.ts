@@ -190,9 +190,9 @@ export const spec: SeriesSpec = {
       `2 cafés al día = ${JO_YEAR.toLocaleString('es-ES')} €/año. 1 al día = ${SAM_YEAR.toLocaleString('es-ES')} €. Max: termo + café del viernes = ${MAX_YEAR} €. Sin culpa, solo elegir. ¿Termo o cafetería? 👇`,
     ),
     hashtags: L(
-      '#coffee #money #budget #savings #personalfinance #animation #samesalary',
-      '#café #argent #budget #épargne #financespersonnelles #animation #mêmesalaire',
-      '#café #dinero #presupuesto #ahorro #finanzaspersonales #animacion #mismosueldo',
+      '#coffee #money #budget #savings #personalfinance #animation #budgetbattle',
+      '#café #argent #budget #épargne #financespersonnelles #animation #budgetbattle',
+      '#café #dinero #presupuesto #ahorro #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

@@ -169,9 +169,9 @@ export const spec: SeriesSpec = {
       '1. Cascos «-70 %» que costaban 109 € el mes anterior. 2. 36 € extra para ahorrar 4,99 € de envío. 3. Una cuenta atrás de 10 minutos… mismo precio al día siguiente. ¿En qué trampa caes? Escribe 1, 2 o 3 👇',
     ),
     hashtags: L(
-      '#blackfriday #money #budget #shopping #personalfinance #animation #samesalary',
-      '#blackfriday #argent #budget #promo #financespersonnelles #animation #mêmesalaire',
-      '#blackfriday #dinero #presupuesto #ofertas #finanzaspersonales #animacion #mismosueldo',
+      '#blackfriday #money #budget #shopping #personalfinance #animation #budgetbattle',
+      '#blackfriday #argent #budget #promo #financespersonnelles #animation #budgetbattle',
+      '#blackfriday #dinero #presupuesto #ofertas #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

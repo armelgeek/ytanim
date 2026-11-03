@@ -181,9 +181,9 @@ export const spec: SeriesSpec = {
       `Despertador que no suena, jefe furioso… y «me lo merezco»: ${SPENT} € en un día. ¿Su día mejoró? No. ¿Tu peor «me lo merezco»? 👇`,
     ),
     hashtags: L(
-      '#emotionalspending #money #budget #shopping #personalfinance #animation #samesalary',
-      '#achatcompulsif #argent #budget #shopping #financespersonnelles #animation #mêmesalaire',
-      '#comprascompulsivas #dinero #presupuesto #compras #finanzaspersonales #animacion #mismosueldo',
+      '#emotionalspending #money #budget #shopping #personalfinance #animation #budgetbattle',
+      '#achatcompulsif #argent #budget #shopping #financespersonnelles #animation #budgetbattle',
+      '#comprascompulsivas #dinero #presupuesto #compras #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

@@ -195,9 +195,9 @@ export const spec: SeriesSpec = {
       `Noche de concurso: Jo tiene 9 suscripciones, 5 sin usar (${JO_YEAR} €/año). Sam olvidó 4 pruebas gratis (${SAM_YEAR} €/año). Max las revisa una vez al año: 0 €. ¿Cuántas tienes tú? Escribe tu número 👇`,
     ),
     hashtags: L(
-      '#subscriptions #money #budget #savings #personalfinance #animation #samesalary',
-      '#abonnements #argent #budget #économies #financespersonnelles #animation #mêmesalaire',
-      '#suscripciones #dinero #presupuesto #ahorro #finanzaspersonales #animacion #mismosueldo',
+      '#subscriptions #money #budget #savings #personalfinance #animation #budgetbattle',
+      '#abonnements #argent #budget #économies #financespersonnelles #animation #budgetbattle',
+      '#suscripciones #dinero #presupuesto #ahorro #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

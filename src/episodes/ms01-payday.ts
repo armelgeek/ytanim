@@ -279,9 +279,9 @@ export const spec: SeriesSpec = {
       'Jo, Sam y Max ganan exactamente lo mismo. El día 18: -85 €, 37 €, 412 €. ¿La diferencia? 50/30/20 y ahorrar PRIMERO. ¿Cuál eres tú? Comenta tu color 👇',
     ),
     hashtags: L(
-      '#money #budget #503020 #personalfinance #savings #animation #samesalary',
-      '#argent #budget #503020 #financespersonnelles #épargne #animation #mêmesalaire',
-      '#dinero #presupuesto #503020 #finanzaspersonales #ahorro #animacion #mismosueldo',
+      '#money #budget #503020 #personalfinance #savings #animation #budgetbattle',
+      '#argent #budget #503020 #financespersonnelles #épargne #animation #budgetbattle',
+      '#dinero #presupuesto #503020 #finanzaspersonales #ahorro #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },

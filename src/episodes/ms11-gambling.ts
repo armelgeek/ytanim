@@ -210,9 +210,9 @@ export const spec: SeriesSpec = {
       `Jo ganó 30 €… y luego perdió 130 € intentando recuperarlos. Sam juega a la lotería «para soñar»: 1 posibilidad entre ${ODDS.toLocaleString('es-ES')}. ¿Apuestas, lotería… o nunca? 👇 (solo +18, juega con responsabilidad)`,
     ),
     hashtags: L(
-      '#gambling #sportsbetting #lottery #money #personalfinance #animation #samesalary',
-      '#parissportifs #loto #jeuxdargent #argent #financespersonnelles #animation #mêmesalaire',
-      '#apuestas #loteria #juegosdeazar #dinero #finanzaspersonales #animacion #mismosueldo',
+      '#gambling #sportsbetting #lottery #money #personalfinance #animation #budgetbattle',
+      '#parissportifs #loto #jeuxdargent #argent #financespersonnelles #animation #budgetbattle',
+      '#apuestas #loteria #juegosdeazar #dinero #finanzaspersonales #animacion #budgetbattle',
     ),
     coverAt: 1.6,
   },
