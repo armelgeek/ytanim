@@ -149,7 +149,9 @@ for (const composition of selected) {
   }
   const post = composition.props.post ?? {};
   const coverFrame = Math.min(composition.durationInFrames - 1, Math.round((post.coverAt ?? (composition.durationInFrames / composition.fps) * 0.7) * composition.fps));
-  await renderStill({serveUrl, composition, frame: coverFrame, output: path.join(dir, `${composition.id}.jpg`), imageFormat: 'jpeg', jpegQuality: 90, browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000, scale: quick ? 0.5 : 1});
+  // series episodes get the uniform cover (episode number + title, see src/series/engine/Cover.tsx)
+  const coverProps = composition.props.series ? {...inputProps, cover: true} : inputProps;
+  await renderStill({serveUrl, composition, frame: coverFrame, output: path.join(dir, `${composition.id}.jpg`), imageFormat: 'jpeg', jpegQuality: 90, inputProps: coverProps, browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000, scale: quick ? 0.5 : 1});
   fs.writeFileSync(path.join(dir, `${composition.id}.txt`), `${post.title ?? ''}\n\n${post.caption ?? ''}\n\n${post.hashtags ?? ''}\n`);
   console.log(`\r${composition.id} done in ${((Date.now() - t0) / 1000).toFixed(0)}s -> ${path.relative(ROOT, final)}`);
 }

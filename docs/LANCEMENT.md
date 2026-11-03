@@ -37,6 +37,8 @@ Battle » partout. Chaque épisode affiche le pseudo de sa langue sur l'écran d
 | FR (France, Belgique, Afrique francophone) | 12:30 · 19:00 · 21:30 | 14:30 · 21:00 · 23:30 |
 | EN (États-Unis) | 12:00 · 19:00 · 21:00 (New York) | 20:00 · 03:00 · 05:00 |
 
+- **Calendrier prêt à suivre** : `node scripts/calendar.mjs --start AAAA-MM-JJ` (date du lancement) donne, pour chaque
+  compte, la date, l'heure de Madagascar, la vidéo, la couverture, le titre, la légende et les hashtags.
 - **Tout programmer une fois par semaine** (30–45 min) : TikTok Studio sur ordinateur (jusqu'à 10 jours
   d'avance), YouTube Studio, Meta Business Suite (Instagram + Facebook). Les créneaux de nuit (EN) passent
   ainsi tout seuls.

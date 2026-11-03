@@ -68,8 +68,11 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
    planche regardée.
 4. `bash scripts/nightly-render.sh msA msB msC`, puis regarder chaque `out/<id>-<lang>/sheet.png`
    (durée ≥ 61 s, loudness ≈ -14 LUFS).
-5. Livrer avec SendUserFile (mp4 + jpg + txt de chaque langue), cocher le backlog (✅ + forme entre
-   parenthèses), commiter et pousser.
+5. Livrer chaque vidéo dès qu'elle est prête avec SendUserFile (mp4 + jpg + txt). Le `.jpg` est la couverture
+   uniforme « ÉP. N + titre » (faite par le rendu ; `node scripts/covers.mjs msNN` la refait seule).
+6. `node scripts/calendar.mjs` puis envoyer `out/calendrier/calendrier-fr.txt`, `calendrier-en.txt` et
+   `calendrier.csv` (dates de publication de tout le stock, heure de Madagascar).
+7. Cocher le backlog (✅ + forme entre parenthèses), commiter et pousser.
 
 ## Backlog saison 1
 | # | Titre | Situation | Jo / Sam / Max | Leçon (chiffres) | Gag final |

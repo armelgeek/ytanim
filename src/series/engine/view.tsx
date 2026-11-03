@@ -43,6 +43,7 @@ import {LivingRoom} from '../LivingRoom';
 import {balanceAt, Wallet} from '../Wallet';
 import {allTexts, buildCues, captionEnd, ctaRoles, GROUND, hookCast, hookRoles, hookSlot, isTrio, itemSide, makePlan, Plan, PlannedScene, quickUntil, Role, ROOM, sceneRoles, slotOf, soloX, SPREE_TAG_FRAMES, T, WHO} from './build';
 import {SET_FRONT, SetName, SetView} from '../Sets';
+import {CoverOverlay} from './Cover';
 import type {Item, SeriesSpec, Who} from './types';
 
 ensureFonts();
@@ -574,6 +575,7 @@ export const makeSeries = (spec: SeriesSpec): {episode: Episode; plan: Plan} => 
         )}
         {t >= plan.cta[0] && <CtaView plan={plan} f={f} lang={lang} />}
         <CutFlash frame={f} at={cuts} />
+        {(getInputProps() as {cover?: boolean}).cover && <CoverOverlay n={spec.n} title={tx(spec.title, lang)} lang={lang} />}
         {(getInputProps() as {perf?: string}).perf === 'flat' && <style>{'*{box-shadow:none!important;text-shadow:none!important;filter:none!important}'}</style>}
         <Audio lang={lang} />
       </AbsoluteFill>
