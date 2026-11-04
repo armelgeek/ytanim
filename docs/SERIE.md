@@ -90,9 +90,9 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
 | 11 | La voiture neuve ✅ (ms12, micro-trottoir) | changer de voiture | LOA 389 €/mois / occasion à crédit / occasion comptant | coût total sur 4 ans | Jo garée… sur la place de Max |
 | 12 | Crédit « 0 % » ✅ (ms13, téléachat) | électroménager | 0 % + assurance + frais / ok / lit les lignes | TAEG réel | « 0 % de bon sens » |
 | 13 | Le fonds d'urgence ✅ (ms14, lettre au moi du futur) | perte de job | panique / découvert / 3 mois de côté | 3 mois de dépenses ; où le placer | Jo crée un fonds d'urgence… dans un jeu vidéo |
-| 14 | Les intérêts composés | Max a commencé à 25 ans | commence à 40 / « plus tard » / 200 €/mois depuis 25 | `fvMonthly` 25→65 vs 35→65 | Jo veut commencer… lundi |
-| 15 | Le découvert | fin de mois | agios / frais d'incident / alerte de solde | coût du découvert sur 1 an | la banque envoie des fleurs à Jo |
-| 16 | Noël | cadeaux | carte de crédit / dernière minute / budget en novembre | budget cadeaux = X ; épargne mensuelle dédiée | Jo offre à tout le monde… un abonnement |
+| 14 | Les intérêts composés ✅ (ms15, avance rapide) | Max a commencé à 25 ans | commence à 40 / « plus tard » / 200 €/mois depuis 25 | `fvMonthly` 25→65 vs 35→65 | Jo veut commencer… lundi |
+| 15 | Le découvert ✅ (ms16, le classement de la banque) | fin de mois | agios / frais d'incident / alerte de solde | coût du découvert sur 1 an | la banque envoie des fleurs à Jo |
+| 16 | Noël ✅ (ms17, calendrier de l'Avent) | cadeaux | carte de crédit / dernière minute / budget en novembre | budget cadeaux = X ; épargne mensuelle dédiée | Jo offre à tout le monde… un abonnement |
 | 17 | Les vacances | été | crédit vacances / épargne à la dernière minute / cagnotte depuis janvier | 1 800 € = 150 €/mois × 12 | Max part, Jo garde son chat |
 | 18 | Le téléphone à 1 200 € | nouveau modèle | 24x / garde l'ancien cassé / reconditionné | coût du 24x ; reconditionné -40 % | Jo filme son unboxing… en 24x |
 | 19 | Le cashback | appli de remises | dépense plus pour « gagner » / ok / n'achète que le prévu | 5 % de remise sur un achat inutile = 95 % perdu | Jo « gagne » 3 € en dépensant 60 € |

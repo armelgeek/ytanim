@@ -24,7 +24,10 @@ import {ms11} from './ms11-gambling';
 import {ms12} from './ms12-new-car';
 import {ms13} from './ms13-zero-percent';
 import {ms14} from './ms14-emergency-fund';
+import {ms15} from './ms15-compound-interest';
+import {ms16} from './ms16-overdraft';
+import {ms17} from './ms17-christmas';
 
-export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06, ms07, ms08, ms09, ms10, ms11, ms12, ms13, ms14];
+export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06, ms07, ms08, ms09, ms10, ms11, ms12, ms13, ms14, ms15, ms16, ms17];
 
 export type {Episode};
