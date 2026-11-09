@@ -146,8 +146,8 @@ export const spec: SeriesSpec = {
       subtitle: L('SAME SUMMER, 3 WAYS', 'MÊME ÉTÉ, 3 FAÇONS', 'MISMO VERANO, 3 MANERAS'),
       cards: [
         {at: 1, who: 'jo', text: L('Loan at 7%, paid until next summer', 'Crédit à 7 %, payé jusqu’à l’été suivant', 'Crédito al 7 %, pagado hasta el verano siguiente'), result: amt(JO_TOTAL), good: false},
-        {at: 3.6, who: 'sam', text: L('Saving started in May', 'Épargne commencée en mai', 'Ahorro empezado en mayo'), result: L(`3 days, $${SAM_TRIP}`, `3 jours, ${SAM_TRIP} €`, `3 días, ${SAM_TRIP} €`), good: false},
-        {at: 6.2, who: 'max', text: L(`$${SAVE}/month since January`, `${SAVE} €/mois depuis janvier`, `${SAVE} €/mes desde enero`), result: L('2 weeks, paid', '2 semaines, payées', '2 semanas, pagadas'), good: true},
+        {at: 3.6, who: 'sam', text: L(`Saving from May ($${SAM_TRIP})`, `Épargne dès mai (${SAM_TRIP} €)`, `Ahorro desde mayo (${SAM_TRIP} €)`), result: L('3 days', '3 jours', '3 días'), good: false},
+        {at: 6.2, who: 'max', text: L(`$${SAVE}/month since January`, `${SAVE} €/mois depuis janvier`, `${SAVE} €/mes desde enero`), result: L('2 weeks', '2 semaines', '2 semanas'), good: true},
       ],
       events: [
         {at: 1, who: 'max', pose: 'pointUp', face: 'smug'},
