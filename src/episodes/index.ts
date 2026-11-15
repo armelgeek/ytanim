@@ -30,7 +30,10 @@ import {ms17} from './ms17-christmas';
 import {ms18} from './ms18-holidays';
 import {ms19} from './ms19-phone';
 import {ms20} from './ms20-cashback';
+import {ms21} from './ms21-lending';
+import {ms22} from './ms22-bonus';
+import {ms23} from './ms23-groceries';
 
-export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06, ms07, ms08, ms09, ms10, ms11, ms12, ms13, ms14, ms15, ms16, ms17, ms18, ms19, ms20];
+export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06, ms07, ms08, ms09, ms10, ms11, ms12, ms13, ms14, ms15, ms16, ms17, ms18, ms19, ms20, ms21, ms22, ms23];
 
 export type {Episode};

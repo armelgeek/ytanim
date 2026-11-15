@@ -96,9 +96,9 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
 | 17 | Les vacances ✅ (ms18, de janvier à la rentrée) | été | crédit vacances / épargne à la dernière minute / cagnotte depuis janvier | 1 800 € = 150 €/mois × 12 | Max part, Jo garde son chat |
 | 18 | Le téléphone à 1 200 € ✅ (ms19, le live de Jo) | nouveau modèle | 24x / garde l'ancien cassé / reconditionné | coût du 24x ; reconditionné -40 % | Jo filme son unboxing… en 24x |
 | 19 | Le cashback ✅ (ms20, le ticket de caisse) | appli de remises | dépense plus pour « gagner » / ok / n'achète que le prévu | 5 % de remise sur un achat inutile = 95 % perdu | Jo « gagne » 3 € en dépensant 60 € |
-| 20 | Prêter de l'argent | un pote demande 300 € | prête et oublie / prête sans écrit / règle claire | prêter ce qu'on peut perdre | le pote… c'est Jo |
-| 21 | La prime de 1 000 € | prime de fin d'année | flambe / laisse dormir / 3 parts | règle 50 (dettes) / 30 (épargne) / 20 (plaisir) | Jo dépense la prime avant de la recevoir |
-| 22 | Les courses | supermarché | faim + promos / « je prends des petits trucs » / liste + menus | -30 % avec liste ; coût des promos inutiles | Jo achète 6 ananas « en promo » |
+| 20 | Prêter de l'argent ✅ (ms21, les messages) | un pote demande 300 € | prête et oublie / prête sans écrit / règle claire | prêter ce qu'on peut perdre | le pote… c'est Jo |
+| 21 | La prime de 1 000 € ✅ (ms22, la prime en 3 temps) | prime de fin d'année | flambe / laisse dormir / 3 parts | règle 50 (dettes) / 30 (épargne) / 20 (plaisir) | Jo dépense la prime avant de la recevoir |
+| 22 | Les courses ✅ (ms23, l'heure des courses) | supermarché | faim + promos / « je prends des petits trucs » / liste + menus | -30 % avec liste ; coût des promos inutiles | Jo achète 6 ananas « en promo » |
 | 23 | Les paris sportifs ✅ (fait en ms11 « jeux d'argent », match commenté) | match | parie / « juste 5 € » / regarde le match | espérance négative (marge de l'opérateur) | Jo « est sûr » |
 | 24 | Le salaire en retard | paie décalée de 5 jours | panique / emprunte à Max / matelas d'un mois | décaler son budget d'un mois | Max prête… avec un contrat |
 | 25 | Les frais bancaires | comparer les banques | carte premium inutile / frais cachés / banque en ligne | X €/an économisés | la carte métal de Jo sert de dessous de verre |
