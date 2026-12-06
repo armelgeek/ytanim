@@ -7,6 +7,7 @@ import {PoseSheet} from './PoseSheet';
 import {Lab3D, LabApartment, LabClay, LabOutfits, LabPoses3D, LabStreet} from './three/Lab3D';
 import {DebugSit} from './three/DebugSit';
 import {LabSets} from './series/LabSets';
+import {UiStory01, UI_STORY_01_FRAMES} from './uistory/UiStory01';
 import {BrandAvatar, BrandAvatarCoin, BrandBanner, BrandBoard, BrandWordmark} from './brand/Brand';
 import {LinkedInReel, REEL_FPS, REEL_FRAMES} from './brand/Reel';
 import {FPS, H, W} from './theme';
@@ -89,6 +90,7 @@ export const RemotionRoot: React.FC = () => {
         )}
       </Folder>
       <Folder name="Lab">
+        <Composition id="UiStory-01-en" component={UiStory01} durationInFrames={UI_STORY_01_FRAMES} fps={FPS} width={W} height={H} />
         <Composition id="PoseSheet" component={PoseSheet} durationInFrames={60} fps={FPS} width={W} height={H} />
         <Composition id="BrandAvatar" component={BrandAvatar} durationInFrames={1} fps={FPS} width={1024} height={1024} />
         <Composition id="BrandAvatarCoin" component={BrandAvatarCoin} durationInFrames={1} fps={FPS} width={1024} height={1024} />
