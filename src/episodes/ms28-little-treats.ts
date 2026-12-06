@@ -34,9 +34,9 @@ export const spec: SeriesSpec = {
     question: L('Who {really} enjoyed their week?', 'Qui a {vraiment} profité de sa semaine ?', '¿Quién disfrutó {de verdad} su semana?'),
     rewind: L('MONDAY MORNING', 'LUNDI MATIN', 'LUNES POR LA MAÑANA'),
     tags: {
-      jo: {label: L('Everything, now', 'Tout, tout de suite', 'Todo, ya'), amount: JO_TOTAL},
-      sam: {label: L('Nothing… then all', 'Rien… puis tout', 'Nada… luego todo'), amount: SAM_TOTAL},
-      max: {label: L('3 planned treats', '3 plaisirs prévus', '3 caprichos planeados'), amount: MAX_TOTAL},
+      jo: {label: L('On impulse', 'Par envie', 'Por impulso'), amount: JO_TOTAL},
+      sam: {label: L('Binge', 'Craquage', 'Atracón'), amount: SAM_TOTAL},
+      max: {label: L('Planned', 'Prévu', 'Planeado'), amount: MAX_TOTAL},
     },
   },
   scenes: [
@@ -165,9 +165,9 @@ export const spec: SeriesSpec = {
       poses: {jo: 'proud', max: 'relaxed', sam: 'relaxed'},
       faces: {jo: 'happy', max: 'neutral', sam: 'neutral'},
       props: [
-        {icon: 'shoe', x: 335, scale: 1.5, from: 11.0},
-        {icon: 'shoe', x: 405, scale: 1.5, from: 11.5},
-        {icon: 'shoe', x: 370, y: 1340, scale: 1.5, from: 12.0},
+        {icon: 'shoe', x: 330, scale: 2.1, from: 11.0},
+        {icon: 'shoe', x: 420, scale: 2.1, from: 11.5},
+        {icon: 'shoe', x: 375, y: 1300, scale: 2.1, from: 12.0},
       ],
       events: [
         {at: 0.6, who: 'jo', say: L('OK: 3 planned treats for me too!', 'OK : 3 plaisirs prévus, moi aussi !', 'Vale: ¡yo también, 3 caprichos planeados!')},
