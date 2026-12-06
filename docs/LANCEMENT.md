@@ -5,7 +5,7 @@ isolée), enchaîne plusieurs épisodes et s'abonne. Heures données en heure de
 la France est à **-2 h** (heure d'hiver), New York à **-8 h**.
 
 ## 0. Les comptes
-Un pseudo par compte : **`@budgetbattle`** (anglais) et **`@budgetbattle_fr`** (français), nom affiché « Budget
+Un pseudo par compte : **`@budget.battle1`** (anglais, le compte TikTok réel) et **`@budgetbattle_fr`** (français), nom affiché « Budget
 Battle » partout. Chaque épisode affiche le pseudo de sa langue sur l'écran de fin (`CHANNEL.handle` dans
 `src/series/cast.ts`).
 

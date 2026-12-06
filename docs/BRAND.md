@@ -9,7 +9,7 @@ dans `out/brand/`.
 
 | Compte | Pseudo | Variantes si pris |
 |---|---|---|
-| EN | **`@budgetbattle`** | `@thebudgetbattle`, `@budgetbattle.tv` |
+| EN | **`@budget.battle1`** (compte TikTok créé, publié via Zernio) | — |
 | FR | **`@budgetbattle_fr`** | `@budgetbattlefr` |
 | ES (plus tard) | **`@budgetbattle_es`** | `@budgetbattlees` |
 
