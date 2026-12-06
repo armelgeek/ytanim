@@ -41,8 +41,9 @@ import {ms28} from './ms28-little-treats';
 import {ms29} from './ms29-six-month-check';
 import {ms30} from './ms30-one-year-later';
 import {ms31} from './ms31-the-comeback';
+import {ms32} from './ms32-car-insurance';
 import {im01} from './im01-mauvais-destinataire';
 
-export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06, ms07, ms08, ms09, ms10, ms11, ms12, ms13, ms14, ms15, ms16, ms17, ms18, ms19, ms20, ms21, ms22, ms23, ms24, ms25, ms26, ms27, ms28, ms29, ms30, ms31, im01];
+export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06, ms07, ms08, ms09, ms10, ms11, ms12, ms13, ms14, ms15, ms16, ms17, ms18, ms19, ms20, ms21, ms22, ms23, ms24, ms25, ms26, ms27, ms28, ms29, ms30, ms31, ms32, im01];
 
 export type {Episode};
