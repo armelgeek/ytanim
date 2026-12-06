@@ -107,3 +107,17 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
 | 28 | Les petits plaisirs ✅ (ms28, la semaine en accéléré) | une semaine | tout par impulsion / culpabilise / budget plaisir assumé | se faire plaisir SANS stress | Max et ses 3 plaisirs prévus |
 | 29 | Le bilan à 6 mois ✅ (ms29, la fête des 6 mois) | anniversaire de coloc | dettes / progrès / 2 400 € | comparatif chiffré | gâteau acheté en 4x |
 | 30 | Un an plus tard (final) ✅ (ms30, le plateau du final) | même salaire, 1 an | Jo / Sam / Max | 4 800 € + intérêts, Sam a appris, Jo… | teaser saison 2 |
+| 31 | La remontée de Jo ✅ (ms31, 7 mois) | dette de 2 400 $ à 18 % | minimum / 400 $ par mois | 12 ans et 2 639 $ d’intérêts contre 7 mois et 134 $ | « je serai vite fini » |
+| 32 | L’assurance auto ✅ (ms32, le renouvellement) | reconduction à 612 $/an | ne jamais comparer / comparer en 20 min | 612 − 384 = 228 $/an, soit 19 $/mois | Jo : « on ne compare jamais » |
+| 33 | The gym ✅ (ms33, la carte de salle) | abonnement à 40 $/mois en prélèvement | 2 séances / 8 séances / la carte en dessous de verre | prix ÷ séances : 40 ÷ 2 = 20 $, 40 ÷ 8 = 5 $ | la carte de salle sert de dessous de verre |
+| 34 | Free trial (l’essai gratuit) | 7 jours gratuits puis 10 $/mois | oublie / alarme au jour 5 / annule | 10 × 12 = 120 $/an | le premier mois gratuit devient payant sans prévenir |
+| 35 | The gift (cadeau d’anniversaire) | 12 anniversaires par an | 50 $ de dernière minute / budget de 30 $ / cagnotte | 12 × 30 = 360 $/an | Jo offre un cadeau à 150 $ pour un anniversaire fêté en janvier |
+| 36 | The fridge (le frigo) | 30 $ de nourriture jetée par semaine | tout jeter / inventaire / liste | 30 × 52 = 1 560 $/an | le yaourt qui a pris vie |
+| 37 | Side gig (le petit boulot) | 40 h pour 600 $ brut, 60 $ de frais | « ça rapporte bien » / taux horaire net | (600 − 60) ÷ 40 = 13,50 $/h | Jo compte ses heures en jours |
+| 38 | The scooter (la trottinette) | réparation de 400 $ | carte à 24 % / fonds d’urgence / emprunt entre amis | intérêts sur 400 $ à 24 % | la trottinette de Jo a son propre fonds de tiroir |
+| 39 | The tip (le pourboire) | addition de 60 $ | 25 % / 15 % / montant décidé avant | 15 $ contre 9 $ : 6 $ par repas | Jo paie son pourboire en pièces de 1 centime |
+| 40 | The shared pot (la cagnotte) | courses et factures à trois | IOU dans le chat / cagnotte fixe | 3 × 200 $ = 600 $ par mois | Jo doit 120 $ à Sam depuis mars |
+| 41 | The raise (l’augmentation) | +100 $ par mois | tout dépenser / moitié épargnée / virement automatique | fvMonthly(50 $, 5 %, 5 ans) | Jo a dépensé l’augmentation avant le premier bulletin |
+| 42 | The savings account (compte épargne) | 10 000 $ à 0,01 % contre 4 % | compte courant / compte rémunéré | 400 $ contre 1 $ par an | la banque offre à Jo un stylo |
+| 43 | Garage sale (vide-grenier) | 8 objets inutilisés | les garder / les vendre / les donner | 240 $ en un samedi | Jo vend le vélo de Max sans demander |
+| 44 | Season 2 finale (le bilan) | un an après la saison 2 | Jo / Sam / Max | soldes finaux et leçon de la saison | teaser saison 3 |
