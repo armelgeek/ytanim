@@ -149,18 +149,20 @@ export const spec: SeriesSpec = {
       faces: {max: 'happy'},
       title: L('THE 10-MINUTE BUDGET', 'LE BUDGET EN 10 MIN', 'EL PRESUPUESTO EN 10 MIN'),
       subtitle: L(`3 NUMBERS · PAY $${us(PAY)}`, `3 CHIFFRES · PAIE ${fr(PAY)} €`, `3 CIFRAS · SUELDO ${es(PAY)} €`),
+      // Array order = position on the ring (clockwise from the left), `at` = order of appearance. LIFE goes first so
+      // its 3-line label sits top-left: at the bottom it ran into the caption (fixed costs → right, savings → left).
       ring: {
         total: PAY,
         segments: [
+          {at: 8.2, pct: (LIFE / PAY) * 100, label: L(`LIFE: $${WEEK}/WEEK`, `VIE : ${WEEK} €/SEM.`, `VIDA: ${WEEK} €/SEM.`), amount: LIFE, color: C.pink, caption: L('', '', '')},
           {at: 1, pct: (FIXED / PAY) * 100, label: L('FIXED COSTS', 'CHARGES FIXES', 'GASTOS FIJOS'), amount: FIXED, color: C.blue, caption: L('', '', '')},
           {at: 4.6, pct: (SAVE / PAY) * 100, label: L('SAVINGS FIRST', 'ÉPARGNE D’ABORD', 'AHORRO PRIMERO'), amount: SAVE, color: C.green, caption: L('', '', '')},
-          {at: 8.2, pct: (LIFE / PAY) * 100, label: L(`LIFE: $${WEEK}/WEEK`, `VIE : ${WEEK} €/SEM.`, `VIDA: ${WEEK} €/SEM.`), amount: LIFE, color: C.pink, caption: L('', '', '')},
         ],
       },
       events: [
-        {at: 1, who: 'max', pose: 'pointUp', face: 'smug'},
-        {at: 4.6, who: 'max', pose: 'pointLow', facing: 1},
-        {at: 8.2, who: 'max', pose: 'pointLow', facing: -1, face: 'happy'},
+        {at: 1, who: 'max', pose: 'pointLow', facing: 1, face: 'smug'},
+        {at: 4.6, who: 'max', pose: 'pointLow', facing: -1},
+        {at: 8.2, who: 'max', pose: 'pointUp', facing: -1, face: 'happy'},
         {at: 12.4, who: 'max', pose: 'fist', facing: 1, act: 'jump', amount: 0.5},
       ],
       captions: [
