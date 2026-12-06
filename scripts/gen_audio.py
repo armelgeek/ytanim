@@ -392,6 +392,156 @@ def sfx_trombone() -> np.ndarray:
     return fade(normalize(reverb(out, 0.9, 0.18), 0.8))
 
 
+# ----------------------------------------------------------------- « IMAGINE… » series (phone + awkward comedy)
+def sfx_buzz() -> np.ndarray:
+    # phone vibrating on a desk: two buzzes with a rattle
+    out = np.zeros(int(0.95 * SR))
+    for at in (0.0, 0.48):
+        d = 0.36
+        t = t_axis(d)
+        x = 0.5 * np.sign(np.sin(2 * np.pi * 168 * t)) + 0.5 * sine(168, d)
+        x = lp_fast(x, 900) * 0.7 + bp_fast(noise(d), 330, 1.5) * 0.35
+        x *= np.minimum(1, t / 0.01) * np.minimum(1, (d - t) / 0.03) * (0.85 + 0.15 * np.sin(2 * np.pi * 21 * t))
+        mix_at(out, x, at, 0.8)
+    return fade(normalize(out, 0.75))
+
+
+def sfx_sent() -> np.ndarray:
+    # message sent: short rising "fwip" + soft pop
+    d = 0.3
+    t = t_axis(d)
+    air = bp_fast(noise(d), 2200, 1.0) * np.sin(np.pi * np.minimum(1, t / d)) ** 2 * 0.5
+    f = 500 + 1900 * (t / d) ** 1.4
+    tone = sine(f, d) * np.exp(-t / 0.09) * 0.45
+    pop = np.zeros(len(t))
+    mix_at(pop, sfx_pop()[: int(0.12 * SR)], 0.14, 0.35)
+    return fade(normalize(air + tone + pop, 0.7))
+
+
+def sfx_crickets() -> np.ndarray:
+    # awkward silence: two crickets chirping for ~1.8 s
+    dur = 1.9
+    out = np.zeros(int(dur * SR))
+    for c, (f0, off, per) in enumerate([(4650, 0.0, 0.46), (5150, 0.21, 0.53)]):
+        at = off
+        while at < dur - 0.2:
+            for k in range(3):
+                d = 0.022
+                t = t_axis(d)
+                ch = (sine(f0, d) + 0.35 * sine(f0 * 2, d)) * np.sin(np.pi * t / d) ** 2
+                mix_at(out, ch, at + k * 0.034, 0.55 if c == 0 else 0.38)
+            at += per
+    out *= np.minimum(1, t_axis(dur) / 0.15) * np.minimum(1, (dur - t_axis(dur)) / 0.3)
+    return fade(normalize(reverb(out, 0.8, 0.25), 0.55))
+
+
+def sfx_gulp() -> np.ndarray:
+    # cartoon swallow: two quick downward blips
+    out = np.zeros(int(0.5 * SR))
+    for at, f1, f2, g in [(0.0, 520, 170, 1.0), (0.2, 380, 140, 0.6)]:
+        d = 0.14
+        t = t_axis(d)
+        f = f1 + (f2 - f1) * (t / d)
+        x = sine(f, d) * np.sin(np.pi * t / d) + 0.3 * bp_fast(noise(d), 700, 2) * np.exp(-t / 0.02)
+        mix_at(out, x, at, g)
+    return fade(normalize(out, 0.75))
+
+
+def sfx_crack() -> np.ndarray:
+    # glass gauge cracking
+    out = np.zeros(int(0.9 * SR))
+    for k in range(9):
+        at = 0.0 + k * 0.018 + rng.uniform(0, 0.02)
+        d = 0.05
+        x = hp_fast(noise(d), 3000) * env_exp(d, 0.008, 0.0005)
+        mix_at(out, x, at, 0.9 - k * 0.06)
+    tink = np.zeros(int(0.5 * SR))
+    for f, at in [(3520, 0.12), (4186, 0.2), (2960, 0.27)]:
+        mix_at(tink, sine(f, 0.3) * env_exp(0.3, 0.06), at, 0.25)
+    mix_at(out, tink, 0.0, 1.0)
+    return fade(normalize(reverb(out, 0.9, 0.25), 0.8))
+
+
+def sfx_stamp() -> np.ndarray:
+    # rubber stamp slammed on paper
+    d = 0.45
+    t = t_axis(d)
+    thud = sine(95 * np.exp(-t * 6) + 55, d) * np.exp(-t / 0.08)
+    slap = bp_fast(noise(d), 1300, 1.3) * np.exp(-t / 0.018)
+    return fade(normalize(thud * 0.9 + slap * 0.6, 0.85))
+
+
+def sfx_beep() -> np.ndarray:
+    # heart monitor beep
+    d = 0.16
+    t = t_axis(d)
+    x = sine(1046.5, d) * np.minimum(1, t / 0.004) * np.minimum(1, (d - t) / 0.02)
+    return fade(normalize(x, 0.5))
+
+
+def comedy_track(bpm: float = 112, bars: int = 40) -> np.ndarray:
+    """Sneaky pizzicato + marimba bed for awkward comedy (C minor, tiptoe feel)."""
+    beat = 60 / bpm
+    bar = 4 * beat
+    total = bars * bar
+    n = int(total * SR) + SR
+    bass_l, mar_l, perc_l = np.zeros(n), np.zeros(n), np.zeros(n)
+
+    def pizz(f: float, dur: float = 0.32) -> np.ndarray:
+        t = t_axis(dur)
+        x = saw(f, dur) * 0.6 + sine(f, dur)
+        x = lp_fast(x, 900)
+        return x * np.exp(-t / 0.09) * np.minimum(1, t / 0.003)
+
+    def marimba(f: float, dur: float = 0.5) -> np.ndarray:
+        t = t_axis(dur)
+        x = sine(f, dur) * np.exp(-t / 0.22) + 0.35 * sine(f * 3.99, dur) * np.exp(-t / 0.05) + 0.12 * sine(f * 9.9, dur) * np.exp(-t / 0.015)
+        return x * np.minimum(1, t / 0.002)
+
+    def wood(dur: float = 0.06) -> np.ndarray:
+        t = t_axis(dur)
+        return (sine(1850, dur) + 0.5 * bp_fast(noise(dur), 2500, 3)) * np.exp(-t / 0.012)
+
+    # walking bass per bar (semitones from C2 = midi 36)
+    walks = [
+        [0, 7, 3, 7],
+        [0, 7, 6, 5],
+        [-4, 3, 0, 3],
+        [-5, 2, -1, 2],
+    ]
+    # tiptoe motif (semitones from C4 = midi 60), None = rest, on 8th notes
+    motif = [
+        [7, None, 8, None, 7, None, 3, None],
+        [7, None, 8, 7, 6, None, 5, None],
+        [3, None, 5, None, 7, None, 8, None],
+        [7, 6, 5, None, 2, None, None, None],
+    ]
+    for b in range(bars):
+        t0 = b * bar
+        k = b % 4
+        intro = b < 2
+        for i, s in enumerate(walks[k]):
+            mix_at(bass_l, pizz(midi(36 + s)), t0 + i * beat, 0.9)
+        if not intro:
+            for i, s in enumerate(motif[(b // 2 + k) % 4] if b % 8 < 6 else motif[k]):
+                if s is None:
+                    continue
+                mix_at(mar_l, marimba(midi(60 + s)), t0 + i * beat / 2, 0.5)
+                if b % 4 == 3 and i == 0:
+                    mix_at(mar_l, marimba(midi(72 + s)), t0, 0.25)
+        for i in range(4):
+            if i in (1, 3):
+                mix_at(perc_l, wood(), t0 + i * beat, 0.35)
+            if not intro:
+                for h in range(2):
+                    mix_at(perc_l, hp_fast(noise(0.05), 6500) * env_exp(0.05, 0.012, 0.001), t0 + i * beat + h * beat / 2 + (0.015 if h else 0), 0.12 if h else 0.07)
+        if not intro and b % 2 == 0:
+            mix_at(perc_l, kick(0.3), t0, 0.35)
+    mixed = reverb(bass_l, 0.8, 0.12) * 0.85 + reverb(mar_l, 1.4, 0.25) * 0.75 + perc_l * 0.8
+    mixed = mixed[: int(total * SR)]
+    return normalize(np.tanh(normalize(mixed, 1.0) * 1.2), 0.85)
+
+
 SFX = {
     "boing": sfx_boing,
     "rewind": sfx_rewind,
@@ -417,6 +567,13 @@ SFX = {
     "type": sfx_type,
     "boom": sfx_boom_hit,
     "heartbeat": sfx_heartbeat,
+    "buzz": sfx_buzz,
+    "sent": sfx_sent,
+    "crickets": sfx_crickets,
+    "gulp": sfx_gulp,
+    "crack": sfx_crack,
+    "stamp": sfx_stamp,
+    "beep": sfx_beep,
 }
 
 
@@ -602,6 +759,10 @@ def main() -> None:
         "night": (84, [(50, "m"), (46, "M"), (53, "M"), (48, "sus")], "dark"),
     }
     import sys
+    if "--comedy" in sys.argv:
+        # « IMAGINE… » series bed (python3 scripts/gen_audio.py --only x --comedy)
+        write_mp3(os.path.join(MUSIC_DIR, "comedy.mp3"), comedy_track())
+        print("music comedy")
     if only is not None:
         return  # --only name,name: regenerate just these SFX
     only_new = "--piano" in sys.argv

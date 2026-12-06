@@ -24,11 +24,19 @@ export const SFX_NAMES = [
   'calc', // calculator beeps
   'knock', // door knock x2
   'trombone', // sad trombone 'wah wah wah waaah'
+  // « IMAGINE… » series (phone + awkward comedy)
+  'buzz', // phone vibrating
+  'sent', // message sent "fwip"
+  'crickets', // awkward silence (1.9 s)
+  'gulp', // cartoon swallow
+  'crack', // glass cracking
+  'stamp', // rubber stamp
+  'beep', // heart monitor beep
 ] as const;
 
 export type SfxName = (typeof SFX_NAMES)[number];
 
-export const MUSIC = ['tension', 'uplift', 'night', 'piano_sad', 'piano_hope'] as const;
+export const MUSIC = ['tension', 'uplift', 'night', 'piano_sad', 'piano_hope', 'comedy'] as const;
 export type MusicName = (typeof MUSIC)[number];
 
 /** Default volume per effect so the auto-mix is balanced. */
@@ -57,6 +65,13 @@ export const SFX_GAIN: Record<SfxName, number> = {
   calc: 0.45,
   knock: 0.7,
   trombone: 0.5,
+  buzz: 0.6,
+  sent: 0.5,
+  crickets: 0.55,
+  gulp: 0.6,
+  crack: 0.6,
+  stamp: 0.7,
+  beep: 0.35,
 };
 
 export type SfxCue = {frame: number; name: SfxName; gain?: number};

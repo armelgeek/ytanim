@@ -11,3 +11,6 @@ public/music/user/
 
 __pycache__/
 public/music/series/
+
+# « IMAGINE… » cloned-voice clips (public repo: never commit the raw voice)
+public/uistory/voice/
