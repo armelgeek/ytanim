@@ -186,7 +186,7 @@ export const sceneRoles = (plan: Plan, p: PlannedScene, f: number): Role[] => {
       }
       if (e.say) {
         const len = Math.min(sc.beats - e.at, Math.max(e.len ?? 2.5, readSeconds(e.say) / B));
-        lines.push({from: p.from + e.at * B, to: p.from + (e.at + len) * B, text: e.say});
+        lines.push({from: p.from + e.at * B, to: p.from + (e.at + len) * B, text: e.say, side: e.side});
         actions.push({type: 'talk', from: f0, to: f0 + T(len * B) - 3});
       }
       if (e.facing) facing.push({at: f0, f: e.facing});

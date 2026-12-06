@@ -181,6 +181,39 @@ const ICONS = {
       <circle cx={6} cy={16} r={3} fill={C.ink} />
     </g>
   ),
+  bike: () => (
+    <g>
+      <circle cx={-30} cy={16} r={19} fill="#eef3f8" {...S} />
+      <circle cx={30} cy={16} r={19} fill="#eef3f8" {...S} />
+      <circle cx={-30} cy={16} r={4} fill={C.ink} />
+      <circle cx={30} cy={16} r={4} fill={C.ink} />
+      <path d="M -30 16 L -12 -12 L 19 -12 L 30 16 M -30 16 L -3 16 L -12 -12 M -3 16 L 19 -12" fill="none" stroke="#8b5cf6" strokeWidth={7} strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M -12 -12 L -15 -22 M 19 -12 L 21 -26 L 31 -27" fill="none" {...S} />
+      <path d="M -25 -24 Q -15 -28 -6 -24" fill="none" stroke={C.ink} strokeWidth={7} strokeLinecap="round" />
+    </g>
+  ),
+  scooter: () => (
+    <g>
+      <path d="M 26 18 L 18 -34" stroke="#8b8f9a" strokeWidth={8} strokeLinecap="round" />
+      <path d="M 9 -36 L 29 -33" stroke={C.ink} strokeWidth={7} strokeLinecap="round" />
+      <rect x={-40} y={10} width={64} height={11} rx={5} fill="#3a3d48" {...S} />
+      <circle cx={-34} cy={24} r={10} fill="#2b2e38" {...S} />
+      <circle cx={28} cy={24} r={10} fill="#2b2e38" {...S} />
+      <rect x={-16} y={2} width={22} height={8} rx={3} fill="#3fbf6a" {...S} strokeWidth={3} />
+    </g>
+  ),
+  scooterDead: () => (
+    <g>
+      <path d="M 26 18 L 18 -34" stroke="#8b8f9a" strokeWidth={8} strokeLinecap="round" />
+      <path d="M 9 -36 L 29 -33" stroke={C.ink} strokeWidth={7} strokeLinecap="round" />
+      <rect x={-40} y={10} width={64} height={11} rx={5} fill="#3a3d48" {...S} />
+      <circle cx={-34} cy={24} r={10} fill="#2b2e38" {...S} />
+      <circle cx={28} cy={24} r={10} fill="#2b2e38" {...S} />
+      <rect x={-16} y={2} width={22} height={8} rx={3} fill="#f2f2f2" {...S} strokeWidth={3} />
+      <rect x={-14} y={4} width={4} height={4} fill="#e5484d" />
+      <path d="M -30 -20 L -22 -12 M -22 -20 L -30 -12" stroke="#e5484d" strokeWidth={5} strokeLinecap="round" />
+    </g>
+  ),
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -59,6 +59,10 @@ export type Beat = {
   sfx?: SfxName;
   /** comedic "dun dun DUNNN" + camera shake on this beat */
   sting?: boolean;
+  /** force the speech bubble to open to the right (1) or to the left (-1) */
+  side?: 1 | -1;
+  /** turn the scene calendar to this day on this beat (scenes with `day`) */
+  day?: number;
 };
 
 export type Item = {at: number; icon: IconName; label: Txt; price: number; day?: number; side?: 1 | -1; jar?: number};
@@ -70,6 +74,21 @@ export type Stamp = {at: number; text: Txt; color?: string; until?: number; x?: 
 export type Caption = {at: number; len: number; text: Txt; hl?: string};
 export type Card = {at: number; who: Who; text: Txt; result: Txt; good: boolean};
 export type Segment = {at: number; pct: number; label: Txt; amount: number; color: string; caption: Txt};
+/** a big object standing in the scene (bike, scooter…), on the ground by default; from/until in beats */
+export type Prop = {
+  icon: IconName;
+  x: number;
+  y?: number;
+  scale?: number;
+  rot?: number;
+  from?: number;
+  until?: number;
+  flip?: boolean;
+  /** drawn in front of the characters (a bike they stand behind) */
+  front?: boolean;
+  /** price tag above the object */
+  tag?: {label: Txt; price: number; color?: string};
+};
 
 export type Scene = {
   beats: number;
@@ -90,6 +109,8 @@ export type Scene = {
   /** big label (room scenes: "LE 1ER DU MOIS") */
   label?: Txt;
   labelColor?: string;
+  /** hide the label from this beat (e.g. before a notification that sits at the same height) */
+  labelUntil?: number;
   /** title on top (lessons) */
   title?: Txt;
   subtitle?: Txt;
@@ -118,6 +139,8 @@ export type Scene = {
   question?: {at: number; who: Who};
   /** freeze frame + "to be continued" */
   freeze?: {at: number; stamp: Txt};
+  /** objects standing in the scene, drawn behind the characters */
+  props?: Prop[];
   /** music style override */
   music?: MusicStyle;
 };
@@ -152,6 +175,7 @@ export type SeriesSpec = {
     faces?: Partial<Record<Who, Face>>;
     /** show a red cost tag over each head instead of the wallets (e.g. the real cost of the same bill) */
     tags?: Record<Who, {label: Txt; amount: number}>;
+    props?: Prop[];
   };
   scenes: Scene[];
   /** next episode title (freeze + CTA) */

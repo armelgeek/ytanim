@@ -50,7 +50,7 @@ const Shop: React.FC<{frame: number}> = ({frame}) => {
       {[150, 930].map((x, i) => {
         const sway = Math.sin(frame / 20 + i) * 3;
         return (
-          <g key={x} transform={`translate(0 280) rotate(${sway} ${x} 120)`}>
+          <g key={x} transform={`translate(0 60) rotate(${sway} ${x} 120)`}>
             <line x1={x} y1={-280} x2={x} y2={150} stroke="#555" strokeWidth={4} />
             <path d={`M ${x - 110} 150 L ${x + 110} 150 L ${x + 110} 290 L ${x} 330 L ${x - 110} 290 Z`} fill="#e04b4b" stroke={ink} strokeWidth={SW} />
             <circle cx={x - 34} cy={205} r={18} fill="none" stroke="#fff" strokeWidth={9} />

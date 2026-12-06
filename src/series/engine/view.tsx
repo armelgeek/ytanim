@@ -44,7 +44,8 @@ import {balanceAt, Wallet} from '../Wallet';
 import {allTexts, buildCues, captionEnd, ctaRoles, GROUND, hookCast, hookRoles, hookSlot, isTrio, itemSide, makePlan, Plan, PlannedScene, quickUntil, Role, ROOM, sceneRoles, slotOf, soloX, SPREE_TAG_FRAMES, T, WHO} from './build';
 import {SET_FRONT, SetName, SetView} from '../Sets';
 import {CoverOverlay} from './Cover';
-import type {Item, SeriesSpec, Who} from './types';
+import {Icon} from '../../components/props/Icons';
+import type {Item, Prop, SeriesSpec, Who} from './types';
 
 ensureFonts();
 
@@ -97,6 +98,38 @@ const WalletOf: React.FC<{plan: Plan; f: number; lang: Lang; who: Who; x: number
 
 const dayLabel = L('DAY', 'JOUR', 'DÍA');
 
+/** big objects standing in the scene (behind the characters, or in front with `front`); beats are relative to the scene start */
+const PropsLayer: React.FC<{props?: Prop[]; f: number; F: (b: number) => number; front?: boolean; lang: Lang}> = ({props, f, F, front = false, lang}) => {
+  const list = (props ?? []).filter((p) => !!p.front === front);
+  if (!list.length) return null;
+  const vis = (p: Prop) => {
+    const from = p.from === undefined ? F(0) : F(p.from);
+    return f >= from && (p.until === undefined || f < F(p.until));
+  };
+  const sizeOf = (p: Prop) => p.scale ?? 3;
+  const yOf = (p: Prop) => p.y ?? GROUND - 34 * sizeOf(p);
+  return (
+    <>
+      <World>
+        {list.map((p, i) => {
+          if (!vis(p)) return null;
+          const sc = sizeOf(p) * (p.from === undefined ? 1 : Math.min(1, pop(f, F(p.from), 260, 14)));
+          return (
+            <g key={i} transform={`translate(${p.x} ${yOf(p)}) scale(${p.flip ? -1 : 1} 1)`}>
+              <Icon name={p.icon} x={0} y={0} scale={sc} rot={p.rot ?? 0} />
+            </g>
+          );
+        })}
+      </World>
+      {list.map((p, i) =>
+        p.tag && vis(p) ? (
+          <PriceTag key={`t${i}`} frame={f} at={(p.from === undefined ? F(0) : F(p.from)) + 6} until={p.until === undefined ? 1e9 : F(p.until)} x={p.x} y={yOf(p) - 60 * sizeOf(p) - 40} label={tx(p.tag.label, lang)} price={money(p.tag.price, lang)} color={p.tag.color ?? C.gold} size={1.1} />
+        ) : null,
+      )}
+    </>
+  );
+};
+
 // ------------------------------------------------------------------ HOOK (any place, any cast, optional rewind)
 const HookView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang}) => {
   const {hook} = plan.spec;
@@ -124,7 +157,9 @@ const HookView: React.FC<{plan: Plan; f: number; lang: Lang}> = ({plan, f, lang}
         ) : (
           <SetView name={set} frame={lf} night={hook.night} spot={cast.length === 1 ? CAST[cast[0]].color : undefined} />
         )}
+        <PropsLayer props={hook.props} f={lf} F={T} lang={lang} />
         <Cast roles={roles} f={lf} />
+        <PropsLayer props={hook.props} f={lf} F={T} lang={lang} front />
         {SET_FRONT[set as SetName] && <World>{React.createElement(SET_FRONT[set as SetName]!, {frame: lf, who: cast.map((w) => ({x: hookSlot(cast, w).x, color: CAST[w].color}))})}</World>}
         {style === 'tags' &&
           tags &&
@@ -314,6 +349,7 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
           {at: F(0), n: sc.day},
           ...items.filter((it) => it.day !== undefined).map((it) => ({at: F(it.at) - 4, n: it.day!})),
           ...(sc.transfers ?? []).filter((t) => t.day !== undefined).map((t) => ({at: F(t.at) - 4, n: t.day!})),
+          ...(sc.events ?? []).filter((e) => e.day !== undefined).map((e) => ({at: F(e.at) - 2, n: e.day!})),
           ...(sc.endDay ? [{at: F(sc.endDay.at), n: sc.endDay.n}] : []),
         ]
       : null;
@@ -358,7 +394,9 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
             ))}
           </>
         )}
+        <PropsLayer props={sc.props} f={fz} F={F} lang={lang} />
         <Cast roles={roles} f={fz} />
+        <PropsLayer props={sc.props} f={fz} F={F} lang={lang} front />
         {isLocation && SET_FRONT[sc.set as SetName] && (
           <World>
             {React.createElement(SET_FRONT[sc.set as SetName]!, {frame: fz, who: sc.cast.map((w) => ({x: slotOf(sc, w).x, color: CAST[w].color}))})}
@@ -424,7 +462,7 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
       {solo && showWallets && <WalletOf plan={plan} f={fz} lang={lang} who={payer} x={wallet.x} y={sc.jars ? 380 : 390} scale={sc.jars ? 1.15 : 1.2} appearAt={walletAt} />}
       {!isRoom && !solo && typeof sc.wallets === 'number' && sc.cast.map((w) => <WalletOf key={w} plan={plan} f={fz} lang={lang} who={w} x={slotOf(sc, w).x} y={420} scale={1} appearAt={walletAt} />)}
       {days && <Calendar frame={fz} appearAt={F(0)} label={tx(sc.dayLabel ?? dayLabel, lang)} days={days} />}
-      {sc.label && <BigLabel frame={fz} at={F(0) + 3} until={Math.min(end, freezeF)} text={tx(sc.label, lang)} y={570} size={84} color={sc.labelColor ?? '#fff'} />}
+      {sc.label && <BigLabel frame={fz} at={F(0) + 3} until={Math.min(end, freezeF, sc.labelUntil !== undefined ? F(sc.labelUntil) : Infinity)} text={tx(sc.label, lang)} y={570} size={84} color={sc.labelColor ?? '#fff'} />}
       {sc.title && <BigLabel frame={fz} at={F(0) + 4} text={tx(sc.title, lang)} y={250} size={92} />}
       {sc.subtitle && <BigLabel frame={fz} at={F(0) + 14} until={sc.reveal ? F(sc.reveal.at) : 1e9} text={tx(sc.subtitle, lang)} y={365} size={56} color={C.gold} />}
       {(sc.cards ?? []).map((c, k) => (
