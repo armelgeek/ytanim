@@ -110,8 +110,8 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
 | 31 | La remontée de Jo ✅ (ms31, 7 mois) | dette de 2 400 $ à 18 % | minimum / 400 $ par mois | 12 ans et 2 639 $ d’intérêts contre 7 mois et 134 $ | « je serai vite fini » |
 | 32 | L’assurance auto ✅ (ms32, le renouvellement) | reconduction à 612 $/an | ne jamais comparer / comparer en 20 min | 612 − 384 = 228 $/an, soit 19 $/mois | Jo : « on ne compare jamais » |
 | 33 | The gym ✅ (ms33, la carte de salle) | abonnement à 40 $/mois en prélèvement | 2 séances / 8 séances / la carte en dessous de verre | prix ÷ séances : 40 ÷ 2 = 20 $, 40 ÷ 8 = 5 $ | la carte de salle sert de dessous de verre |
-| 34 | Free trial (l’essai gratuit) | 7 jours gratuits puis 10 $/mois | oublie / alarme au jour 5 / annule | 10 × 12 = 120 $/an | le premier mois gratuit devient payant sans prévenir |
-| 35 | The gift (cadeau d’anniversaire) | 12 anniversaires par an | 50 $ de dernière minute / budget de 30 $ / cagnotte | 12 × 30 = 360 $/an | Jo offre un cadeau à 150 $ pour un anniversaire fêté en janvier |
+| 34 | Free trial ✅ (ms34, l’essai gratuit) | 7 jours gratuits puis 10 $/mois | oublie / alarme au jour 5 / annule | 10 × 12 = 120 $/an | le premier mois gratuit devient payant sans prévenir |
+| 35 | The gift ✅ (ms35, cadeau d’anniversaire) | 12 anniversaires par an | 50 $ de dernière minute / budget de 30 $ / cagnotte | 12 × 30 = 360 $/an | Jo offre un cadeau à 150 $ pour un anniversaire fêté en janvier |
 | 36 | The fridge (le frigo) | 30 $ de nourriture jetée par semaine | tout jeter / inventaire / liste | 30 × 52 = 1 560 $/an | le yaourt qui a pris vie |
 | 37 | Side gig (le petit boulot) | 40 h pour 600 $ brut, 60 $ de frais | « ça rapporte bien » / taux horaire net | (600 − 60) ÷ 40 = 13,50 $/h | Jo compte ses heures en jours |
 | 38 | The scooter (la trottinette) | réparation de 400 $ | carte à 24 % / fonds d’urgence / emprunt entre amis | intérêts sur 400 $ à 24 % | la trottinette de Jo a son propre fonds de tiroir |
