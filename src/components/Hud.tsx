@@ -56,7 +56,7 @@ export const BalanceHud: React.FC<{
 };
 
 /** iOS-like notification sliding from the top. */
-export const Notification: React.FC<{frame: number; at: number; until: number; app: string; title: string; body: string; accent?: string}> = ({
+export const Notification: React.FC<{frame: number; at: number; until: number; app: string; title: string; body: string; accent?: string; glyph?: string}> = ({
   frame,
   at,
   until,
@@ -64,6 +64,7 @@ export const Notification: React.FC<{frame: number; at: number; until: number; a
   title,
   body,
   accent = C.green,
+  glyph = '€',
 }) => {
   if (frame < at || frame > until) return null;
   const inP = prog(frame, at, 10, EASE.back);
@@ -87,7 +88,7 @@ export const Notification: React.FC<{frame: number; at: number; until: number; a
       }}
     >
       <div style={{width: 84, height: 84, borderRadius: 20, background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 50, color: '#fff', fontFamily: FONT.display, flexShrink: 0}}>
-        €
+        {glyph}
       </div>
       <div style={{display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0}}>
         <div style={{fontFamily: FONT.ui, fontWeight: 800, fontSize: 26, color: '#6b6f78', letterSpacing: 1}}>{app}</div>

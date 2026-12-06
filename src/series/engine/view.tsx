@@ -468,7 +468,7 @@ const SceneView: React.FC<{plan: Plan; p: PlannedScene; f: number; lang: Lang}> 
       {(sc.cards ?? []).map((c, k) => (
         <EqCard key={k} f={fz} at={F(c.at)} until={sc.notif ? F(sc.notif.at) - 2 : sc.reveal ? F(sc.reveal.at) - 2 : end} y={(sc.subtitle ? 410 : 290) + k * (sc.subtitle ? 140 : 170)} who={CAST[c.who]} text={tx(c.text, lang)} result={tx(c.result, lang)} good={c.good} fromLeft={c.who === sc.split || k === 0} />
       ))}
-      {sc.notif && <Notification frame={fz} at={F(sc.notif.at)} until={F(sc.notif.at + sc.notif.len)} app={tx(sc.notif.app, lang)} title={tx(sc.notif.title, lang)} body={tx(sc.notif.body, lang)} accent={C.green} />}
+      {sc.notif && <Notification frame={fz} at={F(sc.notif.at)} until={F(sc.notif.at + sc.notif.len)} app={tx(sc.notif.app, lang)} title={tx(sc.notif.title, lang)} body={tx(sc.notif.body, lang)} accent={C.green} glyph={sym(lang)} />}
       {sc.reveal && fz >= F(sc.reveal.at) && (
         <>
           <BigLabel frame={fz} at={F(sc.reveal.at)} text={tx(sc.reveal.label, lang)} y={420} size={88} />

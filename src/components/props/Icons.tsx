@@ -214,6 +214,16 @@ const ICONS = {
       <path d="M -30 -20 L -22 -12 M -22 -20 L -30 -12" stroke="#e5484d" strokeWidth={5} strokeLinecap="round" />
     </g>
   ),
+  cake: () => (
+    <g>
+      <ellipse cx={0} cy={33} rx={52} ry={8} fill="#e8eaef" {...S} strokeWidth={3} />
+      <rect x={-40} y={-4} width={80} height={36} rx={6} fill="#f4a7c6" {...S} />
+      <path d="M -40 -4 L 40 -4 L 40 4 Q 30 14 20 4 Q 10 14 0 4 Q -10 14 -20 4 Q -30 14 -40 4 Z" fill="#fff4f8" {...S} strokeWidth={3} />
+      <rect x={-26} y={-30} width={52} height={26} rx={5} fill="#f9d6e5" {...S} />
+      <rect x={-3} y={-50} width={6} height={20} rx={2} fill="#7bc8ff" {...S} strokeWidth={3} />
+      <path d="M 0 -64 Q 7 -56 0 -51 Q -7 -56 0 -64 Z" fill="#ffb02e" />
+    </g>
+  ),
 } as const;
 
 export type IconName = keyof typeof ICONS;
