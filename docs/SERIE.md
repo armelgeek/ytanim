@@ -105,5 +105,5 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
 | 26 | Le budget en 10 min ✅ (ms26, le chrono) | dimanche soir | « pas le temps » / 3 h sur Excel / 3 chiffres | méthode simple : fixes / variables / épargne | Sam fait un tableur de son tableur |
 | 27 | L'objectif ✅ (ms27, le pari) | Sam veut un vélo | crédit / épargne au hasard / objectif daté | 480 € = 40 €/mois × 12 | le vélo de Sam vs la trottinette de Jo |
 | 28 | Les petits plaisirs ✅ (ms28, la semaine en accéléré) | une semaine | tout par impulsion / culpabilise / budget plaisir assumé | se faire plaisir SANS stress | Max et ses 3 plaisirs prévus |
-| 29 | Le bilan à 6 mois | anniversaire de coloc | dettes / progrès / 2 400 € | comparatif chiffré | gâteau acheté en 4x |
-| 30 | Un an plus tard (final) | même salaire, 1 an | Jo / Sam / Max | 4 800 € + intérêts, Sam a appris, Jo… | teaser saison 2 |
+| 29 | Le bilan à 6 mois ✅ (ms29, la fête des 6 mois) | anniversaire de coloc | dettes / progrès / 2 400 € | comparatif chiffré | gâteau acheté en 4x |
+| 30 | Un an plus tard (final) ✅ (ms30, le plateau du final) | même salaire, 1 an | Jo / Sam / Max | 4 800 € + intérêts, Sam a appris, Jo… | teaser saison 2 |

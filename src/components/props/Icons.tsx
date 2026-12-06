@@ -224,6 +224,12 @@ const ICONS = {
       <path d="M 0 -64 Q 7 -56 0 -51 Q -7 -56 0 -64 Z" fill="#ffb02e" />
     </g>
   ),
+  tooth: () => (
+    <g>
+      <path d="M -34 -36 Q -44 -54 -22 -56 Q -10 -56 0 -48 Q 10 -56 22 -56 Q 44 -54 34 -36 Q 30 -16 26 4 L 20 44 Q 15 56 9 44 L 4 14 Q 0 8 -4 14 L -9 44 Q -15 56 -20 44 L -26 4 Q -30 -16 -34 -36 Z" fill="#ffffff" {...S} />
+      <path d="M -20 -40 Q -26 -28 -22 -14" fill="none" stroke="#bfe3ff" strokeWidth={6} strokeLinecap="round" />
+    </g>
+  ),
 } as const;
 
 export type IconName = keyof typeof ICONS;
