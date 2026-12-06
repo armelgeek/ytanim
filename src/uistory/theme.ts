@@ -1,6 +1,6 @@
-// « IMAGINE… » — a narrated motion-design series (French): awkward everyday situations, told in the second person
-// by a cloned voice, with a real lesson in each episode. Look: neo-brutalist pop (thick black outlines, hard
-// shadows, flat bright colors, halftone dots), deliberately unlike MÊME SALAIRE (stickmen) and dark survival stories.
+// « IMAGINE… » — a narrated story series (French): awkward everyday situations, told in the second person by a
+// cloned voice, with a real lesson in each episode. Look: clean comic panels (white background, flat colors,
+// constant black ink lines, no drop shadows, few overlays) — see docs/IMAGINE.md.
 import {loadFont} from '@remotion/fonts';
 import {staticFile} from 'remotion';
 

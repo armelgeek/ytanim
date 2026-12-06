@@ -1,5 +1,5 @@
-// UI kit of the « IMAGINE… » series: halftone backgrounds, stickers, karaoke captions, HUD, the GÊNOMÈTRE,
-// A/B choice cards, lesson cards, stamps. Neo-brutalist: 8–10 px black outlines, hard offset shadows, flat colors.
+// Shared kit of the « IMAGINE… » series: timing helpers (ease, popIn, kickAt, shakeAt) and the karaoke captions
+// (`flat` = clean comic look). The neo-brutalist pieces (stickers, gênomètre, stamps) are no longer used by im01.
 import React, {useMemo} from 'react';
 import {Easing, interpolate} from 'remotion';
 import {rand} from '../lib/timing';
@@ -87,7 +87,7 @@ export const Card: React.FC<{children: React.ReactNode; bg?: string; style?: Rea
 );
 
 // ------------------------------------------------------------------ captions (karaoke)
-export const Captions: React.FC<{tl: Timeline; t: number; top?: number; hide?: boolean}> = ({tl, t, top = 1395, hide}) => {
+export const Captions: React.FC<{tl: Timeline; t: number; top?: number; hide?: boolean; flat?: boolean}> = ({tl, t, top = 1395, hide, flat}) => {
   const groups = useMemo(() => captionGroups(tl), [tl]);
   if (hide) return null;
   const g = groups.find((x) => t >= x.from && t <= x.to);
@@ -127,7 +127,7 @@ export const Captions: React.FC<{tl: Timeline; t: number; top?: number; hide?: b
               color: active ? INK : COL.white,
               background: active ? COL.yellow : 'transparent',
               border: `6px solid ${active ? INK : 'transparent'}`,
-              boxShadow: active ? hard(7) : 'none',
+              boxShadow: active && !flat ? hard(7) : 'none',
               WebkitTextStroke: active ? undefined : `16px ${INK}`,
               paintOrder: 'stroke fill',
               transform: active ? 'rotate(-2deg) scale(1.04)' : 'none',
@@ -186,7 +186,7 @@ const levelColor = (v: number) => (v < 22 ? COL.green : v < 45 ? '#C8E63C' : v <
  * Vertical gauge on the left. `keys` = [time, value] steps; the value springs between them.
  * Above 100 the tube cracks and the label reads `overflow`.
  */
-export const Genometre: React.FC<{t: number; keys: [number, number][]; x?: number; y?: number; h?: number; slide?: number; overflow?: string}> = ({t, keys, x = 44, y = 400, h = 760, slide = 1, overflow = 'ERREUR'}) => {
+export const Genometre: React.FC<{t: number; keys: [number, number][]; x?: number; y?: number; h?: number; slide?: number; overflow?: string; labelPos?: 'level' | 'bottom'}> = ({t, keys, x = 44, y = 400, h = 760, slide = 1, overflow = 'ERREUR', labelPos = 'level'}) => {
   // current value: spring towards the latest key
   let v = 0;
   let changedAt = -10;
@@ -240,7 +240,16 @@ export const Genometre: React.FC<{t: number; keys: [number, number][]; x?: numbe
       </div>
       {/* level label */}
       {labelA > 0 && (
-        <div style={{position: 'absolute', left: x + w + 18, top: y + 12 + (tubeH - 24) * (1 - shown / 100) - 30, opacity: labelA, transform: `scale(${0.6 + 0.4 * popIn(t, changedAt, 0.35)}) rotate(-4deg)`, transformOrigin: 'left center'}}>
+        <div
+          style={{
+            position: 'absolute',
+            left: labelPos === 'bottom' ? x - 16 : x + w + 18,
+            top: labelPos === 'bottom' ? faceY + bulb + 18 : y + 12 + (tubeH - 24) * (1 - shown / 100) - 30,
+            opacity: labelA,
+            transform: `scale(${0.6 + 0.4 * popIn(t, changedAt, 0.35)}) rotate(-4deg)`,
+            transformOrigin: 'left center',
+          }}
+        >
           <Sticker bg={col} rot={0} size={34} pad="6px 16px" shadow={7}>
             {label}
           </Sticker>
@@ -294,6 +303,7 @@ const GaugeFace: React.FC<{cx: number; cy: number; v: number; t: number}> = ({cx
 export const ChoiceCards: React.FC<{t: number; at: number; a: string; b: string; aAt?: number; bAt?: number; pick?: 'a' | 'b'; pickAt?: number; out?: number; top?: number}> = ({t, at, a, b, aAt = at, bAt = at + 0.25, pick, pickAt = 1e9, out = 1e9, top = 560}) => {
   const fade = 1 - ease(t, out, 0.3);
   const card = (letter: string, text: string, color: string, appear: number, side: number) => {
+    if (t < appear) return null;
     const p = popIn(t, appear, 0.45);
     const chosen = pick === letter.toLowerCase() && t >= pickAt;
     const loser = pick && pick !== letter.toLowerCase() && t >= pickAt;
