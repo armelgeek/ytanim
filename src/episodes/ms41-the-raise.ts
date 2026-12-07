@@ -83,7 +83,7 @@ export const spec: SeriesSpec = {
       subtitle: L('HALF GOES TO SAVINGS'),
       cards: [
         {at: 1, who: 'jo', text: L('Spend it all'), result: L('$0 saved'), good: false},
-        {at: 3.6, who: 'max', text: L(`Auto: $${HALF}/month`), result: L(`$${us(FIVE_YEARS)} saved`), good: true},
+        {at: 3.6, who: 'max', text: L(`Auto: $${HALF}`), result: L(`$${us(FIVE_YEARS)} saved`), good: true},
       ],
       events: [
         {at: 1, who: 'max', pose: 'pointUp', face: 'smug'},
