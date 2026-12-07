@@ -63,7 +63,7 @@ export const spec: SeriesSpec = {
       subtitle: L('FIND THE REPEAT'),
       cards: [
         {at: 1, who: 'jo', text: L(`One trip: $${WEEK}`), result: L(`$${WEEK}, once`), good: false},
-        {at: 3.6, who: 'max', text: L(`Every week: $${WEEK}`), result: L(`$${us(YEAR)} a year`), good: true},
+        {at: 3.6, who: 'max', text: L(`Weekly: $${WEEK}`), result: L(`$${us(YEAR)} a year`), good: true},
       ],
       events: [
         {at: 1, who: 'max', pose: 'pointUp', face: 'smug'},
