@@ -33,10 +33,11 @@ export const Odometer: React.FC<{value: number; text: string; size: number; colo
         k -= 1;
         const p = Math.pow(10, k);
         const d = (v / p) % 10; // continuous digit position
-        const lower = v % p;
-        // only roll when the lower digits are wrapping (classic odometer feel)
-        const frac = p >= 10 ? Math.max(0, (lower / p - 0.9) * 10) : d - Math.floor(d);
-        const pos = Math.floor(d) + (p >= 10 ? frac : frac);
+        // roll only in the last unit before this digit steps up (v in [next - 1, next)).
+        // A settled whole number stays exact: 399 shows 3 in the hundreds, not a roll 90 % toward 4.
+        const next = (Math.floor(v / p) + 1) * p;
+        const frac = p >= 10 ? Math.max(0, v - (next - 1)) : d - Math.floor(d);
+        const pos = Math.floor(d) + frac;
         return (
           <span key={i} style={{display: 'inline-block', height: lh, overflow: 'hidden', position: 'relative'}}>
             <span style={{visibility: 'hidden'}}>0</span>
