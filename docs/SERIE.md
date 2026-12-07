@@ -120,4 +120,4 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
 | 41 | The raise ✅ (ms41, l’augmentation) | +100 $ par mois | tout dépenser / moitié épargnée / virement automatique | fvMonthly(50 $, 5 %, 5 ans) | Jo a dépensé l’augmentation avant le premier bulletin |
 | 42 | The savings account ✅ (ms42, compte épargne) | 10 000 $ à 0,01 % contre 4 % | compte courant / compte rémunéré | 400 $ contre 1 $ par an | la banque offre à Jo un stylo |
 | 43 | Garage sale ✅ (ms43, vide-grenier) | 8 objets inutilisés | les garder / les vendre / les donner | 240 $ en un samedi | Jo vend le vélo de Max sans demander |
-| 44 | Season 2 finale (le bilan) | un an après la saison 2 | Jo / Sam / Max | soldes finaux et leçon de la saison | teaser saison 3 |
+| 44 | Season 2 finale ✅ (ms44, le bilan) | un an après la saison 2 | Jo / Sam / Max | soldes finaux et leçon de la saison | teaser saison 3 |
