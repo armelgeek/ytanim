@@ -115,7 +115,7 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
 | 36 | The fridge ✅ (ms36, le frigo) | 30 $ de nourriture jetée par semaine | tout jeter / inventaire / liste | 30 × 52 = 1 560 $/an | le yaourt qui a pris vie |
 | 37 | Side gig ✅ (ms37, le petit boulot) | 40 h pour 600 $ brut, 60 $ de frais | « ça rapporte bien » / taux horaire net | (600 − 60) ÷ 40 = 13,50 $/h | Jo compte ses heures en jours |
 | 38 | The scooter ✅ (ms38, la trottinette) | réparation de 400 $ | carte à 24 % / fonds d’urgence / emprunt entre amis | intérêts sur 400 $ à 24 % | la trottinette de Jo a son propre fonds de tiroir |
-| 39 | The tip (le pourboire) | addition de 60 $ | 25 % / 15 % / montant décidé avant | 15 $ contre 9 $ : 6 $ par repas | Jo paie son pourboire en pièces de 1 centime |
+| 39 | The tip ✅ (ms39, le pourboire) | addition de 60 $ | 25 % / 15 % / montant décidé avant | 15 $ contre 9 $ : 6 $ par repas | Jo paie son pourboire en pièces de 1 centime |
 | 40 | The shared pot (la cagnotte) | courses et factures à trois | IOU dans le chat / cagnotte fixe | 3 × 200 $ = 600 $ par mois | Jo doit 120 $ à Sam depuis mars |
 | 41 | The raise (l’augmentation) | +100 $ par mois | tout dépenser / moitié épargnée / virement automatique | fvMonthly(50 $, 5 %, 5 ans) | Jo a dépensé l’augmentation avant le premier bulletin |
 | 42 | The savings account (compte épargne) | 10 000 $ à 0,01 % contre 4 % | compte courant / compte rémunéré | 400 $ contre 1 $ par an | la banque offre à Jo un stylo |
