@@ -47,13 +47,13 @@ export const spec: SeriesSpec = {
       cast: ['jo'],
       poses: {jo: 'shrug'},
       faces: {jo: 'neutral'},
-      stamps: [{at: 1.5, until: 21.0, text: L(`IMAGINE $${us(SUM)}`), x: 520, y: 470, size: 52, color: C.gold}],
+      stamps: [{at: 7.0, until: 21.0, text: L(`IMAGINE $${us(SUM)}`), x: 520, y: 470, size: 52, color: C.gold}],
       notif: {at: 1.6, len: 4.6, app: L('BANK'), title: L('Current account'), body: L(`Interest: ${CURRENT_PCT}% a year`)},
       events: [
         {at: 6.0, who: 'jo', pose: 'shock', face: 'shock', say: L(`${CURRENT_PCT}%?! Are you serious?`)},
         {at: 12.0, who: 'jo', pose: 'shrug', face: 'neutral', say: L('So that is $1 a year.')},
       ],
-      captions: [{at: 17.0, len: 5.0, hl: C.red, text: L(`${us(SUM)} at ${CURRENT_PCT}%: {$${CURRENT_YEAR} a year}.`)}],
+      captions: [{at: 17.0, len: 5.0, hl: C.red, text: L(`$${us(SUM)} at ${CURRENT_PCT}%: {$${CURRENT_YEAR} a year}.`)}],
     },
     // ---------------------------------------------------------------- the savings account (bedroom, night)
     {
@@ -92,7 +92,7 @@ export const spec: SeriesSpec = {
       ],
       reveal: {at: 12.4, label: L('EXTRA INTEREST'), value: EXTRA, suffix: L(' A YEAR')},
       captions: [
-        {at: 12.6, len: 6.0, text: L(`${us(SUM)} × ${SAVINGS_PCT}% = {$${us(SAVINGS_YEAR)} a year}.`)},
+        {at: 12.6, len: 6.0, text: L(`$${us(SUM)} × ${SAVINGS_PCT}% = {$${us(SAVINGS_YEAR)} a year}.`)},
         {at: 22.4, len: 6.0, text: L('Same bank. Check the rate.')},
       ],
     },
