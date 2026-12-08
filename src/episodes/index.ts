@@ -54,8 +54,9 @@ import {ms41} from './ms41-the-raise';
 import {ms42} from './ms42-the-savings-account';
 import {ms43} from './ms43-garage-sale';
 import {ms44} from './ms44-season-2-finale';
+import {ms45} from './ms45-the-50-percent-trap';
 import {im01} from './im01-mauvais-destinataire';
 
-export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06, ms07, ms08, ms09, ms10, ms11, ms12, ms13, ms14, ms15, ms16, ms17, ms18, ms19, ms20, ms21, ms22, ms23, ms24, ms25, ms26, ms27, ms28, ms29, ms30, ms31, ms32, ms33, ms34, ms35, ms36, ms37, ms38, ms39, ms40, ms41, ms42, ms43, ms44, im01];
+export const EPISODES: Episode[] = [ep01, ep02, ep03, ep04, ep05, ep06, ep07, ep08, s1e1, ms01, ms02, ms03, ms04, ms05, ms06, ms07, ms08, ms09, ms10, ms11, ms12, ms13, ms14, ms15, ms16, ms17, ms18, ms19, ms20, ms21, ms22, ms23, ms24, ms25, ms26, ms27, ms28, ms29, ms30, ms31, ms32, ms33, ms34, ms35, ms36, ms37, ms38, ms39, ms40, ms41, ms42, ms43, ms44, ms45, im01];
 
 export type {Episode};

@@ -121,3 +121,4 @@ Une routine relance la session chaque nuit pour produire **3 épisodes, FR + EN*
 | 42 | The savings account ✅ (ms42, compte épargne) | 10 000 $ à 0,01 % contre 4 % | compte courant / compte rémunéré | 400 $ contre 1 $ par an | la banque offre à Jo un stylo |
 | 43 | Garage sale ✅ (ms43, vide-grenier) | 8 objets inutilisés | les garder / les vendre / les donner | 240 $ en un samedi | Jo vend le vélo de Max sans demander |
 | 44 | Season 2 finale ✅ (ms44, le bilan) | un an après la saison 2 | Jo / Sam / Max | soldes finaux et leçon de la saison | teaser saison 3 |
+| 45 | The 50% off trap ✅ (ms45, le piège des 50 %) | saison 3, épisode 1 : une veste à 120 $ en solde | acheter / ne pas acheter | 3 soldes × 60 $ = 180 $ par mois, 2 160 $ par an | « économisé » sur le papier, dépensé pour de vrai |
