@@ -19,6 +19,10 @@ const ACCOUNT_ID = '6b14fec227df2166780a88f5'; // TikTok @budget.battle1
 const MG = 3 * 3600e3; // Madagascar : UTC+3, pas d'heure d'été
 const DAY = 86400e3;
 const TIMES = {2: ['03:00', '20:00'], 3: ['03:00', '05:00', '20:00']};
+// Garde-fou : TikTok a retiré ms11 (jeux d'argent, premier avertissement). Un épisode (texte ou écrans) qui contient un de ces mots
+// n'est ni envoyé à Zernio ni programmé. Liste volontairement large : ajuster si un mot pose problème à tort.
+const RISKY = /\b(bets?|betting|gambl\w*|lotter\w*|lotto|casino|poker|odds|jackpot|wagers?|roulette|sportsbook|bookie\w*)\b|sportsbetting/i;
+const risky = (text) => (text.match(RISKY) || [null])[0];
 
 const args = process.argv.slice(2);
 const cmd = args[0];
@@ -78,6 +82,13 @@ function uploadFile(file, contentType) {
   return {url: data.publicUrl, key: data.key};
 }
 
+// Texte visible dans la vidéo (titres, bulles, étiquettes, « à suivre ») : il est dans le fichier de l'épisode.
+const specText = (id) => {
+  const dir = path.join(ROOT, 'src', 'episodes');
+  const file = fs.readdirSync(dir).find((f) => f.startsWith(`${id}-`) && f.endsWith('.ts'));
+  return file ? fs.readFileSync(path.join(dir, file), 'utf8') : '';
+};
+
 function cmdUpload(ids) {
   const plan = readPlan();
   for (const id of ids) {
@@ -92,6 +103,11 @@ function cmdUpload(ids) {
       continue;
     }
     const content = fs.readFileSync(txt, 'utf8').trim();
+    const bad = risky(`${content}\n${specText(id)}`);
+    if (bad) {
+      console.error(`${id} : refusé, mot à risque « ${bad} » (jeux d'argent) dans le texte ou la vidéo. Rien n'a été envoyé.`);
+      continue;
+    }
     const video = uploadFile(mp4, 'video/mp4');
     const cover = uploadFile(jpg, 'image/jpeg');
     const rec = {id, n: Number(id.slice(2)), title: content.split('\n')[0], content, video: video.url, cover: cover.url, status: 'uploaded'};
@@ -116,7 +132,15 @@ function cmdSchedule() {
   // Premier créneau : après le dernier programmé, après --from, et au moins 5 min dans le futur.
   const booked = plan.episodes.filter((e) => e.slot).map((e) => Date.parse(e.slot));
   const floor = Math.max(0, ...booked, Date.now() + 5 * 60e3, opt('from') ? Date.parse(opt('from')) : 0);
-  const ready = plan.episodes.filter((e) => e.status === 'uploaded').sort((a, b) => a.n - b.n).slice(0, count);
+  const ready = plan.episodes
+    .filter((e) => e.status === 'uploaded')
+    .sort((a, b) => a.n - b.n)
+    .filter((e) => {
+      const bad = risky(`${e.title}\n${e.content}\n${specText(e.id)}`);
+      if (bad) console.log(`${e.id} : exclu de la programmation, mot à risque « ${bad} »`);
+      return !bad;
+    })
+    .slice(0, count);
   const slots = slotsAfter(new Date(floor), perDay, ready.length);
   const rows = ready.map((e, i) => ({e, at: slots[i]}));
   if (flag('dry-run')) {

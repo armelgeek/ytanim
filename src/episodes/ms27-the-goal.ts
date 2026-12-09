@@ -44,7 +44,7 @@ export const spec: SeriesSpec = {
     faces: {jo: 'happy', sam: 'angry'},
     props: [{icon: 'bike', x: 540, scale: 3.2, tag: {label: POT, price: PRICE}}],
     line: L('“YOU’LL NEVER GET THAT BIKE!”', '« T’AURAS JAMAIS TON VÉLO ! »', '«¡NUNCA TENDRÁS ESA BICI!»'),
-    label: L('THE BET', 'LE PARI', 'LA APUESTA'),
+    label: L('THE GOAL', 'LE BUT', 'LA META'),
     question: L('Sam has {1 year} to pay for this bike. Can he?', 'Sam a {1 an} pour se payer ce vélo. Il y arrive ?', 'Sam tiene {1 año} para esta bici. ¿Lo logra?'),
   },
   scenes: [
@@ -178,7 +178,7 @@ export const spec: SeriesSpec = {
       ],
       notif: {at: 5.6, len: 5.6, app: L('BANK', 'BANQUE', 'BANCO'), title: L('Scooter loan: payment 13/24', 'Crédit trottinette : mensualité 13/24', 'Crédito patinete: cuota 13/24'), body: L(`-$${payEn}`, `-${payFr} €`, `-${payFr} €`)},
       events: [
-        {at: 0.6, who: 'sam', say: L('Bike paid off. Bet won!', 'Vélo payé. Pari gagné !', 'Bici pagada. ¡Apuesta ganada!')},
+        {at: 0.6, who: 'sam', say: L('Bike paid off. Goal hit!', 'Vélo payé. Objectif atteint !', 'Bici pagada. ¡Meta cumplida!')},
         {at: 5.4, who: 'jo', hold: 'phone', pose: 'phone', face: 'neutral'},
         {at: 6.2, who: 'jo', hold: null, pose: 'shock', face: 'shock', act: 'tremble', actLen: 1.4},
         {at: 11.4, who: 'jo', pose: 'shrug', face: 'tired', say: L('OK, I’ll buy the pizzas… in 24 payments?', 'OK, je paie les pizzas… en 24 fois ?', 'Vale, pago las pizzas… ¿en 24 cuotas?')},
@@ -199,7 +199,7 @@ export const spec: SeriesSpec = {
     'Ejemplo: crédito al 21 %/año en 24 meses,\nprecios ficticios. No es consejo financiero.',
   ),
   post: {
-    title: L(`The bike bet: $${PRICE} in one year`, `Le pari du vélo : ${PRICE} € en un an`, `La apuesta de la bici: ${PRICE} € en un año`),
+    title: L(`The bike goal: $${PRICE} in one year`, `Le but du vélo : ${PRICE} € en un an`, `La meta de la bici: ${PRICE} € en un año`),
     caption: L(
       `Jo takes a scooter in 24 payments: $0 today, $${JO_TOTAL} in total. Sam saves “whatever’s left”: $0 in 6 months. Then he sets a date: $${PRICE} ÷ 6 months = $${PER_HALF}/month, bike paid in cash. With a date from day one, $${PER_YEAR}/month was enough. Your next goal: how much, and by when? 👇`,
       `Jo prend une trottinette en 24 fois : 0 € le jour même, ${JO_TOTAL} € au total. Sam met « ce qui reste » de côté : 0 € en 6 mois. Puis il fixe une date : ${PRICE} € ÷ 6 mois = ${PER_HALF} €/mois, vélo payé cash. Avec une date dès le 1er jour, ${PER_YEAR} €/mois suffisaient. Ton prochain objectif : combien, et pour quand ? 👇`,
