@@ -20,7 +20,7 @@ import {ms07} from './ms07-coffee';
 import {ms08} from './ms08-i-deserve-it';
 import {ms09} from './ms09-the-bill';
 import {ms10} from './ms10-rent-third';
-import {ms11} from './ms11-gambling';
+import {ms11} from './ms11-the-hidden-fees';
 import {ms12} from './ms12-new-car';
 import {ms13} from './ms13-zero-percent';
 import {ms14} from './ms14-emergency-fund';
