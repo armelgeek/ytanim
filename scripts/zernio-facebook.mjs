@@ -1,10 +1,10 @@
 // Publication Facebook de la série MÊME SALAIRE sur la page budgetbattle.tv, via Zernio (même API que scripts/zernio.mjs, TikTok).
 //   node scripts/zernio-facebook.mjs status                          état de chaque épisode (zernio/plan-facebook.json)
 //   node scripts/zernio-facebook.mjs upload ms01 ms02 …              envoie vidéo + couverture (out/msNN-en/) vers Zernio
-//   node scripts/zernio-facebook.mjs schedule --start AAAA-MM-JJ [--count N] [--dry-run]
-//                                                                    programme les épisodes « uploaded » dans l'ordre des numéros
-// Rythme de lancement (docs/LANCEMENT.md, scripts/calendar.mjs), en heure de Madagascar (UTC+3) :
-//   jour 1 : 20 h, 23 h 30, 3 h le lendemain (trois épisodes espacés de 3 à 4 h) ; ensuite 2 par jour, à 20 h et 3 h.
+//   node scripts/zernio-facebook.mjs schedule [--per-day 2|3] [--count N] [--from ISO] [--dry-run]
+//                                                                    programme les épisodes « uploaded » sur les créneaux suivants
+// Créneaux identiques à TikTok (scripts/zernio.mjs) : 03 h et 20 h, heure de Madagascar (UTC+3), 2 par jour.
+// Chaque épisode part en Reel (MP4 9:16) : titre = 1re ligne du .txt (platformSpecificData.title), légende = le reste.
 // Garde-fou jeux d'argent identique à TikTok. Un épisode « scheduled » n'est jamais reprogrammé. Arrêt à la première erreur.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +16,8 @@ const PLAN = path.join(ROOT, 'zernio', 'plan-facebook.json');
 const API = 'https://zernio.com/api/v1';
 const PAGE = {platform: 'facebook', username: 'budgetbattle.tv', accountId: '6b1b22bfe60086bb6c37d6cf'}; // page Facebook budgetbattle.tv
 const MG = 3 * 3600e3; // Madagascar : UTC+3, pas d'heure d'été
+const DAY = 86400e3;
+const TIMES = {2: ['03:00', '20:00'], 3: ['03:00', '05:00', '20:00']}; // identique à scripts/zernio.mjs
 const RISKY = /\b(bets?|betting|gambl\w*|lotter\w*|lotto|casino|poker|odds|jackpot|wagers?|roulette|sportsbook|bookie\w*)\b|sportsbetting/i;
 const risky = (text) => (text.match(RISKY) || [null])[0];
 
@@ -35,25 +37,19 @@ const writePlan = (plan) => {
 };
 const mgLabel = (d) => new Date(d.getTime() + MG).toISOString().slice(0, 16).replace('T', ' ') + ' MG';
 
-// Heure de Madagascar -> instant UTC.
-const mgToUtc = (date, time) => {
-  const [y, m, d] = date.split('-').map(Number);
-  const [h, mi] = time.split(':').map(Number);
-  return new Date(Date.UTC(y, m - 1, d, h, mi) - MG);
-};
-const addDay = (date, n) => {
-  const d = new Date(`${date}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-};
-// Créneaux dans l'ordre : jour 1 = 20 h, 23 h 30, 3 h (lendemain) ; puis 20 h et 3 h (lendemain) chaque jour.
-function scheduleSlots(start, count) {
+// Créneaux qui suivent `from` (instants UTC), dans l'ordre. Même logique que slotsAfter dans scripts/zernio.mjs.
+function slotsAfter(from, perDay, count) {
+  const times = TIMES[perDay];
   const out = [];
-  for (let k = 0; out.length < count; k++) {
-    const day = addDay(start, k);
-    const next = addDay(start, k + 1);
-    const times = k === 0 ? [[day, '20:00'], [day, '23:30'], [next, '03:00']] : [[day, '20:00'], [next, '03:00']];
-    for (const [d, t] of times) if (out.length < count) out.push(mgToUtc(d, t));
+  const mg = new Date(from.getTime() + MG);
+  let day = Date.UTC(mg.getUTCFullYear(), mg.getUTCMonth(), mg.getUTCDate());
+  while (out.length < count) {
+    for (const t of times) {
+      const [h, m] = t.split(':').map(Number);
+      const at = new Date(day + (h * 60 + m) * 60e3 - MG);
+      if (at > from && out.length < count) out.push(at);
+    }
+    day += DAY;
   }
   return out;
 }
@@ -100,8 +96,9 @@ function cmdUpload(ids) {
     const txt = path.join(dir, `${id}-en.txt`);
     for (const f of [mp4, jpg, txt]) if (!fs.existsSync(f)) throw new Error(`fichier absent : ${f}`);
     const existing = plan.episodes.find((e) => e.id === id);
-    if (existing?.status === 'scheduled') {
-      console.log(`${id} : déjà programmé, ignoré`);
+    // Un épisode déjà programmé, ou dont le post peut exister (« verifier »), n'est jamais renvoyé : sinon il serait reprogrammé.
+    if (existing?.status === 'scheduled' || existing?.status === 'verifier') {
+      console.log(`${id} : déjà programmé (${existing.status}), ignoré`);
       continue;
     }
     const content = fs.readFileSync(txt, 'utf8').trim();
@@ -121,11 +118,19 @@ function cmdUpload(ids) {
 }
 
 // Corps de la requête : un Reel vertical (MP4 9:16) sur la page Facebook, programmé à `at`.
+// Le titre du Reel (1re ligne du .txt) va dans platformSpecificData.title ; la légende est le reste du texte.
 function facebookBody(e, at) {
+  const caption = e.content.startsWith(e.title) ? e.content.slice(e.title.length).trim() : e.content;
   return {
-    content: e.content,
+    content: caption,
     mediaItems: [{type: 'video', url: e.video}],
-    platforms: [{platform: PAGE.platform, accountId: PAGE.accountId}],
+    platforms: [
+      {
+        platform: PAGE.platform,
+        accountId: PAGE.accountId,
+        platformSpecificData: {contentType: 'reel', title: e.title},
+      },
+    ],
     scheduledFor: at.toISOString(),
     timezone: 'UTC',
   };
@@ -133,9 +138,12 @@ function facebookBody(e, at) {
 
 function cmdSchedule() {
   const plan = readPlan();
-  const start = opt('start');
-  if (!start || !/^\d{4}-\d{2}-\d{2}$/.test(start)) throw new Error('--start AAAA-MM-JJ est obligatoire (date du jour 1, heure de Madagascar)');
-  const count = Number(opt('count', 1000));
+  const perDay = Number(opt('per-day', 2));
+  if (!TIMES[perDay]) throw new Error('--per-day doit valoir 2 ou 3');
+  const count = Number(opt('count', Infinity));
+  // Premier créneau : après le dernier programmé, après --from, et au moins 5 min dans le futur (comme TikTok).
+  const booked = plan.episodes.filter((e) => e.slot).map((e) => Date.parse(e.slot));
+  const floor = Math.max(0, ...booked, Date.now() + 5 * 60e3, opt('from') ? Date.parse(opt('from')) : 0);
   const ready = plan.episodes
     .filter((e) => e.status === 'uploaded')
     .sort((a, b) => a.n - b.n)
@@ -145,8 +153,7 @@ function cmdSchedule() {
       return !bad;
     })
     .slice(0, count);
-  const slots = scheduleSlots(start, ready.length);
-  if (slots[0] && slots[0].getTime() < Date.now() + 5 * 60e3) throw new Error(`premier créneau trop proche : ${mgLabel(slots[0])}`);
+  const slots = slotsAfter(new Date(floor), perDay, ready.length);
   const rows = ready.map((e, i) => ({e, at: slots[i]}));
   if (flag('dry-run')) {
     for (const {e, at} of rows) console.log(`${e.id.padEnd(5)} ${mgLabel(at).padEnd(17)} ${e.title}`);
@@ -155,12 +162,16 @@ function cmdSchedule() {
   for (const {e, at} of rows) {
     const {code, data} = api('POST', '/posts', facebookBody(e, at));
     const post = data?.post;
-    if (!(code === 200 || code === 201) || !post?._id) {
-      console.error(`${e.id} : refusé (HTTP ${code}) ${JSON.stringify(data).slice(0, 300)}`);
+    const ok = (code === 200 || code === 201) && Boolean(post?._id);
+    if (post?._id) {
+      // Le post existe même si Zernio répond avec une erreur partielle (207) : on le note pour ne jamais le recréer.
+      Object.assign(e, {status: ok ? 'scheduled' : 'verifier', slot: at.toISOString(), postId: post._id});
+      writePlan(plan);
+    }
+    if (!ok) {
+      console.error(`${e.id} : refusé ou partiel (HTTP ${code}) ${JSON.stringify(data).slice(0, 300)}`);
       break; // on s'arrête à la première erreur : rien n'est reprogrammé à l'aveugle
     }
-    Object.assign(e, {status: 'scheduled', slot: at.toISOString(), postId: post._id});
-    writePlan(plan);
     console.log(`${e.id} : programmé ${mgLabel(at)} (${post.status}) ${post._id}`);
   }
 }
@@ -176,4 +187,4 @@ function cmdStatus() {
 if (cmd === 'status') cmdStatus();
 else if (cmd === 'upload') cmdUpload(args.filter((a) => /^ms\d+$/.test(a)));
 else if (cmd === 'schedule') cmdSchedule();
-else console.log('usage : node scripts/zernio-facebook.mjs status | upload msNN… | schedule --start AAAA-MM-JJ [--count N] [--dry-run]');
+else console.log('usage : node scripts/zernio-facebook.mjs status | upload msNN… | schedule [--per-day 2|3] [--count N] [--from ISO] [--dry-run]');
